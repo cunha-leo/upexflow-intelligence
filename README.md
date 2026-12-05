@@ -1,47 +1,53 @@
-﻿# UpexFlow Intelligence
+# UpexFlow Intelligence
 
 Plataforma interna de inteligência de marketing, aquisição, checkout e conversão da UpexFlow.
 
-## Estado desta importação
+## Estado do projeto
 
-Este primeiro commit preserva a versão local existente do MAPA Intelligence V3 como baseline rastreável. Ela ainda é uma aplicação local para Windows e não está pronta para exposição pública.
+- Repositório privado: https://github.com/cunha-leo/upexflow-intelligence
+- Branch main: importação de baseline local, sem implantação.
+- Branch develop: migração Linux/VPS em homologação.
+- Primeiro módulo: MAPA Marketing Intelligence.
 
-A migração para Linux/VPS, autenticação, acesso PostgreSQL somente leitura e operação móvel será feita na branch develop, com validação antes de qualquer promoção para main.
+## Funcionalidades preservadas
+- Métricas Meta por campanha e anúncio.
+- Eventos first-party da landing MAPA.
+- Isolamento estrito de T02 e T03.
+- Eventos Hotmart atribuídos somente quando há xcod exclusivo do anúncio.
+- Jornadas, profundidade, engajamento e sinais de checkout.
+- Atualização automática a cada 60 segundos com a página visível.
 
-## Módulo inicial
-
-- MAPA Marketing Intelligence: campanhas, anúncios, impressões, alcance, cliques, CTR e investimento.
-- Landing Intelligence: visitas, engajamento, scroll, origem e jornadas.
-- Checkout/Hotmart: eventos e indicadores comerciais, respeitando limites de atribuição.
-- Leitura estratégica: interpretação dos indicadores sem alteração automática de campanhas.
-
-## Fontes e limites
-
-- Meta Marketing API: somente leitura, usando credencial de servidor.
-- MAPA Analytics: eventos first-party armazenados no PostgreSQL da UpexFlow.
-- Hotmart: eventos recebidos e dados agregados autorizados.
-- Atributos de campanha devem permanecer isolados por identificador e janela temporal.
-- Ausência de dado não pode ser apresentada como zero.
-- Não atribuir compras a anúncios sem identificador de origem validado.
-
-## Estrutura
-
-- dashboard/: aplicação atual (backend Python + UI estática)
-- deploy/: artefatos de publicação e roteamento
-- docs/: arquitetura, decisões e runbooks
+## Arquitetura
+- Python 3.13 + HTTP server e interface estática.
+- Container Linux independente.
+- PostgreSQL read-only para eventos first-party.
+- Meta Marketing API read-only.
+- EasyPanel como gerenciador do projeto e serviço.
+- Traefik + Authelia para HTTPS e autenticação de dois fatores.
+- Volume persistente exclusivo para snapshots técnicos.
 
 ## Governança
-
-- main: versão homologada para produção.
-- develop: desenvolvimento e homologação.
-- Segredos, tokens, arquivos .env, exportações XLSX, snapshots de visitantes e dados de compradores nunca entram no Git.
-- Mudanças na Meta, Hotmart, landing, coletor first-party ou bancos comerciais ficam fora do escopo do dashboard e exigem autorização específica.
-- Deploy em produção deve ter imagem versionada, health check, readback e rollback.
+- main = produção homologada.
+- develop = homologação e desenvolvimento.
+- Não versionar segredos, tokens, exports XLSX, dados de compradores ou snapshots brutos.
+- Não alterar campanhas, checkout, landing, coletor ou bancos comerciais a partir do Intelligence.
+- Falhas de fonte devem ser exibidas como indisponibilidade, nunca como zero.
+- Toda implantação exige commit, imagem versionada, health check, readback e rollback.
 
 ## Desenvolvimento local
+Requer Python 3.13 e dependências de requirements.txt.
 
-Requer Python 3.13. O modo local atual está documentado em dashboard/README.md.
+1. Criar ambiente virtual: python -m venv .venv
+2. Ativar: .venv\Scripts\Activate.ps1
+3. Instalar: pip install -r requirements.txt
+4. Definir MAPA_DASHBOARD_PORT=18765 e MAPA_DASHBOARD_HOST=127.0.0.1
+5. Iniciar: python dashboard\server.py
 
-## Próxima etapa
+A aplicação local precisa de arquivo de token Meta e credenciais PostgreSQL configuradas fora do Git para carregar as fontes reais.
 
-Adaptar a aplicação para container Linux, autenticação Authelia, integração PostgreSQL read-only e domínio intelligence.upexflow.com.
+## Documentação
+- docs/ARCHITECTURE.md
+- docs/DEPLOY.md
+- docs/BASELINE-IMPORT.md
+- dashboard/README.md
+- AGENTS.md

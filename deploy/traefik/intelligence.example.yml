@@ -1,0 +1,24 @@
+# Template only. Replace the service URL with the exact EasyPanel network alias after creating the app.
+http:
+  routers:
+    http-upexflow-intelligence:
+      entryPoints:
+        - http
+      rule: "Host('intelligence.upexflow.com')"
+      middlewares:
+        - redirect-to-https
+      service: upexflow-intelligence
+    https-upexflow-intelligence:
+      entryPoints:
+        - https
+      rule: "Host('intelligence.upexflow.com')"
+      middlewares:
+        - authelia-forward
+      tls:
+        certResolver: letsencrypt
+      service: upexflow-intelligence
+  services:
+    upexflow-intelligence:
+      loadBalancer:
+        servers:
+          - url: http://__EASYPANEL_SERVICE_ALIAS__:8080

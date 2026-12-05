@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>MAPA Intelligence — Central de Conversão</title>
+<title>UpexFlow Intelligence — MAPA Marketing</title>
 <link rel="stylesheet" href="/style.css">
-<script src="/app.js?v=20261204-t03-linked-r1" defer></script>
+<script src="/app.js?v=20261205-upexflow-intelligence-r1" defer></script>
 </head>
 <body>
 <div class="shell">
 <aside class="sidebar" aria-label="Navegação do painel">
-  <div class="brand"><div class="brand-symbol">M<span>.</span></div><div><strong>MAPA</strong><small>INTELLIGENCE</small></div></div>
+  <div class="brand"><div class="brand-symbol">U<span>.</span></div><div><strong>UPEXFLOW</strong><small>INTELLIGENCE</small></div></div>
   <div class="side-label">ESPAÇO DE ANÁLISE</div>
   <nav class="side-nav">
     <a href="#overview" class="active"><span class="nav-icon">◈</span>Visão geral</a>
@@ -23,18 +23,18 @@
   <div class="side-foot"><div class="side-divider"></div><span class="side-dot"></span><strong>MAPA · Ambiente privado</strong><p>Dados coletados diretamente, sem acesso externo ao painel.</p></div>
 </aside>
 <main class="main">
-<div class="topline"><div class="breadcrumb">UPEXFLOW <span>/</span> MARKETING <span>/</span> MAPA</div><div class="top-controls"><span id="connection" class="connection">Conectando...</span><label class="period-label" for="period">Janela do Analytics</label><select id="period"><option value="1">1 dia</option><option value="3" selected>3 dias</option><option value="7">7 dias</option><option value="14">14 dias</option></select><button id="refresh" class="refresh" title="Recarregar Analytics/Hotmart e última planilha Meta local; não consulta a Meta Ads" aria-label="Recarregar fontes locais">↻</button></div></div>
+<div class="topline"><div class="breadcrumb">UPEXFLOW <span>/</span> MARKETING <span>/</span> MAPA</div><div class="top-controls"><span id="connection" class="connection">Conectando...</span><label class="period-label" for="period">Janela do Analytics</label><select id="period"><option value="1">1 dia</option><option value="3" selected>3 dias</option><option value="7">7 dias</option><option value="14">14 dias</option></select><button id="refresh" class="refresh" title="Recarregar Meta Marketing API e eventos first-party do MAPA" aria-label="Recarregar métricas e eventos">↻</button></div></div>
 <section class="scope-panel" aria-label="Isolamento das campanhas" id="scope-panel">
  <div class="scope-left"><span class="scope-eyebrow">BASE DE ANÁLISE</span><strong>Campanha selecionada</strong><p id="scope-message">Os indicadores abaixo pertencem somente à campanha selecionada.</p></div>
  <div class="scope-controls">
-  <label for="campaign-scope">Campanha<select id="campaign-scope"><option value="mapa_criterio_v2_202612" selected>T02 · Vendas · V2-C / G / H / I (atual)</option><option value="mapa_criterio_t03_202612">T03 · Alcance · Sofia / Skyo</option><option value="all">Histórico geral — todas as campanhas</option></select></label>
+  <label for="campaign-scope">Campanha<select id="campaign-scope"><option value="mapa_criterio_v2_202612" selected>T02 · Vendas · V2-C / G / H / I (atual)</option><option value="mapa_criterio_t03_202612">T03 · Alcance · Sofia / Skyo</option><option value="all" disabled>Histórico geral — em implantação</option></select></label>
   <label for="scope-since" id="since-wrap">Início da medição (BRT)<input id="scope-since" type="datetime-local" value="2026-12-03T08:10" step="60"></label>
   <button id="scope-reset" type="button" class="refresh" style="width:auto;padding:0 12px">Desde o início da campanha</button><span id="scope-state" class="scope-state">Aguardando dados da campanha</span>
  </div>
 </section>
 <section class="intro" id="overview">
   <div><div class="eyebrow"><span class="small-line"></span>INTELIGÊNCIA DE AQUISIÇÃO</div><h1>Da impressão à <em>decisão.</em></h1><p>Entenda o que está acontecendo em cada etapa da venda do MAPA — e onde devemos melhorar o anúncio, a oferta ou a experiência de compra.</p></div>
-  <div class="hero-stamp"><span>MAPA / ANALYTICS</span><b>01—04</b><small>Mapear · Avaliar · Provar · Adotar</small></div>
+  <div class="hero-stamp"><span>UPEXFLOW / INTELLIGENCE</span><b>01—04</b><small>MAPA · Marketing Intelligence</small></div>
 </section>
 <div id="system-alert" class="system-alert hidden" role="status"></div>
 <section class="campaign-pulse" aria-label="Resumo prioritário da campanha">
@@ -56,7 +56,7 @@
  </div>
 </section>
 <section class="section">
-  <div class="section-head"><div><div class="section-number">01 / AQUISIÇÃO</div><h2>Como os anúncios estão performando?</h2><p>Snapshot exportado da Meta Ads. Não representa dados em tempo real.</p></div><span id="meta-timestamp" class="source-tag">Importação Meta · carregando</span></div>
+  <div class="section-head"><div><div class="section-number">01 / AQUISIÇÃO</div><h2>Como os anúncios estão performando?</h2><p>Consulta oficial da Meta Marketing API. Pode haver atraso no processamento dos dados.</p></div><span id="meta-timestamp" class="source-tag">Meta Marketing API · carregando</span></div>
   <div class="metric-grid four">
     <div class="metric-card"><div class="metric-label">Impressões registradas <span>◫</span></div><div class="metric-number" id="ad-impressions">—</div><div class="metric-note">Exibições, não pessoas únicas</div></div>
     <div class="metric-card"><div class="metric-label">Cliques no link <span>↗</span></div><div class="metric-number" id="ad-clicks">—</div><div class="metric-note">Cliques que saem em direção à landing</div></div>
