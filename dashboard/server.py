@@ -7,6 +7,7 @@ from campaign_lab import compare as campaign_lab_compare, breakdown as campaign_
 from creative_library import library as creative_library, preview as creative_preview, thumbnail as creative_thumbnail
 from experiment_journal import read as journal_read, append as journal_append
 from product_context import context as product_context
+from ai_providers import status as ai_status, catalog as ai_catalog, save_key as ai_save_key, ask as ai_ask
 from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
@@ -407,6 +408,15 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(400,b'{"error":"Invalid campaign lab filters"}',"application/json")
             except Exception:
                 return self.reply(503,b'{"state":"unavailable"}',"application/json")
+        if url.path in ("/api/ai-status","/api/ai-models"):
+            try:
+                q=parse_qs(url.query)
+                result=ai_status() if url.path=="/api/ai-status" else ai_catalog(q.get("provider",[""])[0],force=q.get("refresh",[""])[0]=="1")
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError):
+                return self.reply(400,b'{"state":"invalid_provider"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
         if url.path == "/api/product-context":
             try:
                 q=parse_qs(url.query)
@@ -462,7 +472,7 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(503,b'{"error":"Relatorio temporariamente indisponivel"}',"application/json")
         if url.path == "/favicon.ico":
             return self.reply(204,b"","image/x-icon")
-        files={"/":"index.html","/app.js":"app.js","/style.css":"style.css","/campaign-lab.js":"campaign-lab.js","/workspace.js":"workspace.js","/creative-library.js":"creative-library.js","/experiment-journal.js":"experiment-journal.js"}
+        files={"/":"index.html","/app.js":"app.js","/style.css":"style.css","/campaign-lab.js":"campaign-lab.js","/workspace.js":"workspace.js","/creative-library.js":"creative-library.js","/experiment-journal.js":"experiment-journal.js","/ai-agent.js":"ai-agent.js"}
         f=files.get(url.path)
         if not f: return self.reply(404,b"Not found","text/plain")
         path=HERE / f
@@ -476,6 +486,21 @@ class Server(BaseHTTPRequestHandler):
             return self.reply(403,b'Forbidden','text/plain')
         if not request_origin_allowed(self):
             return self.reply(403,b'Forbidden','text/plain')
+        if self.path in ("/api/ai-credential","/api/ai-ask"):
+            try:
+                if self.headers.get("Content-Type","").split(";")[0].strip().lower()!="application/json":
+                    return self.reply(415,b'{"state":"invalid_content_type"}',"application/json")
+                length=int(self.headers.get("Content-Length","0"))
+                if not 1<=length<=(6000 if self.path=="/api/ai-credential" else 130000):
+                    return self.reply(413,b'{"state":"invalid_length"}',"application/json")
+                data=json.loads(self.rfile.read(length))
+                if not isinstance(data,dict):raise ValueError("invalid_body")
+                result=ai_save_key(data.get("provider"),data.get("key")) if self.path=="/api/ai-credential" else ai_ask(data)
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError,UnicodeError):
+                return self.reply(400,b'{"state":"invalid_request"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
         if self.path == "/api/experiment-journal":
             try:
                 if self.headers.get("Content-Type","").split(";")[0].strip().lower()!="application/json":

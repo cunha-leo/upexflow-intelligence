@@ -27,6 +27,12 @@ def fixture(route, fail_scope=False, fail_meta=False):
         rows=[{"ad_id":aid,"name":"T03 · Sofia / Skyo" if is3 else "T02 · V2-C / G / H / I","code":"V2","group":"Alcance" if is3 else "Vendas T02","status":"unknown","impressions":imp,"link_clicks":10,"reach":imp-10,"spend":3.0,"ctr":1000/imp,"cpc":.3} for aid,imp in zip(ids,amounts)]
         total=sum(amounts)
         route.fulfill(json={"available":True,"source_mode":"meta_api","granularity":"ads","campaign":key,"campaign_id":"120252999997100503" if is3 else "120252956562240503","source_modified_at":STAMP,"range_text":"04/12/2026 a 05/12/2026","rows":rows,"summary":{"impressions":total,"link_clicks":10*len(ids),"spend":3*len(ids)},"campaign_reach":total-20,"daily_impressions":[{"date":"2026-12-04","impressions":total-100},{"date":"2026-12-05","impressions":100}]})
+    elif path.path=="/api/ai-status":
+        route.fulfill(json={"state":"ok","vault_ready":True,"providers":[{"id":"gemini","label":"Google Gemini","configured":True}]})
+    elif path.path=="/api/ai-models":
+        route.fulfill(json={"state":"ok","provider":"gemini","models":["gemini-3.1-flash-lite"],"catalog_count":1,"recommended":"gemini-3.1-flash-lite"})
+    elif path.path=="/api/ai-ask":
+        route.fulfill(json={"state":"ok","provider":"gemini","model":"gemini-3.1-flash-lite","answer":"Resposta sintética de QA.","usage":{}})
     elif path.path=="/api/product-context":
         route.fulfill(json={"state":"ok","product_key":"mapa","selected_campaign":key,"generated_at":"2026-12-05T18:00:00Z","campaign_history":[],"journal":{"entries":[]}})
     elif path.path=="/api/experiment-journal":
@@ -114,6 +120,12 @@ def main():
                 page.locator("#copilot-mode").select_option("product")
                 page.locator("#copilot-load-product").click()
                 expect(page.locator("#copilot-context")).to_contain_text("Contexto carregado")
+                page.locator("#ai-load-models").click()
+                expect(page.locator("#ai-model")).to_have_value("gemini-3.1-flash-lite")
+                page.locator("#ai-consent").check()
+                page.locator("#ai-send").click()
+                expect(page.locator("#ai-conversation")).to_contain_text("Resposta sintética de QA.")
+                expect(page.locator("#ai-consent")).not_to_be_checked()
                 page.locator("#copilot-close").click()
                 page.locator(".side-nav a[href=\"#overview\"]").click()
                 expect(page.locator("#overview")).to_be_visible()
