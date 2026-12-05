@@ -6,6 +6,7 @@ from meta_insights import report as meta_live_report
 from campaign_lab import compare as campaign_lab_compare, breakdown as campaign_lab_breakdown, start_collector
 from creative_library import library as creative_library, preview as creative_preview, thumbnail as creative_thumbnail
 from experiment_journal import read as journal_read, append as journal_append
+from product_context import context as product_context
 from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
@@ -404,6 +405,19 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
             except (ValueError,TypeError):
                 return self.reply(400,b'{"error":"Invalid campaign lab filters"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
+        if url.path == "/api/product-context":
+            try:
+                q=parse_qs(url.query)
+                def context_snapshot(key):
+                    doc=snapshot_load("scope",key)
+                    age=max(0.0,time.time()-snapshot_file("scope",key).stat().st_mtime) if doc else 999999.0
+                    return doc,age
+                result=product_context(DATA,q.get("product",[""])[0],q.get("campaign",[""])[0],q.get("since",[""])[0],int(q.get("days",["7"])[0]),lambda c:meta_live_report(campaign=c),context_snapshot)
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError):
+                return self.reply(400,b'{"state":"invalid_scope"}',"application/json")
             except Exception:
                 return self.reply(503,b'{"state":"unavailable"}',"application/json")
         if url.path == "/api/experiment-journal":
