@@ -1,5 +1,5 @@
-"""MAPA Intelligence Meta Ads Insights — read-only, local server integration.
-Never logs or returns the access token. Token file must be provisioned separately.
+"""UpexFlow Intelligence Meta Ads Insights — read-only server integration.
+Never logs or returns the access token. Use a masked server environment secret or mounted secret file.
 """
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -75,19 +75,23 @@ def report(fetch=urlopen,clock=time.monotonic,force=False,campaign="mapa_criteri
  if campaign not in CAMPAIGNS:return {"available":False,"reason":"unknown_campaign"}
  campaign_id,ads,start,group=CAMPAIGNS[campaign]
  path=os.environ.get("MAPA_META_TOKEN_FILE","").strip()
- if not path:return {"available":False,"source_mode":"meta_api","reason":"authorization_required",
+ env_token=os.environ.get("MAPA_META_ACCESS_TOKEN","").strip()
+ if not path and not env_token:return {"available":False,"source_mode":"meta_api","reason":"authorization_required",
                      "warning":"Meta Marketing API não autorizada. É necessário token ads_read para esta conta."}
  with LOCK:
   cached=STATE.get(campaign)
   if not force and cached and clock()<cached["until"]:
    return cached["payload"]
  try:
-  location=Path(path)
-  if not location.is_file() or location.stat().st_size>4096:
-   raise ValueError("Meta token file missing or invalid")
-  token=location.read_text(encoding="utf-8").strip()
+  if env_token:
+   token=env_token
+  else:
+   location=Path(path)
+   if not location.is_file() or location.stat().st_size>4096:
+    raise ValueError("Meta token file missing or invalid")
+   token=location.read_text(encoding="utf-8").strip()
   if len(token)<30 or any(ch.isspace() for ch in token):
-   raise ValueError("Invalid Meta authorization file")
+   raise ValueError("Invalid Meta authorization credential")
   now=datetime.now(BRT)
   params=urlencode({
    "level":"ad",
