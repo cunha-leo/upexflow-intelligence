@@ -34,9 +34,9 @@ def fixture(route, fail_scope=False, fail_meta=False):
             config={"id":"123","name":group,"objective":"OUTCOME_SALES" if key==T02 else "OUTCOME_AWARENESS","buying_type":"AUCTION","account":{"currency":"BRL","timezone_name":"America/Sao_Paulo"},"adsets":[{"id":"12","name":"Conjunto teste","daily_budget":"4000","targeting":{"age_min":18,"age_max":45,"publisher_platforms":["facebook","instagram"]}}]}
             metrics={"impressions":imp,"reach":imp-20,"clicks":10,"ctr":1.2,"spend":40,"currency":"BRL","cpc":4,"cpm":10}
             campaigns.append({"key":key,"label":group,"observed_at":STAMP,"configuration":config,"period":{"since":start,"until":start,"days":days,"timezone":"America/Sao_Paulo","timezone_verified":True},"performance":{"state":"ok","rows":[metrics]},"adset_performance":{"state":"ok","rows":[{**metrics,"adset_id":"12"}]},"history":{"state":"saved","revisions":[],"reports":[],"report_count":0}})
-        route.fulfill(json={"state":"ok","campaigns":campaigns,"warning":"Configuração observada; dados sintéticos."})
+        route.fulfill(json={"state":"ok","product_key":"mapa","campaigns":campaigns,"warning":"Configuração observada; dados sintéticos."})
     elif path.path=="/api/campaign-lab-breakdown":
-        route.fulfill(json={"state":"ok","period":{"since":"2026-12-04","until":"2026-12-04","timezone":"America/Sao_Paulo","timezone_verified":True},"rows":[{"segment":{"age":"25-34","gender":"female"},"impressions":30,"reach":29,"clicks":1,"spend":1,"currency":"BRL","ctr":3.33,"cpc":1,"cpm":33.33}]})
+        route.fulfill(json={"state":"ok","product_key":"mapa","campaign":key,"dimension":q.get("dimension",["age_gender"])[0],"period":{"since":"2026-12-04","until":"2026-12-04","timezone":"America/Sao_Paulo","timezone_verified":True},"rows":[{"segment":{"age":"25-34","gender":"female"},"impressions":30,"reach":29,"clicks":1,"spend":1,"currency":"BRL","ctr":3.33,"cpc":1,"cpm":33.33}]})
     elif path.path=="/api/campaign-scope":
         if fail_scope:
             route.fulfill(status=503,json={"error":"synthetic failure"})
@@ -77,8 +77,14 @@ def main():
                 expect(page.locator("#lab-configs")).to_contain_text("AUCTION")
                 expect(page.locator("#lab-configs")).to_contain_text("18 – 45")
                 expect(page.locator("#lab-comparison")).to_contain_text("8.480")
+                expect(page.locator("#lab-visuals .lab-chart")).to_have_count(6)
                 page.locator("#lab-breakdown").click()
                 expect(page.locator("#lab-segments")).to_contain_text("25-34")
+                page.locator("#lab-cross").click()
+                expect(page.locator("#lab-cross-chart .lab-chart")).to_have_count(1)
+                expect(page.locator("#lab-cross-chart")).to_contain_text("25-34")
+                page.locator("#lab-metric").select_option("ctr")
+                expect(page.locator("#lab-cross-chart h3")).to_contain_text("CTR")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),name+" Lab overflow"
                 assert not errors,errors
                 page.screenshot(path=str(out/(name+".png")),full_page=True)

@@ -17,3 +17,7 @@ Token ads_read existente, nenhum novo segredo, nenhuma operação Meta de escrit
 
 ## Pendências de homologação
 Verificar campos e combinações retornados na conta real, fuso e moeda, volume persistente gravável, capturas, testes de API, rollback. Fase futura: cadastro dinâmico de novas campanhas, snapshots iniciais antes da publicação, histórico de alterações Meta quando autorizado, hipóteses versionadas, detalhamento de vídeo e métricas de checkout/Hotmart conciliadas. Não declarar R3 em produção antes do readback.
+
+## R3-B — visualização cruzada
+
+Escopo de produto explícito MAPA. Seis gráficos de campanhas (impressões, CTR, CPC, CPM, gasto, alcance) com escalas independentes. Comparação de dois relatórios por segmento com seletor de indicador, sem somar alcances e sem preencher linhas ausentes com zero. Formato de criativo usa o breakdown oficial creative_format_classification quando retornado; não infere estático/vídeo a partir do nome. Bloqueio de gráfico monetário se moeda desconhecida ou divergente. As consultas ainda precisam ser verificadas na conta real.

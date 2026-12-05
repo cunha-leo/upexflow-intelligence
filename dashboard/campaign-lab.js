@@ -5,7 +5,7 @@ const esc=v=>String(v??"N/D").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">"
 const fmt=v=>v==null?"N/D":Number(v).toLocaleString("pt-BR",{maximumFractionDigits:2});
 const money=(v,currency)=>v==null?"N/D":currency&&/^[A-Z]{3}$/.test(currency)?Number(v).toLocaleString("pt-BR",{style:"currency",currency}):fmt(v)+" (moeda não verificada)";
 const budget=(v,currency)=>v==null?"N/D":currency==="BRL"||currency==="USD"||currency==="EUR"?money(Number(v)/100,currency):String(v)+" (unidade monetária mínima Meta)";
-const lockFilters=locked=>["lab-days","lab-campaign","lab-dimension","lab-refresh","lab-breakdown"].forEach(id=>$(id).disabled=locked);
+const lockFilters=locked=>["lab-days","lab-campaign","lab-dimension","lab-refresh","lab-breakdown","lab-cross","lab-metric"].forEach(id=>$(id).disabled=locked);
 const list=v=>Array.isArray(v)?v.length?v.join(", "):"Lista vazia":"Não informado";
 const states={busy:"Coleta em andamento; tente novamente.",authorization_required:"Autorização Meta indisponível.",unavailable:"Consulta indisponível.",window_pending:"Janela ainda não concluída.",empty:"Meta não retornou linhas.",ok:"Consulta concluída."};
 const groupLabels=groups=>Array.isArray(groups)?groups.map((g,i)=>"Grupo "+(i+1)+": "+[...(g.interests||[]),...(g.behaviors||[])].join(", ")).join(" | "):"Não informado";
@@ -27,17 +27,72 @@ function card(row){
  body+='<details><summary>Últimas observações de desempenho ('+esc(h?.report_count??"N/D")+')</summary>'+table(["Observada em","Recorte","Impressões","Gasto"],(h?.reports||[]).slice().reverse().map(r=>[r.observed_at,r.period.since+" a "+r.period.until,fmt(r.metrics?.[0]?.impressions),money(r.metrics?.[0]?.spend,r.metrics?.[0]?.currency)]))+'</details></article>';
  return body;
 }
+const labels={impressions:"Impressões",ctr:"CTR do link",cpc:"CPC do link",cpm:"CPM",spend:"Investimento",clicks:"Cliques no link",reach:"Alcance"};
+const palette=["#c67a53","#85b6a8"];
+const valueText=(v,key,currency)=>v==null?"N/D":key==="ctr"?fmt(v)+"%":["cpc","cpm","spend"].includes(key)?money(v,currency):fmt(v);
+function metricVal(m,key){
+ const v=m?.[key];
+ return typeof v==="number"&&Number.isFinite(v)&&v>=0?v:null;
+}
+function chart(title,key,groups,series){
+ const isMoney=["cpc","cpm","spend"].includes(key);
+ const currencies=new Set(groups.flatMap(g=>g.values).filter(m=>metricVal(m,key)!==null).map(m=>m.currency||"unknown"));
+ const incompatible=isMoney&&(currencies.size>1||currencies.has("unknown"));
+ const max=Math.max(0,...groups.flatMap(g=>g.values.map(m=>metricVal(m,key)||0)));
+ const legend='<div class="lab-legend">'+series.map((s,i)=>'<span><i style="background:'+palette[i]+'"></i>'+esc(s)+'</span>').join("")+'</div>';
+ const content=incompatible?'<p class="footnote">Moedas diferentes ou não confirmadas: comparação monetária bloqueada.</p>':groups.map(g=>'<div class="lab-chart-group"><div class="lab-chart-label">'+esc(g.label)+'</div>'+g.values.map((m,i)=>{
+  const v=metricVal(m,key),pct=v!==null&&max>0?v/max*100:0;
+  return '<div class="lab-bar-row"><span class="lab-bar-series">'+esc(series[i])+'</span><div class="lab-bar-track">'+(v===null?'': '<i style="width:'+pct.toFixed(4)+'%;background:'+palette[i]+'"></i>')+'</div><strong>'+esc(valueText(v,key,m?.currency))+'</strong></div>';
+ }).join("")+'</div>').join("");
+ return '<article class="lab-chart"><h3>'+esc(title)+'</h3>'+legend+(groups.length?content:'<p class="footnote">Nenhum segmento com dados disponíveis.</p>')+'<p class="footnote">Escala própria deste indicador, a partir de zero. N/D não equivale a zero.</p></article>';
+}
+const campaignName=r=>r.key==="mapa_criterio_v2_202612"?"T02 · Vendas":r.key==="mapa_criterio_t03_202612"?"T03 · Alcance":r.label;
+function renderCampaignCharts(rows){
+ const series=rows.map(campaignName);
+ const group={label:"Mesmo número de dias de calendário",values:rows.map(r=>r.performance?.state==="ok"?r.performance.rows?.[0]:null)};
+ $("lab-visuals").innerHTML=["impressions","ctr","cpc","cpm","spend","reach"].map(k=>chart(labels[k],k,[group],series)).join("");
+}
+let crossData=null;
+function renderCross(){
+ if(!crossData)return;
+ const key=$("lab-metric").value;
+ const entries=crossData.entries;
+ const maps=entries.map(e=>new Map((e.data?.state==="ok"?e.data.rows||[]:[]).map(r=>[Object.values(r.segment||{}).join(" / "),r])));
+ const names=[...new Set(maps.flatMap(m=>[...m.keys()]))];
+ const groups=names.map(label=>({label,values:maps.map(m=>m.get(label)||null)}));
+ groups.sort((a,b)=>b.values.reduce((sum,m)=>sum+(m?.impressions||0),0)-a.values.reduce((sum,m)=>sum+(m?.impressions||0),0));
+ $("lab-cross-state").textContent=entries.map(e=>e.label+": "+(states[e.data?.state]||"Indisponível")+" "+(e.data?.period?e.data.period.since+" a "+e.data.period.until:"")).join(" · ");
+ $("lab-cross-chart").innerHTML=chart(labels[key]+" por "+crossData.dimensionLabel,key,groups,entries.map(e=>e.label))+'<p class="lab-note">Comparação descritiva do MAPA. T02 (vendas) e T03 (alcance) têm objetivos distintos. Segmentos não comprovam conversão; amostras pequenas não sustentam vencedor. Ausência de linha na Meta é N/D.</p>'+table(["Segmento","Campanha","Impressões","Cliques","CTR","Gasto","CPC","CPM"],groups.flatMap(g=>g.values.map((m,i)=>[g.label,entries[i].label,fmt(m?.impressions),fmt(m?.clicks),valueText(m?.ctr,"ctr",m?.currency),valueText(m?.spend,"spend",m?.currency),valueText(m?.cpc,"cpc",m?.currency),valueText(m?.cpm,"cpm",m?.currency)])));
+}
 let busy=false;
+$("lab-cross").addEventListener("click",async()=>{
+ if(busy)return;busy=true;lockFilters(true);crossData=null;$("lab-cross-chart").innerHTML="";$("lab-cross-state").textContent="Consultando os dois recortes…";
+ const days=$("lab-days").value,dimension=$("lab-dimension").value,dimensionLabel=$("lab-dimension").selectedOptions[0].textContent;
+ const entries=[{key:"mapa_criterio_v2_202612",label:"T02"},{key:"mapa_criterio_t03_202612",label:"T03"}];
+ try{
+  for(const e of entries){
+   try{
+    const q=new URLSearchParams({days,campaign:e.key,dimension});
+    const res=await fetch("/api/campaign-lab-breakdown?"+q,{cache:"no-store"});
+    const data=res.ok?await res.json():null;
+    e.data=data?.campaign===e.key&&data?.dimension===dimension&&data?.product_key==="mapa"?data:{state:"unavailable"};
+   }catch(_){e.data={state:"unavailable"}}
+  }
+  crossData={entries,dimensionLabel};renderCross();
+ }finally{busy=false;lockFilters(false)}
+});
+$("lab-metric").addEventListener("change",renderCross);
 $("lab-refresh").addEventListener("click",async()=>{
  if(busy)return;busy=true;lockFilters(true);$("lab-state").textContent="Consultando Meta…";
- $("lab-comparison").innerHTML="";$("lab-configs").innerHTML="";
+ $("lab-comparison").innerHTML="";$("lab-configs").innerHTML="";$("lab-visuals").innerHTML="";
  try{
   const res=await fetch("/api/campaign-lab?days="+encodeURIComponent($("lab-days").value),{cache:"no-store"});
   if(!res.ok)throw Error("http");
   const d=await res.json();
   $("lab-state").textContent=states[d.state]||"Consulta indisponível.";
   if(d.state!=="ok")return;
-  const rows=d.campaigns||[];
+  if(d.product_key!=="mapa")throw Error("wrong product");
+  const rows=d.campaigns||[];renderCampaignCharts(rows);
   $("lab-comparison").innerHTML='<p class="lab-note">'+esc(d.warning)+'</p>'+table(["Campanha / recorte","Impressões","Alcance","Cliques","CTR","Gasto","CPC","CPM"],rows.map(r=>metricRow(r.label+" · "+r.period.since+" a "+r.period.until+" · "+(r.period.timezone_verified?r.period.timezone:"fuso não confirmado")+" · "+(states[r.performance.state]||r.performance.state),r.performance.rows?.[0])));
   $("lab-configs").innerHTML=rows.map(card).join("");
  }catch(_){$("lab-state").textContent="Consulta indisponível. Nenhum valor estimado."}
@@ -58,6 +113,6 @@ $("lab-breakdown").addEventListener("click",async()=>{
 });
 ["lab-days","lab-campaign","lab-dimension"].forEach(id=>$(id).addEventListener("change",()=>{
  if(id==="lab-days"){$("lab-comparison").innerHTML="";$("lab-configs").innerHTML="";$("lab-state").textContent="Novo recorte · consulte novamente."}
- $("lab-segments").innerHTML="";$("lab-breakdown-state").textContent="";
+ $("lab-segments").innerHTML="";$("lab-breakdown-state").textContent="";crossData=null;$("lab-cross-chart").innerHTML="";$("lab-cross-state").textContent="";
 }));
 })();

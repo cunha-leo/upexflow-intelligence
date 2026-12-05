@@ -13,7 +13,7 @@ from meta_insights import CAMPAIGNS, API_VERSION, BRT
 
 CAMPAIGN_FIELDS="id,account_id,name,objective,buying_type,bid_strategy,daily_budget,lifetime_budget,status,effective_status,created_time,start_time,stop_time,updated_time"
 ADSET_FIELDS="id,name,campaign_id,status,effective_status,optimization_goal,billing_event,bid_strategy,bid_amount,daily_budget,lifetime_budget,start_time,end_time,updated_time,targeting,attribution_spec"
-DIMENSIONS={"age_gender":"age,gender","region":"region","placement":"publisher_platform,platform_position","device":"impression_device"}
+DIMENSIONS={"age_gender":"age,gender","region":"region","placement":"publisher_platform,platform_position","device":"impression_device","creative_format":"creative_format_classification"}
 LOCK=threading.RLock()
 COLLECT_LOCK=threading.Lock()
 CACHE={}
@@ -286,7 +286,7 @@ def compare(root,days,fetch=urlopen,now=None):
         except (OSError,ValueError):return {"state":"authorization_required"}
         with ThreadPoolExecutor(max_workers=2) as pool:
             rows=list(pool.map(lambda key:_one(root,key,days,token,fetch,now),CAMPAIGNS))
-        payload={"state":"ok","campaigns":rows,"basis":"first_calendar_days","observed_at":now.isoformat(),
+        payload={"state":"ok","product_key":"mapa","campaigns":rows,"basis":"first_calendar_days","observed_at":now.isoformat(),
                  "warning":"Configuração observada agora, não comprovada no lançamento. Datas de início do cadastro; primeiro dia pode ser parcial. Objetivos e públicos diferentes não provam efeito causal."}
         with LOCK:CACHE[cache_key]=(time.monotonic(),payload)
         return payload
@@ -311,7 +311,7 @@ def breakdown(key,days,dimension,fetch=urlopen,now=None):
             if account.get("timezone_name"):zone=ZoneInfo(account["timezone_name"])
         except (ValueError,ZoneInfoNotFoundError):pass
         p=window(start,days,now,zone)
-        result={"campaign":key,"dimension":dimension,"period":p,**read_report(fetch,token,cid,p,dimension=dimension)}
+        result={"product_key":"mapa","campaign":key,"dimension":dimension,"period":p,**read_report(fetch,token,cid,p,dimension=dimension)}
         with LOCK:CACHE[cache_key]=(time.monotonic(),result)
         return result
     finally:COLLECT_LOCK.release()
