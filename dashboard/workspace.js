@@ -77,7 +77,8 @@ $("copilot-load-product").addEventListener("click",async()=>{
  }catch(_){$("copilot-product-state").textContent="Contexto indisponível para este recorte."}
  finally{b.disabled=false}
 });
-$("copilot-copy").addEventListener("click",async()=>{
+function buildContext(){
+ if($("copilot-mode").value==="chart"&&!chartId){$("copilot-feedback").textContent="Selecione um gráfico com o botão Analisar.";return null;}
  const scope=window.intelligenceScopeContext?.()||{product_key:"mapa"};
  const lab=active==="campaign-lab"?window.intelligenceLabContext?.():null;
  const journal=active==="journal"?window.intelligenceJournalContext?.():null;
@@ -93,7 +94,13 @@ $("copilot-copy").addEventListener("click",async()=>{
   else if(chartId==="lab-visuals")graph={source:"Meta",comparison:lab?.comparison};
  }
  if(mode==="product"&&(!productContext||productKey!==productScopeKey(scope))){$("copilot-feedback").textContent="Carregue o contexto do produto para este recorte.";return;}
- const context={product_key:"mapa",product:mode==="product"?productContext:null,module:active,mode,chart:mode==="chart"?chartLabel(chartId):null,graph,journal:mode==="chart"?null:journal,creative:mode==="chart"?null:creative,scope:mode==="chart"?{campaign:scope.campaign,analytics_since:scope.analytics_since,analytics_days:scope.analytics_days}:scope,lab:mode==="chart"?null:lab,warning:"Dados agregados; janelas e objetivos diferentes não provam causalidade. Modelo de IA ainda não conectado; transferência somente por ação explícita."};
+ const context={product_key:"mapa",product:mode==="product"?productContext:null,module:active,mode,chart:mode==="chart"?chartLabel(chartId):null,graph,journal:mode==="chart"?null:journal,creative:mode==="chart"?null:creative,scope:mode==="chart"?{campaign:scope.campaign,analytics_since:scope.analytics_since,analytics_days:scope.analytics_days}:scope,lab:mode==="chart"?null:lab,warning:"Dados agregados; janelas e objetivos diferentes não provam causalidade. Transferência somente por ação explícita."};
+ return context;
+}
+window.intelligenceCopilotContext=buildContext;
+$("copilot-copy").addEventListener("click",async()=>{
+ const context=buildContext();if(!context)return;
+ const mode=$("copilot-mode").value;
  const question=$("copilot-question").value.trim();
  if(!question){$("copilot-feedback").textContent="Escreva uma pergunta antes de copiar.";return}
  if(mode==="chart"&&!chartId){$("copilot-feedback").textContent="Selecione um gráfico com o botão Analisar.";return}
