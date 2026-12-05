@@ -19,7 +19,7 @@ async function catalog(p,force=false){const q=new URLSearchParams({provider:p,re
 function showModels(d){
  const box=$("ai-model-list");box.replaceChildren();
  if(d.state!=="ok")return;
- const p=document.createElement("p");p.textContent=d.models.length+" candidatos textuais · "+d.catalog_count+" entradas retornadas"+(d.catalog_complete?"":" · catálogo parcial");box.append(p);
+ const p=document.createElement("p");p.textContent=d.models.length+(d.modality==="audio"?" modelos de áudio":" candidatos textuais")+" · "+d.catalog_count+" entradas retornadas"+(d.catalog_complete?"":" · catálogo parcial")+(d.catalog_source==="public_catalog_after_authentication"?" · catálogo público, chave autenticada":"");box.append(p);
  const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="Ver modelos disponíveis";details.append(summary);
  const list=document.createElement("ul");for(const m of d.models){const item=document.createElement("li");item.textContent=m;list.append(item)}details.append(list);box.append(details);
 }
@@ -36,6 +36,8 @@ async function loadModels(){
  finally{if(seq===modelsSeq){$("ai-load-models").disabled=false;refreshSend()}}
 }
 $("ai-provider").addEventListener("change",loadModels);$("ai-load-models").addEventListener("click",loadModels);$("ai-model").addEventListener("change",refreshSend);$("ai-consent").addEventListener("change",refreshSend);
+function settingsModality(){const audio=["elevenlabs","deepgram"].includes($("ai-settings-provider").value);$("ai-settings-modality").textContent=audio?"Voz e áudio · validação de chave e catálogo; geração e transcrição ainda não habilitadas.":"Modelos de texto · análise contextual.";$("ai-model-list").replaceChildren();$("ai-settings-feedback").textContent="";}
+$("ai-settings-provider").addEventListener("change",settingsModality);
 $("ai-key-form").addEventListener("submit",async e=>{
  e.preventDefault();const b=$("ai-key-save"),p=$("ai-settings-provider").value;if(b.disabled)return;
  b.disabled=true;$("ai-settings-feedback").textContent="Validando acesso de leitura…";
@@ -49,7 +51,7 @@ $("ai-key-form").addEventListener("submit",async e=>{
 });
 $("ai-catalog-test").addEventListener("click",async()=>{
  $("ai-catalog-test").disabled=true;$("ai-settings-feedback").textContent="Consultando catálogo…";
- try{const d=await catalog($("ai-settings-provider").value,true);$("ai-settings-feedback").textContent=d.state==="ok"?"Catálogo consultado; não houve geração de texto.":stateLabel(d.state);showModels(d)}
+ try{const d=await catalog($("ai-settings-provider").value,true);$("ai-settings-feedback").textContent=d.state==="ok"?"Credencial e catálogo consultados; nenhuma geração realizada.":stateLabel(d.state);showModels(d)}
  catch(_){$("ai-settings-feedback").textContent="Catálogo indisponível"}finally{$("ai-catalog-test").disabled=false}
 });
 function message(role,text,meta=""){

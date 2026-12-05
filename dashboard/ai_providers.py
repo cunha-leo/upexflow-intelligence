@@ -14,6 +14,11 @@ PROVIDERS={
  "deepseek":("DeepSeek","https://api.deepseek.com/models","https://api.deepseek.com/chat/completions","deepseek-flash"),
  "xai":("xAI / Grok","https://api.x.ai/v1/models","https://api.x.ai/v1/chat/completions","grok-4.20-0309-non-reasoning"),
 }
+VOICE_PROVIDERS={
+ "elevenlabs":("ElevenLabs · Voz","https://api.elevenlabs.io/v1/models",None,None),
+ "deepgram":("Deepgram · Áudio","https://api.deepgram.com/v1/models",None,None),
+}
+PROVIDERS.update(VOICE_PROVIDERS)
 LOCK=threading.RLock()
 GEN_LOCK=threading.Lock()
 CACHE={}
@@ -53,13 +58,15 @@ def _read_key(p,root=VAULT):
 
 def status(root=VAULT):
     ready=vault_ready(root)
-    return {"state":"ok","vault_ready":ready,"providers":[{"id":p,"label":v[0],"configured":bool(_read_key(p,root)) if ready else False} for p,v in PROVIDERS.items()],
+    return {"state":"ok","vault_ready":ready,"providers":[{"id":p,"label":v[0],"configured":bool(_read_key(p,root)) if ready else False,"modality":"audio" if p in VOICE_PROVIDERS else "text"} for p,v in PROVIDERS.items()],
             "max_output_tokens":MAX_OUTPUT,"generation":"manual_only"}
 
 def _headers(p,key):
     h={"Accept":"application/json","Content-Type":"application/json"}
     if p=="anthropic":h.update({"x-api-key":key,"anthropic-version":"2023-06-01"})
     elif p=="gemini":h["x-goog-api-key"]=key
+    elif p=="elevenlabs":h["xi-api-key"]=key
+    elif p=="deepgram":h["Authorization"]="Token "+key
     else:h["Authorization"]="Bearer "+key
     return h
 
@@ -69,7 +76,7 @@ def _json(p,key,url,payload=None,fetch=_open):
         raw=r.read(2_000_001)
     if len(raw)>2_000_000:raise ValueError("response_limit")
     d=json.loads(raw)
-    if not isinstance(d,dict):raise ValueError("invalid_response")
+    if not isinstance(d,(dict,list)) or (isinstance(d,list) and p!="elevenlabs"):raise ValueError("invalid_response")
     return d
 
 def _text_model(p,m,row):
@@ -83,7 +90,29 @@ def _text_model(p,m,row):
     if p=="xai":return low.startswith("grok-")
     return False
 
+def _voice_catalog(p,key,fetch=_open):
+    label,url,_,_=_provider(p)
+    if p=="elevenlabs":
+        rows=_json(p,key,url,fetch=fetch)
+        if not isinstance(rows,list):raise ValueError("invalid_voice_catalog")
+        models=sorted(set(r["model_id"] for r in rows if isinstance(r,dict) and isinstance(r.get("model_id"),str) and MODEL_RE.fullmatch(r["model_id"])))
+        return {"state":"ok","provider":p,"modality":"audio","models":models,"catalog_count":len(rows),"catalog_complete":True,"recommended":None,"catalog_source":"authenticated_model_catalog","generation_validated":False}
+    # The Deepgram public models endpoint is NOT authentication proof.
+    auth=_json(p,key,"https://api.deepgram.com/v1/auth/token",fetch=fetch)
+    if not isinstance(auth,dict) or not auth or auth.get("err_code") or auth.get("error"):raise ValueError("invalid_auth_response")
+    try:
+        d=_json(p,key,url,fetch=fetch)
+        rows=[r for k in ("stt","tts") for r in d.get(k,[]) if isinstance(r,dict)]
+        models=sorted(set(r["canonical_name"] for r in rows if isinstance(r.get("canonical_name"),str) and MODEL_RE.fullmatch(r["canonical_name"])))
+        count=len(rows)
+        complete=True
+    except Exception:
+        models=[];count=0;complete=False
+    # Authentication metadata can include sensitive identifiers; never return it.
+    return {"state":"ok","provider":p,"modality":"audio","models":models,"catalog_count":count,"catalog_complete":complete,"recommended":None,"catalog_source":"public_catalog_after_authentication","generation_validated":False}
+
 def _catalog(p,key,fetch=_open):
+    if p in VOICE_PROVIDERS:return _voice_catalog(p,key,fetch)
     label,url,_,preferred=_provider(p)
     d=_json(p,key,url,fetch=fetch)
     rows=d.get("models") if p=="gemini" else d.get("data")
@@ -168,6 +197,7 @@ def ask(body,root=VAULT,fetch=_open):
     global LAST_GENERATION
     if not isinstance(body,dict) or body.get("consent") is not True:raise ValueError("explicit_consent_required")
     p=body.get("provider");_provider(p)
+    if p in VOICE_PROVIDERS:raise ValueError("audio_provider_not_text_model")
     model=body.get("model");question=body.get("question");context=body.get("context");history=body.get("history",[])
     if not isinstance(model,str) or not MODEL_RE.fullmatch(model):raise ValueError("invalid_model")
     if not isinstance(question,str) or not 1<=len(question.strip())<=3000:raise ValueError("invalid_question")

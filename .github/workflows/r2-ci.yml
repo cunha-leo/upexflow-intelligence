@@ -1,7 +1,7 @@
 name: R2/R3 isolated QA
 on:
   push:
-    branches: ['feature/intelligence-visual-r2', 'feature/intelligence-r3-campaign-lab', 'feature/intelligence-r3c-modular', 'feature/intelligence-r3d-creative', 'feature/intelligence-r3f-context', 'feature/intelligence-r5-ai-providers']
+    branches: ['feature/intelligence-visual-r2', 'feature/intelligence-r3-campaign-lab', 'feature/intelligence-r3c-modular', 'feature/intelligence-r3d-creative', 'feature/intelligence-r3f-context', 'feature/intelligence-r5-ai-providers', 'feature/intelligence-r5b-voice-providers']
 permissions:
   contents: read
 jobs:
