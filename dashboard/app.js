@@ -146,21 +146,20 @@ function renderMeta(){
   set('meta-name-header',campaignMode?'CAMPANHA':'ANÚNCIO');
   set('creative-section-title',campaignMode?'Como cada campanha está performando?':'Qual mensagem está atraindo cliques?');
   const isApi=meta.source_mode==='meta_api';
-  set('meta-timestamp',isApi?'Meta API · consulta automática (até 90s de cache)':'Meta Ads · arquivo local (sem API)');
+  set('meta-timestamp',state.scopeStale?'Meta · snapshot preservado':isApi?'Meta API · consulta automática (até 90s de cache)':'Meta Ads · arquivo local (sem API)');
   set('meta-notice',isApi?
    'Período: '+windowText+' · campanha isolada · '+origin+' · consulta de '+fileTime+' · Cliques = cliques no link (inline_link_clicks). A Meta pode atrasar a consolidação dos dados.':
    'Período: '+windowText+' · '+(scoped()?'Campanha selecionada · ':'')+numeric(rows.filter(r=>r.status==='active').length)+(campaignMode?' campanhas ativas':' anúncios ativos')+' no snapshot ('+rows.length+' com métricas) · '+origin+' · '+(meta.source_file||'não informado')+' · arquivo de '+fileTime+'. Atualizar recarrega o Excel, não consulta a Meta Ads.');
  }else{
   ['ad-impressions','ad-clicks','ad-ctr','ad-spend','ad-cpc','ad-cpm','ad-reach','ad-frequency'].forEach(id=>set(id,'N/D'));
-  set('meta-timestamp','Exportação ausente');
-  set('meta-timestamp',scoped()?names.campaign(state.campaign)+' · sem exportação correspondente':'Exportação ausente');
+  set('meta-timestamp',scoped()?'Meta · sem leitura validada da campanha':'Meta · sem leitura validada');
   set('meta-notice',scoped() && state.metaAuthorization==='authorization_required'?
    'Meta Marketing API ainda não autorizada nesta conta. Métricas aguardam permissão ads_read.':
    scoped() && state.metaAuthorization==='read_failed'?
    'A consulta Meta Marketing API falhou; nenhuma métrica foi inventada. Verifique a autorização ads_read.':
    meta.available && scoped()?
    'O Excel disponível não contém anúncios identificados da campanha selecionada ('+names.campaign(state.campaign)+'). Não misturar métricas de outras campanhas nem presumir gasto zero; importe exportação com janela correspondente.':
-   (meta.warning||'Importe o Excel exportado do Gerenciador de Anúncios.'));
+   (meta.warning||'Fonte Meta indisponível. Recarregue para tentar novamente.'));
  }
  const filtered=rows.filter(item=>state.group==='all'||(state.group==='sales'&&item.group!=='Alcance')||(state.group==='reach'&&item.group==='Alcance'));
  const sort=[...filtered].sort((a,b)=>numeric(b.ctr)-numeric(a.ctr));
@@ -314,7 +313,7 @@ function renderPulse(){
  set('pulse-landing-availability',ready?(state.scopeStale?'Snapshot validado · não é tempo real':'Eventos coletados · dados disponíveis'):'Sem resposta validada');
  const meta=state.data?.meta||{},matching=(meta.rows||[]).some(r=>meta.source_mode==='meta_api' ? meta.campaign===state.campaign && (campaignAds[state.campaign]||[]).includes(String(r.ad_id)) : state.campaign===T03?/\bT03\b/i.test(String(r.name||'')):/\bT02\b|\bV2-[CGHI]\b/i.test(String(r.name||'')) && !/\bT03\b/i.test(String(r.name||'')));
  set('pulse-meta-availability',matching?(meta.source_mode==='meta_api'?'Meta API · dados automáticos':'Excel da campanha carregado'):(state.metaAuthorization==='authorization_required'?'Meta API · aguardando autorização ads_read':'Métricas Meta ainda indisponíveis'));
- set('pulse-hotmart-availability',getHotmartAttribution().length?'Eventos vinculados por origem (conferir status)':'Nenhuma venda atribuída pelo xcod');
+ set('pulse-hotmart-availability',!ready?'Sem consulta validada':getHotmartAttribution().length?'Eventos vinculados por origem (conferir status)':'Nenhuma notificação vinculada pelo xcod');
 }
 
 function renderAcquisition(){
@@ -322,8 +321,9 @@ function renderAcquisition(){
  const series=valid&&Array.isArray(meta.daily_impressions)?meta.daily_impressions.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Number.isFinite(r.impressions)&&r.impressions>=0):[];
  set('daily-caption',series.length?(state.scopeStale?'Meta · snapshot preservado':'Meta · desde o início da campanha'):'Série indisponível');
  if(series.length){
-  const bottom=138,top=15,left=44,right=484,max=Math.max(1,...series.map(r=>r.impressions));
-  const points=series.map((r,i)=>[series.length===1?(left+right)/2:left+i*(right-left)/(series.length-1),bottom-r.impressions/max*(bottom-top)]);
+  const bottom=138,top=15,left=44,right=484,max=Math.max(2,...series.map(r=>r.impressions));
+  const first=Date.parse(series[0].date),last=Date.parse(series[series.length-1].date);
+  const points=series.map(r=>[last===first?(left+right)/2:left+(Date.parse(r.date)-first)*(right-left)/(last-first),bottom-r.impressions/max*(bottom-top)]);
   const line=points.map(p=>p.join(',')).join(' '), labels=series.map((r,i)=>i===0||i===series.length-1||i%Math.max(1,Math.ceil(series.length/5))===0?'<text x="'+points[i][0]+'" y="158" text-anchor="middle" fill="#ada59c" font-size="10">'+esc(r.date.slice(8,10)+'/'+r.date.slice(5,7))+'</text>':'').join('');
   setHTML('daily-chart','<svg viewBox="0 0 500 170" role="img" aria-label="Impressões diárias informadas pela Meta">'+[0,.5,1].map(f=>'<path d="M'+left+' '+(bottom-f*(bottom-top))+'H'+right+'" stroke="#393c35" stroke-dasharray="3 4"/><text x="35" y="'+(bottom-f*(bottom-top)+4)+'" fill="#ada59c" text-anchor="end" font-size="10">'+fmt(max*f)+'</text>').join('')+(series.length>1?'<polygon points="'+left+','+bottom+' '+line+' '+right+','+bottom+'" fill="#c67a53" opacity=".12"/>':'')+'<polyline points="'+line+'" fill="none" stroke="#c67a53" stroke-width="2.5"/>'+points.map((p,i)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.6" fill="#c67a53"><title>'+esc(series[i].date)+': '+fmt(series[i].impressions)+'</title></circle>').join('')+labels+'</svg>');
  }else setHTML('daily-chart','<p class="footnote">A série diária ainda não está disponível para esta campanha. Nenhum valor foi estimado.</p>');
@@ -351,6 +351,7 @@ function clearWhileLoading(){
  ['lp-visits','lp-engagement','lp-scroll','lp-checkout','ad-impressions','ad-clicks','ad-ctr','ad-spend','ad-cpc','ad-cpm','ad-reach','ad-frequency',
  'sales-window','sales-all','sales-webhooks'].forEach(id=>set(id,'—'));
  set('scope-state','Atualizando dados isolados...');
+ set('connection','Consultando fontes…');$('connection').className='connection';set('analytics-timestamp','Analytics · aguardando consulta');set('last-update','Aguardando leitura');
  set('visit-count','— sessões');
  setHTML('campaign-table',tableEmpty(7,'Aguardando consulta da campanha selecionada.'));
  set('meta-timestamp','Meta · aguardando consulta');set('meta-notice','Aguardando consulta da campanha selecionada.');
@@ -410,30 +411,32 @@ async function load(){
  }
  try{
   const days=$('period').value;
-  const response=await fetch('/api/overview?days='+encodeURIComponent(days)+(scoped()?'&scope=campaign':''),{cache:'no-store'});
-  if(!response.ok)throw new Error('Resumo HTTP '+response.status);
-  const overview=await response.json();
-  let metaResult=null;
-  if(scoped() && campaignAds[state.campaign]){
-   try{
-    const mr=await fetch('/api/meta-live?campaign='+encodeURIComponent(state.campaign),{cache:'no-store'});
-    if(mr.ok)metaResult=await mr.json();
-   }catch(_){}
-   state.metaAuthorization=metaResult?.reason||null;
-   if(metaResult?.available===true && metaResult.source_mode==='meta_api'){
-    overview.meta=metaResult;
-   }
+  const requestJSON=async(url,label)=>{const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error(label+' HTTP '+res.status);return res.json();};
+  const metaRequest=scoped()&&campaignAds[state.campaign]?requestJSON('/api/meta-live?campaign='+encodeURIComponent(state.campaign),'Meta').catch(()=>({available:false,source_mode:'meta_api',reason:'read_failed'})):Promise.resolve(null);
+  const query=new URLSearchParams({campaign:state.campaign,since:campaignSinceISO(),days});
+  const scopeRequest=scoped()?requestJSON('/api/campaign-scope?'+query.toString(),'Consulta da campanha'):Promise.resolve(null);
+  const overviewRequest=requestJSON('/api/overview?days='+encodeURIComponent(days)+(scoped()?'&scope=campaign':''),'Resumo');
+  const [overviewResult,metaResponse,scopeResponse]=await Promise.allSettled([overviewRequest,metaRequest,scopeRequest]);
+  const metaResult=metaResponse.status==='fulfilled'?metaResponse.value:null;
+  state.metaAuthorization=metaResult?.reason||null;
+  const matchingMeta=metaResult?.available===true&&metaResult.source_mode==='meta_api'&&metaResult.campaign===state.campaign;
+  const filtered=scopeResponse.status==='fulfilled'?scopeResponse.value:null;
+  const overview=overviewResult.status==='fulfilled'?overviewResult.value:{errors:['Resumo indisponível']};
+  if(matchingMeta)overview.meta=metaResult;
+  else if(scoped())overview.meta={available:false,source_mode:'meta_api',reason:state.metaAuthorization||'read_failed'};
+  const scopeValid=!scoped()||(filtered?.scope==='exact_campaign'&&filtered.campaign===state.campaign&&filtered.since?.slice(0,16)===state.since&&Number(filtered.window_days)===Number(days)&&filtered.complete_aggregates===true);
+  if(!scopeValid){
+   if(state.loadedKey===key&&state.scopeData?.complete_aggregates===true&&state.data)throw new Error('Analytics isolado indisponível');
+   state.data=overview;state.scopeData=null;state.scopeStale=false;state.scopeAsOf=null;state.loadedKey=null;
+   clearWhileLoading();renderMeta();renderAcquisition();
+   set('scope-state','Analytics indisponível · campanha preservada');
+   set('pulse-read-state','Sem leitura validada de Analytics');
+   set('pulse-landing-availability','Indisponível');set('pulse-meta-availability',matchingMeta?'Meta API · dados disponíveis':'Indisponível');set('pulse-hotmart-availability','Sem consulta validada');
+   const alert=$('system-alert');alert.classList.remove('hidden');alert.textContent='Analytics/Hotmart sem leitura validada. '+(matchingMeta?'Os indicadores da Meta permanecem disponíveis para a campanha selecionada.':'A Meta também está indisponível. Nenhum valor foi estimado.');
+   $('connection').className='connection error';set('connection','Leitura parcial · verifique as fontes');set('last-update','Analytics indisponível');
+   scheduleStaleRetry();return;
   }
-  let filtered=null;
-  if(scoped()){
-   const query=new URLSearchParams({campaign:state.campaign,since:campaignSinceISO(),days});
-   const scopedResponse=await fetch('/api/campaign-scope?'+query.toString(),{cache:'no-store'});
-   if(scopedResponse.status===503)scheduleStaleRetry();
-   if(!scopedResponse.ok)throw new Error('Consulta da campanha falhou (HTTP '+scopedResponse.status+')');
-   filtered=await scopedResponse.json();
-   if(filtered.scope!=='exact_campaign'||filtered.campaign!==state.campaign||filtered.since?.slice(0,16)!==state.since||Number(filtered.window_days)!==Number(days)||filtered.complete_aggregates!==true)
-    throw new Error('Resposta sem isolamento comprovado');
-  }
+  if(overviewResult.status==='rejected'&&!scoped())throw new Error('Resumo indisponível');
   state.data=overview;state.scopeData=filtered;
   state.scopeStale=Boolean(filtered?._freshness?.state==='stale');
   state.scopeAsOf=filtered?.generated_at || overview.generated_at;
