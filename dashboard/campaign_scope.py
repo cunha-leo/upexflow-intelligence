@@ -29,13 +29,15 @@ def _parse(iso):
 
 
 def _db_connect():
-    password_file = os.environ.get("INTELLIGENCE_DB_PASSWORD_FILE", "").strip()
-    if not password_file:
-        raise RuntimeError("Database credential file is not configured")
-    password_path = Path(password_file)
-    if not password_path.is_file() or password_path.stat().st_size > 4096:
-        raise RuntimeError("Database credential file is missing or invalid")
-    password = password_path.read_text(encoding="utf-8").strip()
+    password = os.environ.get("INTELLIGENCE_DB_PASSWORD", "").strip()
+    if not password:
+        password_file = os.environ.get("INTELLIGENCE_DB_PASSWORD_FILE", "").strip()
+        if not password_file:
+            raise RuntimeError("Database credential is not configured")
+        password_path = Path(password_file)
+        if not password_path.is_file() or password_path.stat().st_size > 4096:
+            raise RuntimeError("Database credential file is missing or invalid")
+        password = password_path.read_text(encoding="utf-8").strip()
     if not password:
         raise RuntimeError("Database credential is empty")
     return psycopg2.connect(

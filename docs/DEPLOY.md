@@ -19,7 +19,7 @@
 - Do not create a public route that bypasses Authelia.
 
 ## Environment
-Copy the keys from .env.example into the EasyPanel service environment. Provision the PostgreSQL credential file outside Git at /run/secrets/intelligence-db-password. The Meta read token can be supplied either as a masked EasyPanel secret environment variable MAPA_META_ACCESS_TOKEN or as a file mounted at /run/secrets/meta-marketing-read-token.
+Copy the keys from .env.example into the EasyPanel service environment. Set the PostgreSQL password as a masked EasyPanel secret environment variable INTELLIGENCE_DB_PASSWORD (or mount a secret file and set INTELLIGENCE_DB_PASSWORD_FILE). The Meta read token can be supplied either as a masked EasyPanel secret environment variable MAPA_META_ACCESS_TOKEN or as a file mounted at /run/secrets/meta-marketing-read-token.
 
 The service must run as UID 10001. Ensure the mounted credential files are readable by that UID.
 

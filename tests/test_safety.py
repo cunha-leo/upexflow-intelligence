@@ -39,6 +39,13 @@ class CampaignScopeSafetyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 query_campaign("mapa_criterio_t03_202612", "2026-12-04T19:30:00", 7)
 
+    def test_database_password_environment_secret_supported(self):
+        with patch.dict(os.environ, {"INTELLIGENCE_DB_PASSWORD": "db-secret-test"}):
+            with patch("campaign_scope.psycopg2.connect") as connect:
+                from campaign_scope import _db_connect
+                _db_connect()
+                self.assertEqual(connect.call_args.kwargs["password"], "db-secret-test")
+
     def test_missing_meta_token_does_not_call_api(self):
         with patch.dict(os.environ, {"MAPA_META_TOKEN_FILE": "", "MAPA_META_ACCESS_TOKEN": ""}):
             result = report(campaign="mapa_criterio_t03_202612", force=True)
