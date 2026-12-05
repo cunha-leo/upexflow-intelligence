@@ -4,6 +4,8 @@ Production mode is served behind Traefik + Authelia. Browser code never receives
 from campaign_scope import query_campaign
 from meta_insights import report as meta_live_report
 from campaign_lab import compare as campaign_lab_compare, breakdown as campaign_lab_breakdown, start_collector
+from creative_library import library as creative_library, preview as creative_preview, thumbnail as creative_thumbnail
+from experiment_journal import read as journal_read, append as journal_append
 from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
@@ -404,6 +406,28 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(400,b'{"error":"Invalid campaign lab filters"}',"application/json")
             except Exception:
                 return self.reply(503,b'{"state":"unavailable"}',"application/json")
+        if url.path == "/api/experiment-journal":
+            try:
+                result=journal_read(DATA,parse_qs(url.query).get("campaign",[""])[0])
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError):
+                return self.reply(400,b'{"state":"invalid_filter_or_journal"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
+        if url.path in ("/api/creative-library","/api/creative-preview","/api/creative-thumbnail"):
+            q=parse_qs(url.query)
+            try:
+                campaign=q.get("campaign",[""])[0]
+                ad_id=q.get("ad",[""])[0]
+                if url.path=="/api/creative-thumbnail":
+                    result=creative_thumbnail(campaign,ad_id)
+                    return self.reply(200,result[0],result[1]) if result else self.reply(404,b"Unavailable","text/plain")
+                result=creative_library(campaign) if url.path=="/api/creative-library" else creative_preview(campaign,ad_id,q.get("placement",[""])[0])
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError):
+                return self.reply(400,b'{"state":"invalid_filter"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
         if url.path == "/api/meta-live":
             try:
                 campaign=parse_qs(url.query).get("campaign",["mapa_criterio_v2_202612"])[0]
@@ -424,7 +448,7 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(503,b'{"error":"Relatorio temporariamente indisponivel"}',"application/json")
         if url.path == "/favicon.ico":
             return self.reply(204,b"","image/x-icon")
-        files={"/":"index.html","/app.js":"app.js","/style.css":"style.css","/campaign-lab.js":"campaign-lab.js","/workspace.js":"workspace.js"}
+        files={"/":"index.html","/app.js":"app.js","/style.css":"style.css","/campaign-lab.js":"campaign-lab.js","/workspace.js":"workspace.js","/creative-library.js":"creative-library.js","/experiment-journal.js":"experiment-journal.js"}
         f=files.get(url.path)
         if not f: return self.reply(404,b"Not found","text/plain")
         path=HERE / f
@@ -438,6 +462,20 @@ class Server(BaseHTTPRequestHandler):
             return self.reply(403,b'Forbidden','text/plain')
         if not request_origin_allowed(self):
             return self.reply(403,b'Forbidden','text/plain')
+        if self.path == "/api/experiment-journal":
+            try:
+                if self.headers.get("Content-Type","").split(";")[0].strip().lower()!="application/json":
+                    return self.reply(415,b'{"state":"invalid_content_type"}',"application/json")
+                length=int(self.headers.get("Content-Length","0"))
+                if not 1<=length<=16000:
+                    return self.reply(413,b'{"state":"invalid_length"}',"application/json")
+                body=json.loads(self.rfile.read(length))
+                item=journal_append(DATA,body)
+                return self.reply(201,json.dumps({"state":"saved","entry":item},ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError,UnicodeError):
+                return self.reply(400,b'{"state":"invalid_entry"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
         if self.path != "/api/import-meta":
             return self.reply(404,b"Not found","text/plain")
         length=int(self.headers.get("Content-Length","0") or "0")
