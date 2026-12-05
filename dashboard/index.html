@@ -6,8 +6,9 @@
 <meta name="color-scheme" content="dark">
 <title>UpexFlow Intelligence — MAPA Marketing</title>
 <meta name="theme-color" content="#111310">
-<link rel="stylesheet" href="/style.css?v=20261205-r2">
+<link rel="stylesheet" href="/style.css?v=20261205-r3">
 <script src="/app.js?v=20261205-upexflow-intelligence-r2" defer></script>
+<script src="/campaign-lab.js?v=20261205-r3" defer></script>
 </head>
 <body>
 <div class="shell">
@@ -17,6 +18,7 @@
   <nav class="side-nav">
     <a href="#overview" class="active" aria-current="location"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Visão geral</a>
     <a href="#campaigns"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V4m0 16h18M7 16v-4m5 4V7m5 9v-6"/></svg>Anúncios & copy</a>
+    <a href="#campaign-lab"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4h7v16H3zM14 4h7v16h-7zM5 8h3M16 8h3M5 12h3M16 12h3"/></svg>Comparar campanhas</a>
     <a href="#landings"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8m-8 3h5"/></svg>Landing & jornada</a>
     <a href="#commerce"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2l3 10h11l2-7H6m4 11h.01m7 0h.01"/></svg>Checkout & vendas</a>
     <a href="#method"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4 4-2z"/></svg>Leitura estratégica</a>
@@ -80,6 +82,16 @@
     <aside class="surface insight-surface"><span class="mini-eyebrow">SINAL EM DESTAQUE</span><div class="insight-icon">↗</div><h3 id="creative-insight-title">Avaliando criativos...</h3><p id="creative-insight-text">Os resultados de clique ajudam a decidir que hipótese testar primeiro.</p><div id="creative-insight-extra" class="insight-footnote"></div></aside>
   </div>
 </section>
+<section class="section" id="campaign-lab">
+<div class="section-head"><div><div class="section-number">02B / CAMPAIGN LAB</div><h2>Experimentos e comparação</h2><p>Configurações observadas, resultados em janelas equivalentes e histórico de mudanças. T02 e T03 continuam isoladas no restante do painel.</p></div><span class="source-tag">Meta · somente leitura</span></div>
+<div class="surface lab-surface">
+ <div class="lab-controls"><label for="lab-days">Primeiros dias de calendário<select id="lab-days"><option value="1">1 dia</option><option value="3">3 dias</option><option value="7">7 dias</option><option value="14">14 dias</option></select></label><button class="outline-button" id="lab-refresh" type="button">Comparar T02 × T03</button><span id="lab-state" role="status">Consulta sob demanda</span></div>
+ <p class="footnote">Datas desde o marco de campanha registrado. Primeiro dia pode ser parcial. Janelas ainda não encerradas ficam indisponíveis. Configuração atual não prova a configuração original.</p>
+ <div id="lab-comparison"></div><div id="lab-configs" class="lab-grid"></div>
+ <div class="subheader lab-sub"><h3>Entrega observada · público real</h3><span>Não equivale à segmentação selecionada</span></div>
+ <div class="lab-controls"><label for="lab-campaign">Campanha<select id="lab-campaign"><option value="mapa_criterio_v2_202612">T02 · Vendas</option><option value="mapa_criterio_t03_202612" selected>T03 · Alcance</option></select></label><label for="lab-dimension">Detalhamento<select id="lab-dimension"><option value="age_gender">Idade e gênero</option><option value="region">Região</option><option value="placement">Plataforma / posição</option><option value="device">Dispositivo</option></select></label><button id="lab-breakdown" class="outline-button" type="button">Consultar entrega</button><span id="lab-breakdown-state" role="status"></span></div>
+ <div id="lab-segments"></div><p class="footnote">Alcance de segmentos pode se sobrepor. Não somar como alcance único. Nenhum perfil individual é coletado.</p>
+</div></section>
 <section class="section" id="landings">
   <div class="section-head"><div><div class="section-number">03 / LANDING PAGE</div><h2>E depois do clique?</h2><p>Eventos próprios medidos a partir da ativação do Analytics. Essa janela é diferente do snapshot da Meta.</p></div><span id="analytics-timestamp" class="source-tag green">Coleta independente · verificando</span></div>
   <div class="metric-grid four">
