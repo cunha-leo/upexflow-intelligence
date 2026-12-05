@@ -34,7 +34,7 @@ It has no access to buyer or purchase tables, no DDL, no write permissions, and 
 
 ## Current deployment state — 2026-12-05
 - DNS record and EasyPanel custom domain are configured; public DNS resolves to 72.61.2.64.
-- Authelia routing is active; an unauthenticated request is denied before reaching the app.
+- Authelia access rule is configured for the owner account with `two_factor`; unauthenticated requests redirect to `authai.upexflow.com`, while the global default remains `deny`.
 - PostgreSQL reader role is constrained to SELECT on the two analytics tables, has no role memberships, and defaults to read-only transactions with a 10-second statement timeout.
 - The Meta read token was validated locally against the selected T03 campaign, but its credential file has not yet been provisioned on the VPS.
 - The PostgreSQL credential is present on the VPS and its login was verified; its EasyPanel file mount is still pending.
