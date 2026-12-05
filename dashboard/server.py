@@ -424,7 +424,7 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(503,b'{"error":"Relatorio temporariamente indisponivel"}',"application/json")
         if url.path == "/favicon.ico":
             return self.reply(204,b"","image/x-icon")
-        files={"/":"index.html","/app.js":"app.js","/style.css":"style.css","/campaign-lab.js":"campaign-lab.js"}
+        files={"/":"index.html","/app.js":"app.js","/style.css":"style.css","/campaign-lab.js":"campaign-lab.js","/workspace.js":"workspace.js"}
         f=files.get(url.path)
         if not f: return self.reply(404,b"Not found","text/plain")
         path=HERE / f
