@@ -47,7 +47,7 @@ $("creative-refresh").addEventListener("click",load);
 $("creative-gallery").addEventListener("click",e=>{
  const b=e.target.closest("[data-preview-ad],[data-creative-context]");if(!b)return;
  if(b.dataset.previewAd)openPreview(b.dataset.previewAd,b.closest(".creative-card").querySelector("select").value);
- else{selected=b.dataset.creativeContext;$("creative-state").textContent="Criativo selecionado para análise · "+(data?.rows.find(r=>r.ad_id===selected)?.name||"");$("copilot-launch").click()}
+ else{selected=b.dataset.creativeContext;$("creative-state").textContent="Criativo selecionado para análise · "+(data?.rows.find(r=>r.ad_id===selected)?.name||"");window.dispatchEvent(new Event("intelligence-open-agent"))}
 });
 $("creative-gallery").addEventListener("error",e=>{if(e.target.tagName==="IMG"){const s=document.createElement("span");s.textContent="Miniatura indisponível";e.target.replaceWith(s)}},true);
 $("campaign-scope").addEventListener("change",()=>{if(location.hash==="#creatives")load();else{sequence++;data=null;closePreview();$("creative-gallery").replaceChildren();$("creative-refresh").disabled=false}});

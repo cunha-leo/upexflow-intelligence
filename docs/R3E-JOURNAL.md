@@ -1,0 +1,3 @@
+# R3-E — Experiment journal
+
+Explicit manual append-only entries per product MAPA and optional known campaign. Occurrence and record timestamps distinct, review time optional; before, after, hypothesis, criterion, source and correction link. Durable JSONL on existing /app/data volume with lock and fsync. No automatic edits to external systems, no fabricated historical records. POST requires existing origin allowlist, JSON and bounded input; existing Authelia protection. Copilot context exports up to 20 recent entries only on explicit user clipboard action. No model connection yet. Data backup/export and future product registry remain to be designed.

@@ -27,6 +27,8 @@ def fixture(route, fail_scope=False, fail_meta=False):
         rows=[{"ad_id":aid,"name":"T03 · Sofia / Skyo" if is3 else "T02 · V2-C / G / H / I","code":"V2","group":"Alcance" if is3 else "Vendas T02","status":"unknown","impressions":imp,"link_clicks":10,"reach":imp-10,"spend":3.0,"ctr":1000/imp,"cpc":.3} for aid,imp in zip(ids,amounts)]
         total=sum(amounts)
         route.fulfill(json={"available":True,"source_mode":"meta_api","granularity":"ads","campaign":key,"campaign_id":"120252999997100503" if is3 else "120252956562240503","source_modified_at":STAMP,"range_text":"04/12/2026 a 05/12/2026","rows":rows,"summary":{"impressions":total,"link_clicks":10*len(ids),"spend":3*len(ids)},"campaign_reach":total-20,"daily_impressions":[{"date":"2026-12-04","impressions":total-100},{"date":"2026-12-05","impressions":100}]})
+    elif path.path=="/api/experiment-journal":
+        route.fulfill(json={"state":"ok","product_key":"mapa","total":0,"rows":[]})
     elif path.path=="/api/creative-library":
         route.fulfill(json={"state":"ok","product_key":"mapa","campaign":key,"metric_period":"04/12/2026 a 05/12/2026","rows":[{"ad_id":"120252999997120503","name":"Sofia teste","format":None,"thumbnail_available":False,"metrics":{"impressions":100,"ctr":2,"link_clicks":2,"cpc":1}}]})
     elif path.path=="/api/creative-preview":
@@ -74,7 +76,7 @@ def main():
                 expect(page.locator("#daily-chart svg")).to_be_visible()
                 expect(page.locator("#acquisition-funnel .acq-row")).to_have_count(4)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),name+" overflow"
-                assert page.locator(".side-nav a:visible").count()==8,name+" navigation missing"
+                assert page.locator(".side-nav a:visible").count()==9,name+" navigation missing"
                 assert not errors,errors
                 expect(page.locator("#campaign-lab")).to_be_hidden()
                 page.locator("#module-shelf a[href=\"#campaign-lab\"]").click()
@@ -114,6 +116,10 @@ def main():
                 page.locator("[data-preview-ad]").click()
                 expect(page.locator("#creative-preview-state")).to_contain_text("indisponível")
                 page.locator("#creative-preview-close").click()
+                page.locator(".side-nav a[href=\"#journal\"]").click()
+                expect(page.locator("#journal-list")).to_contain_text("Nenhum registro")
+                page.locator("#journal-form-box summary").click()
+                expect(page.locator("#journal-title")).to_be_visible()
                 page.locator(".side-nav a[href=\"#overview\"]").click()
                 page.locator("#campaign-scope").select_option(T02)
                 expect(page.locator("#ad-impressions")).to_have_text("540")
