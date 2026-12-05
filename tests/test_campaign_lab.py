@@ -14,13 +14,18 @@ class LabTests(unittest.TestCase):
     def test_targeting_is_allowlisted(self):
         t=safe_targeting({"age_min":18,"age_max":45,"device_platforms":["mobile"],
             "custom_audiences":[{"id":"PRIVATE","name":"PRIVATE"}],
-            "flexible_spec":[{"interests":[{"name":"PRIVATE"}]}],
+            "flexible_spec":[{"interests":[{"name":"Leitura"}],"custom_audiences":[{"id":"PRIVATE","name":"PRIVATE"}]}],
             "geo_locations":{"countries":["BR"],"custom_locations":[{"latitude":1,"longitude":2}]}})
         self.assertEqual(t["age_min"],18)
         self.assertEqual(t["custom_audiences_count"],1)
         self.assertEqual(t["geo_locations"]["custom_locations_count"],1)
         self.assertNotIn("PRIVATE",str(t))
         self.assertNotIn("latitude",str(t))
+        self.assertEqual(t["public_targeting_groups"][0]["interests"],["Leitura"])
+        a=safe_targeting({"custom_audiences":[{"id":"123"}]})
+        b=safe_targeting({"custom_audiences":[{"id":"456"}]})
+        self.assertNotEqual(a["targeting_fingerprint"],b["targeting_fingerprint"])
+        self.assertNotIn("123",str({k:v for k,v in a.items() if k!="targeting_fingerprint"}))
     def test_wrong_campaign_rejected(self):
         self.assertIsNone(configuration(CID,{"id":CID},{"data":[{"id":"12","campaign_id":"WRONG"}]}))
     def test_unknown_config_is_not_default(self):

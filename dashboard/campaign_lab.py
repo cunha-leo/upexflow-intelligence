@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
-import json, math, os, re, threading, time
+import json, math, os, re, threading, time, hashlib
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from meta_insights import CAMPAIGNS, API_VERSION, BRT
 
@@ -72,6 +72,27 @@ def _geo(obj):
                         for v in obj[k][:100] if isinstance(v,dict)]
     return out
 
+def _fingerprint(value):
+    # Fingerprint detects a changed targeting rule even if its redacted counts
+    # match. No raw custom audience references or member records are retained.
+    def canonical(v):
+        if isinstance(v,dict):return {k:canonical(x) for k,x in v.items()}
+        if isinstance(v,list):
+            return sorted((canonical(x) for x in v),key=lambda x:json.dumps(x,sort_keys=True,ensure_ascii=False))
+        return v
+    return hashlib.sha256(json.dumps(canonical(value),sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+
+def _catalog_labels(items):
+    if not isinstance(items,list):return None
+    # interests/behaviors are aggregate public targeting taxonomy labels,
+    # not custom audience names, account identifiers or audience members.
+    return sorted({x["name"][:160] for x in items[:100] if isinstance(x,dict) and isinstance(x.get("name"),str)})
+
+def _public_groups(groups):
+    if not isinstance(groups,list):return None
+    return [{k:_catalog_labels(g[k]) for k in ("interests","behaviors") if k in g}
+            for g in groups[:100] if isinstance(g,dict)]
+
 def safe_targeting(obj):
     if not isinstance(obj,dict): return None
     out=_scalars(obj,"age_min,age_max")
@@ -86,6 +107,10 @@ def safe_targeting(obj):
     for k in ("custom_audiences","excluded_custom_audiences","flexible_spec","exclusions","interests","behaviors"):
         if isinstance(obj.get(k),list): out[k+"_count"]=len(obj[k])
         elif isinstance(obj.get(k),dict): out[k+"_present"]=True
+    for k in ("interests","behaviors"):
+        if k in obj:out[k+"_labels"]=_catalog_labels(obj[k])
+    if "flexible_spec" in obj:out["public_targeting_groups"]=_public_groups(obj["flexible_spec"])
+    out["targeting_fingerprint"]=_fingerprint(obj)
     # Unknown audience-expansion switches are not interpreted as disabled.
     if isinstance(obj.get("targeting_automation"),dict):
         out["targeting_automation"]=_scalars(obj["targeting_automation"],"advantage_audience")

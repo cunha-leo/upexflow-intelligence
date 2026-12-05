@@ -5,7 +5,7 @@ Objetivo: registrar configuração observada e comparar desempenho de campanhas 
 ## Dados
 - Campanha: objetivo, tipo de compra, estratégia de lance, orçamento (moeda da conta quando confirmada; unidades mínimas caso contrário), datas e estado.
 - Conjunto: otimização, cobrança, lance, orçamento, idade, gênero, países/regiões, posições, dispositivos, atribuição e configuração Advantage quando retornada.
-- Públicos personalizados e regras detalhadas: apenas contagens; não coletar membros, IDs/nomes de públicos ou coordenadas.
+- Públicos personalizados: apenas contagens, sem membros, IDs/nomes ou coordenadas armazenados. Interesses e comportamentos do catálogo público Meta podem ser registrados como rótulos agregados. Fingerprint do targeting detecta alterações em regras redigidas, sem armazenar a regra bruta.
 - Performance no nível de campanha e conjunto, nos primeiros 1/3/7/14 dias de calendário desde marcos cadastrados. Não comparar dias incompletos; o primeiro dia pode ser parcial e o fuso da conta é consultado e identificado quando disponível; caso contrário o recorte usa BRT com aviso.
 - Entrega observada por idade/gênero, região, plataforma/posição ou dispositivo, mediante consulta separada. Não somar alcance de segmentos.
 - Estado N/D/empty/pending explícito. Paginação parcial rejeitada, sem inventar zeros.
