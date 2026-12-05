@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="dark">
 <title>UpexFlow Intelligence — MAPA Marketing</title>
 <meta name="theme-color" content="#111310">
 <link rel="stylesheet" href="/style.css?v=20261205-r2">
@@ -15,7 +15,7 @@
   <div class="brand"><div><strong class="wordmark">UpexFlow</strong><small>INTELLIGENCE</small></div></div>
   <div class="side-label">ESPAÇO DE ANÁLISE</div>
   <nav class="side-nav">
-    <a href="#overview" class="active"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Visão geral</a>
+    <a href="#overview" class="active" aria-current="location"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Visão geral</a>
     <a href="#campaigns"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V4m0 16h18M7 16v-4m5 4V7m5 9v-6"/></svg>Anúncios & copy</a>
     <a href="#landings"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8m-8 3h5"/></svg>Landing & jornada</a>
     <a href="#commerce"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2l3 10h11l2-7H6m4 11h.01m7 0h.01"/></svg>Checkout & vendas</a>
@@ -43,14 +43,17 @@
 <section class="section">
   <div class="section-head"><div><div class="section-number">01 / AQUISIÇÃO</div><h2>Desempenho da campanha</h2><p>Consulta oficial da Meta Marketing API. Pode haver atraso no processamento dos dados.</p></div><span id="meta-timestamp" class="source-tag">Meta Marketing API · carregando</span></div>
   <div class="metric-grid four acquisition-grid">
-    <div class="metric-card"><div class="metric-label">Impressões <span>◫</span></div><div class="metric-number" id="ad-impressions">—</div><div class="metric-note">Exibições, não pessoas únicas</div></div>
+    <div class="metric-card accent"><div class="metric-label">Impressões <span>◫</span></div><div class="metric-number" id="ad-impressions">—</div><div class="metric-note">Exibições, não pessoas únicas</div></div>
+    <div class="metric-card"><div class="metric-label">Alcance <span>◎</span></div><div class="metric-number" id="ad-reach">—</div><div class="metric-note">Pessoas únicas alcançadas · Meta</div></div>
     <div class="metric-card"><div class="metric-label">Cliques no link <span>↗</span></div><div class="metric-number" id="ad-clicks">—</div><div class="metric-note">Cliques que saem em direção à landing</div></div>
     <div class="metric-card"><div class="metric-label">CTR do link <span>◉</span></div><div class="metric-number" id="ad-ctr">—</div><div class="metric-note">Cliques no link ÷ impressões</div></div>
-    <div class="metric-card"><div class="metric-label">Investimento <span>R$</span></div><div class="metric-number" id="ad-spend">—</div><div class="metric-note">Valor reportado pela Meta</div></div>
+    <div class="metric-card accent"><div class="metric-label">Investimento <span>R$</span></div><div class="metric-number" id="ad-spend">—</div><div class="metric-note">Valor reportado pela Meta</div></div>
       <div class="metric-card"><div class="metric-label">CPC do link <span>↗</span></div><div class="metric-number" id="ad-cpc">—</div><div class="metric-note">Investimento ÷ cliques no link</div></div>
     <div class="metric-card"><div class="metric-label">CPM <span>◫</span></div><div class="metric-number" id="ad-cpm">—</div><div class="metric-note">Custo por mil impressões</div></div>
+    <div class="metric-card"><div class="metric-label">Frequência <span>◎</span></div><div class="metric-number" id="ad-frequency">—</div><div class="metric-note">Impressões ÷ alcance da campanha</div></div>
   </div>
   <div class="section-foot"><div id="meta-notice" class="source-notice">Aguardando consulta da Meta Marketing API.</div><div class="file-tools"><label class="file-picker" for="meta-file">Importar Excel (alternativo)</label><input id="meta-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><span id="upload-status" class="micro-status"></span></div></div>
+  <div class="split acquisition-detail"><article class="surface funnel-surface"><div class="subheader"><h3>Evolução das impressões</h3><span id="daily-caption">Aguardando Meta</span></div><div id="daily-chart" class="daily-chart"><p class="footnote">Aguardando série diária da Meta.</p></div></article><article class="surface funnel-surface"><div class="subheader"><h3>Funil de aquisição</h3><span>Fontes distintas</span></div><div id="acquisition-funnel" class="acquisition-funnel"></div><p class="footnote">Contagens de fontes distintas, não uma coorte de pessoas. Cliques no checkout não comprovam abertura ou compra.</p></article></div>
 </section>
 <section class="campaign-pulse" aria-label="Resumo prioritário da campanha">
  <div class="campaign-pulse-heading">
@@ -73,7 +76,7 @@
 <section class="section" id="campaigns">
   <div class="section-head"><div><div class="section-number">02 / CRIATIVOS</div><h2 id="creative-section-title">Qual mensagem está atraindo cliques?</h2><p>Compare criativos dentro de cada objetivo antes de decidir mudar copy ou arte.</p></div><div class="view-tabs" role="group" aria-label="Filtro de anúncios"><button data-group="all" class="selected">Todos</button><button data-group="sales">Vendas</button><button data-group="reach">Alcance</button></div></div>
   <div class="campaign-layout">
-    <div class="surface campaign-surface"><div class="table-scroll"><table class="data-table"><thead><tr><th id="meta-name-header">ANÚNCIO</th><th>IMPRESSÕES</th><th>CLIQUES</th><th>CTR LINK</th><th>CPC</th><th>GASTO</th></tr></thead><tbody id="campaign-table"><tr><td colspan="6" class="empty-cell">Carregando campanhas...</td></tr></tbody></table></div></div>
+    <div class="surface campaign-surface"><div class="table-scroll"><table class="data-table"><thead><tr><th id="meta-name-header">ANÚNCIO</th><th>VEICULAÇÃO</th><th>IMPRESSÕES</th><th>CLIQUES</th><th>CTR LINK</th><th>CPC</th><th>GASTO</th></tr></thead><tbody id="campaign-table"><tr><td colspan="7" class="empty-cell">Carregando campanhas...</td></tr></tbody></table></div></div>
     <aside class="surface insight-surface"><span class="mini-eyebrow">SINAL EM DESTAQUE</span><div class="insight-icon">↗</div><h3 id="creative-insight-title">Avaliando criativos...</h3><p id="creative-insight-text">Os resultados de clique ajudam a decidir que hipótese testar primeiro.</p><div id="creative-insight-extra" class="insight-footnote"></div></aside>
   </div>
 </section>
@@ -118,7 +121,7 @@
   </div>
   <div class="method-note"><strong>Limites de atribuição</strong><p>As campanhas T02 e T03 usam parâmetros UTM; consultas históricas e relatórios Meta devem ser filtrados por campanha e janela. Origens podem vir da URL compartilhada. O Pixel Meta depende do consentimento, e o analytics próprio não identifica pessoas nem comprova abertura do checkout. Somente um evento genuíno Hotmart com código de origem validado permite atribuir uma conversão.</p></div>
 </section>
-<footer class="footer"><div>UpexFlow Intelligence <span>·</span> MAPA Marketing</div><div>VPS · credenciais mantidas no servidor <span>·</span> <span id="last-update">Aguardando atualização</span></div></footer>
+<footer class="footer"><div>UpexFlow Intelligence <span>·</span> MAPA Marketing</div><div>R2 · VPS · credenciais mantidas no servidor <span>·</span> <span id="last-update">Aguardando atualização</span></div></footer>
 </main>
 </div>
 <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
