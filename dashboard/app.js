@@ -101,7 +101,7 @@ function renderSystem(){
  const okay=isGood();
  connection.textContent=state.scopeStale?'Dados desatualizados · última leitura válida':
   d.landing?.check_state==='pending'?'Landing em verificação':
-  okay?'Analytics operacional · Meta manual':'Verificar Analytics/Hotmart';
+  okay?'Analytics operacional':'Verificar Analytics/Hotmart';
  connection.className='connection '+(state.scopeStale?'error':okay?'online':'error');
  const alert=$('system-alert');
  if(state.scopeStale || errors.length || (!d.landing?.ok && d.landing?.check_state!=='pending')) {
@@ -132,8 +132,13 @@ function renderMeta(){
   const impressions=numeric(summary.impressions),clicks=numeric(summary.link_clicks);
   set('ad-impressions',fmt(impressions));
   set('ad-clicks',fmt(clicks));
-  set('ad-ctr',pct(impressions?100*clicks/impressions:0));
+  set('ad-ctr',impressions?pct(100*clicks/impressions):'—');
   set('ad-spend',money(summary.spend));
+  set('ad-cpc',clicks?money(summary.spend/clicks):'—');
+  set('ad-cpm',impressions?money(summary.spend*1000/impressions):'—');
+  const reach=meta.source_mode==='meta_api' && meta.campaign===state.campaign && Number.isFinite(meta.campaign_reach)?meta.campaign_reach:null;
+  set('ad-reach',reach===null?'N/D':fmt(reach));
+  set('ad-frequency',reach>0?(impressions/reach).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—');
   const fileTime=meta.source_modified_at?dateFormat(meta.source_modified_at)+' (BRT)':'não informado';
   const windowText=meta.range_text||'período não informado';
   const origin=meta.source_mode==='meta_api'?'Meta Marketing API (leitura direta)':meta.source_mode==='download_detected'?'Excel detectado em Downloads':meta.source_mode==='campaign_local_archive'?'Exportação Meta arquivada':'Excel local importado';
@@ -141,21 +146,20 @@ function renderMeta(){
   set('meta-name-header',campaignMode?'CAMPANHA':'ANÚNCIO');
   set('creative-section-title',campaignMode?'Como cada campanha está performando?':'Qual mensagem está atraindo cliques?');
   const isApi=meta.source_mode==='meta_api';
-  set('meta-timestamp',isApi?'Meta API · consulta automática (até 90s de cache)':'Meta Ads · arquivo local (sem API)');
+  set('meta-timestamp',state.scopeStale?'Meta · snapshot preservado':isApi?'Meta API · consulta automática (até 90s de cache)':'Meta Ads · arquivo local (sem API)');
   set('meta-notice',isApi?
    'Período: '+windowText+' · campanha isolada · '+origin+' · consulta de '+fileTime+' · Cliques = cliques no link (inline_link_clicks). A Meta pode atrasar a consolidação dos dados.':
    'Período: '+windowText+' · '+(scoped()?'Campanha selecionada · ':'')+numeric(rows.filter(r=>r.status==='active').length)+(campaignMode?' campanhas ativas':' anúncios ativos')+' no snapshot ('+rows.length+' com métricas) · '+origin+' · '+(meta.source_file||'não informado')+' · arquivo de '+fileTime+'. Atualizar recarrega o Excel, não consulta a Meta Ads.');
  }else{
-  ['ad-impressions','ad-clicks','ad-ctr','ad-spend'].forEach(id=>set(id,'N/D'));
-  set('meta-timestamp','Exportação ausente');
-  set('meta-timestamp',scoped()?names.campaign(state.campaign)+' · sem exportação correspondente':'Exportação ausente');
+  ['ad-impressions','ad-clicks','ad-ctr','ad-spend','ad-cpc','ad-cpm','ad-reach','ad-frequency'].forEach(id=>set(id,'N/D'));
+  set('meta-timestamp',scoped()?'Meta · sem leitura validada da campanha':'Meta · sem leitura validada');
   set('meta-notice',scoped() && state.metaAuthorization==='authorization_required'?
    'Meta Marketing API ainda não autorizada nesta conta. Métricas aguardam permissão ads_read.':
    scoped() && state.metaAuthorization==='read_failed'?
    'A consulta Meta Marketing API falhou; nenhuma métrica foi inventada. Verifique a autorização ads_read.':
    meta.available && scoped()?
    'O Excel disponível não contém anúncios identificados da campanha selecionada ('+names.campaign(state.campaign)+'). Não misturar métricas de outras campanhas nem presumir gasto zero; importe exportação com janela correspondente.':
-   (meta.warning||'Importe o Excel exportado do Gerenciador de Anúncios.'));
+   (meta.warning||'Fonte Meta indisponível. Recarregue para tentar novamente.'));
  }
  const filtered=rows.filter(item=>state.group==='all'||(state.group==='sales'&&item.group!=='Alcance')||(state.group==='reach'&&item.group==='Alcance'));
  const sort=[...filtered].sort((a,b)=>numeric(b.ctr)-numeric(a.ctr));
@@ -164,12 +168,13 @@ function renderMeta(){
   const group=item.group==='Alcance'?'Alcance':item.group;
   return '<tr>'+
    '<td><div class="name-main">'+esc(item.name)+'</div><div class="name-sub"><span class="tag">'+esc(group)+'</span></div></td>'+
+   '<td><span class="tag '+(item.status==='active'?'green':'')+'">'+esc(({active:'Ativo',paused:'Pausado',pending:'Preparando'}[item.status]||'Não consultada'))+'</span></td>'+
    '<td class="number">'+fmt(item.impressions)+'</td>'+
    '<td class="number">'+fmt(item.link_clicks)+'</td>'+
    '<td><div class="ctr-bar"><span class="ctr-mini"><i style="width:'+Math.min(100,Math.max(2,numeric(item.ctr)/8*100))+'%"></i></span><span class="'+(best?'ctr-high':'')+'">'+pct(item.ctr)+'</span></div></td>'+
    '<td class="number">'+(item.cpc===null?'—':money(item.cpc))+'</td>'+
    '<td class="number">'+money(item.spend)+'</td></tr>';
- }).join(''):tableEmpty(6,meta.granularity==='campaigns'?'Nenhuma campanha para o filtro.':'Nenhum anúncio para este filtro ou exportação ausente.');
+ }).join(''):tableEmpty(7,meta.granularity==='campaigns'?'Nenhuma campanha para o filtro.':'Nenhum anúncio para este filtro ou exportação ausente.');
  setHTML('campaign-table',table);
  const sales=rows.filter(r=>r.group!=='Alcance' && r.impressions>0).sort((a,b)=>b.ctr-a.ctr);
  if(meta.granularity==='campaigns'){
@@ -182,8 +187,8 @@ function renderMeta(){
   set('creative-insight-text',best.name+' registrou CTR de '+pct(best.ctr)+', com '+fmt(best.link_clicks)+' cliques e '+fmt(best.impressions)+' impressões no snapshot. Compare somente anúncios com objetivo e públicos equivalentes.');
   set('creative-insight-extra','CTR isolado não comprova venda. Em especial, os anúncios de alcance não devem ser julgados apenas por cliques.');
  }else{
-  set('creative-insight-title','Importe dados para comparar criativos.');
-  set('creative-insight-text','Use a exportação em Excel do Meta Ads para visualizar impressões, cliques, CTR e custos por anúncio.');
+  set('creative-insight-title',rows.length?'Entrega e alcance da campanha':'Aguardando leitura da Meta.');
+  set('creative-insight-text',rows.length?'Compare a entrega e os custos entre criativos de mesmo objetivo. Amostras pequenas ainda não sustentam decisões.':'A consulta automática da Meta é a fonte prioritária. O Excel permanece como alternativa.');
   set('creative-insight-extra','Evite comparar alcance com vendas como se tivessem o mesmo objetivo.');
  }
 }
@@ -308,13 +313,32 @@ function renderPulse(){
  set('pulse-landing-availability',ready?(state.scopeStale?'Snapshot validado · não é tempo real':'Eventos coletados · dados disponíveis'):'Sem resposta validada');
  const meta=state.data?.meta||{},matching=(meta.rows||[]).some(r=>meta.source_mode==='meta_api' ? meta.campaign===state.campaign && (campaignAds[state.campaign]||[]).includes(String(r.ad_id)) : state.campaign===T03?/\bT03\b/i.test(String(r.name||'')):/\bT02\b|\bV2-[CGHI]\b/i.test(String(r.name||'')) && !/\bT03\b/i.test(String(r.name||'')));
  set('pulse-meta-availability',matching?(meta.source_mode==='meta_api'?'Meta API · dados automáticos':'Excel da campanha carregado'):(state.metaAuthorization==='authorization_required'?'Meta API · aguardando autorização ads_read':'Métricas Meta ainda indisponíveis'));
- set('pulse-hotmart-availability',getHotmartAttribution().length?'Eventos vinculados por origem (conferir status)':'Nenhuma venda atribuída pelo xcod');
+ set('pulse-hotmart-availability',!ready?'Sem consulta validada':getHotmartAttribution().length?'Eventos vinculados por origem (conferir status)':'Nenhuma notificação vinculada pelo xcod');
 }
+
+function renderAcquisition(){
+ const meta=state.data?.meta||{},valid=meta.available===true&&meta.source_mode==='meta_api'&&meta.campaign===state.campaign;
+ const series=valid&&Array.isArray(meta.daily_impressions)?meta.daily_impressions.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Number.isFinite(r.impressions)&&r.impressions>=0):[];
+ set('daily-caption',series.length?(state.scopeStale?'Meta · snapshot preservado':'Meta · desde o início da campanha'):'Série indisponível');
+ if(series.length){
+  const bottom=138,top=15,left=44,right=484,max=Math.max(2,...series.map(r=>r.impressions));
+  const first=Date.parse(series[0].date),last=Date.parse(series[series.length-1].date);
+  const points=series.map(r=>[last===first?(left+right)/2:left+(Date.parse(r.date)-first)*(right-left)/(last-first),bottom-r.impressions/max*(bottom-top)]);
+  const line=points.map(p=>p.join(',')).join(' '), labels=series.map((r,i)=>i===0||i===series.length-1||i%Math.max(1,Math.ceil(series.length/5))===0?'<text x="'+points[i][0]+'" y="158" text-anchor="middle" fill="#ada59c" font-size="10">'+esc(r.date.slice(8,10)+'/'+r.date.slice(5,7))+'</text>':'').join('');
+  setHTML('daily-chart','<svg viewBox="0 0 500 170" role="img" aria-label="Impressões diárias informadas pela Meta">'+[0,.5,1].map(f=>'<path d="M'+left+' '+(bottom-f*(bottom-top))+'H'+right+'" stroke="#393c35" stroke-dasharray="3 4"/><text x="35" y="'+(bottom-f*(bottom-top)+4)+'" fill="#ada59c" text-anchor="end" font-size="10">'+fmt(max*f)+'</text>').join('')+(series.length>1?'<polygon points="'+left+','+bottom+' '+line+' '+right+','+bottom+'" fill="#c67a53" opacity=".12"/>':'')+'<polyline points="'+line+'" fill="none" stroke="#c67a53" stroke-width="2.5"/>'+points.map((p,i)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.6" fill="#c67a53"><title>'+esc(series[i].date)+': '+fmt(series[i].impressions)+'</title></circle>').join('')+labels+'</svg>');
+ }else setHTML('daily-chart','<p class="footnote">A série diária ainda não está disponível para esta campanha. Nenhum valor foi estimado.</p>');
+ const s=getSummary(),ready=Boolean(state.scopeData?.complete_aggregates),rows=valid?meta.rows||[]:[];
+ const impressions=valid?rows.reduce((a,r)=>a+numeric(r.impressions),0):null,clicks=valid?rows.reduce((a,r)=>a+numeric(r.link_clicks),0):null;
+ const stages=[['Impressões',impressions],['Cliques no link',clicks],['Chegadas à landing',ready?numeric(s.visits):null],['Visitas com clique no checkout',ready?numeric(s.checkout_click):null]];
+ setHTML('acquisition-funnel',stages.map(([label,v])=>'<div class="acq-row"><span>'+esc(label)+'</span><strong>'+(v===null?'—':fmt(v))+'</strong><div class="acq-track"><i style="width:'+(v!==null&&impressions>0?Math.min(100,v/impressions*100):0)+'%"></i></div></div>').join('')+'<div class="footnote">Compras atribuídas: consulte os eventos Hotmart vinculados. Notificações não equivalem automaticamente a transações únicas.</div>');
+}
+
 function renderAll(){
  renderScope();
  renderSystem();
  renderPulse();
  renderMeta();
+ renderAcquisition();
  renderLanding();
  renderSources();
  renderVisits();
@@ -324,17 +348,21 @@ function clearWhileLoading(){
  renderScope();
  ['pulse-visits','pulse-engaged','pulse-checkout','pulse-scroll'].forEach(id=>set(id,'—'));
  set('pulse-read-state','Aguardando leitura');set('pulse-read-time','Última atualização: —');
- ['lp-visits','lp-engagement','lp-scroll','lp-checkout','ad-impressions','ad-clicks','ad-ctr','ad-spend',
+ ['lp-visits','lp-engagement','lp-scroll','lp-checkout','ad-impressions','ad-clicks','ad-ctr','ad-spend','ad-cpc','ad-cpm','ad-reach','ad-frequency',
  'sales-window','sales-all','sales-webhooks'].forEach(id=>set(id,'—'));
  set('scope-state','Atualizando dados isolados...');
+ set('connection','Consultando fontes…');$('connection').className='connection';set('analytics-timestamp','Analytics · aguardando consulta');set('last-update','Aguardando leitura');
  set('visit-count','— sessões');
- setHTML('campaign-table',tableEmpty(6,'Aguardando consulta da campanha selecionada.'));
+ setHTML('campaign-table',tableEmpty(7,'Aguardando consulta da campanha selecionada.'));
+ set('meta-timestamp','Meta · aguardando consulta');set('meta-notice','Aguardando consulta da campanha selecionada.');
+ set('daily-caption','Aguardando Meta');setHTML('daily-chart','<p class="footnote">Aguardando série diária da Meta.</p>');setHTML('acquisition-funnel','');
+ ['pulse-landing-availability','pulse-meta-availability','pulse-hotmart-availability'].forEach(id=>set(id,'Aguardando consulta'));
  setHTML('source-table',tableEmpty(6,'Aguardando consulta da campanha selecionada.'));
  setHTML('session-table',tableEmpty(7,'Aguardando consulta da campanha selecionada.'));
  setHTML('landing-funnel','');
  setHTML('diagnosis','');
  setHTML('traffic-quality','');
- setHTML('commercial-events','');
+ setHTML('commercial-events','');set('scope-commercial-note','Aguardando consulta comercial.');$('system-alert').classList.add('hidden');
  setHTML('version-breakdown','');setHTML('event-breakdown','');
 }
 // A single browser snapshot never crosses campaigns, dates or reporting windows.
@@ -383,30 +411,33 @@ async function load(){
  }
  try{
   const days=$('period').value;
-  const response=await fetch('/api/overview?days='+encodeURIComponent(days)+(scoped()?'&scope=campaign':''),{cache:'no-store'});
-  if(!response.ok)throw new Error('Resumo HTTP '+response.status);
-  const overview=await response.json();
-  let metaResult=null;
-  if(scoped() && campaignAds[state.campaign]){
-   try{
-    const mr=await fetch('/api/meta-live?campaign='+encodeURIComponent(state.campaign),{cache:'no-store'});
-    if(mr.ok)metaResult=await mr.json();
-   }catch(_){}
-   state.metaAuthorization=metaResult?.reason||null;
-   if(metaResult?.available===true && metaResult.source_mode==='meta_api'){
-    overview.meta=metaResult;
-   }
+  const requestJSON=async(url,label)=>{const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error(label+' HTTP '+res.status);return res.json();};
+  const metaRequest=scoped()&&campaignAds[state.campaign]?requestJSON('/api/meta-live?campaign='+encodeURIComponent(state.campaign),'Meta').catch(()=>({available:false,source_mode:'meta_api',reason:'read_failed'})):Promise.resolve(null);
+  const query=new URLSearchParams({campaign:state.campaign,since:campaignSinceISO(),days});
+  const scopeRequest=scoped()?requestJSON('/api/campaign-scope?'+query.toString(),'Consulta da campanha'):Promise.resolve(null);
+  const overviewRequest=requestJSON('/api/overview?days='+encodeURIComponent(days)+(scoped()?'&scope=campaign':''),'Resumo');
+  const [overviewResult,metaResponse,scopeResponse]=await Promise.allSettled([overviewRequest,metaRequest,scopeRequest]);
+  const metaResult=metaResponse.status==='fulfilled'?metaResponse.value:null;
+  state.metaAuthorization=metaResult?.reason||null;
+  const matchingMeta=metaResult?.available===true&&metaResult.source_mode==='meta_api'&&metaResult.campaign===state.campaign;
+  const filtered=scopeResponse.status==='fulfilled'?scopeResponse.value:null;
+  const overview=overviewResult.status==='fulfilled'?overviewResult.value:{errors:['Resumo indisponível']};
+  const manual=state.manualMetaKey===key&&overview.meta?.available===true&&overview.meta.source_mode==='imported_local'&&overview.meta.report_start&&overview.meta.report_end;
+  if(matchingMeta)overview.meta=metaResult;
+  else if(scoped()&&!manual)overview.meta={available:false,source_mode:'meta_api',reason:state.metaAuthorization||'read_failed'};
+  const scopeValid=!scoped()||(filtered?.scope==='exact_campaign'&&filtered.campaign===state.campaign&&filtered.since?.slice(0,16)===state.since&&Number(filtered.window_days)===Number(days)&&filtered.complete_aggregates===true);
+  if(!scopeValid){
+   if(state.loadedKey===key&&state.scopeData?.complete_aggregates===true&&state.data)throw new Error('Analytics isolado indisponível');
+   state.data=overview;state.scopeData=null;state.scopeStale=false;state.scopeAsOf=null;state.loadedKey=null;
+   clearWhileLoading();renderMeta();renderAcquisition();
+   set('scope-state','Analytics indisponível · campanha preservada');
+   set('pulse-read-state','Sem leitura validada de Analytics');
+   set('pulse-landing-availability','Indisponível');set('pulse-meta-availability',matchingMeta?'Meta API · dados disponíveis':'Indisponível');set('pulse-hotmart-availability','Sem consulta validada');
+   const alert=$('system-alert');alert.classList.remove('hidden');alert.textContent='Analytics/Hotmart sem leitura validada. '+(matchingMeta?'Os indicadores da Meta permanecem disponíveis para a campanha selecionada.':'A Meta também está indisponível. Nenhum valor foi estimado.');
+   $('connection').className='connection error';set('connection','Leitura parcial · verifique as fontes');set('last-update','Analytics indisponível');
+   scheduleStaleRetry();return;
   }
-  let filtered=null;
-  if(scoped()){
-   const query=new URLSearchParams({campaign:state.campaign,since:campaignSinceISO(),days});
-   const scopedResponse=await fetch('/api/campaign-scope?'+query.toString(),{cache:'no-store'});
-   if(scopedResponse.status===503)scheduleStaleRetry();
-   if(!scopedResponse.ok)throw new Error('Consulta da campanha falhou (HTTP '+scopedResponse.status+')');
-   filtered=await scopedResponse.json();
-   if(filtered.scope!=='exact_campaign'||filtered.campaign!==state.campaign||filtered.since?.slice(0,16)!==state.since||Number(filtered.window_days)!==Number(days)||filtered.complete_aggregates!==true)
-    throw new Error('Resposta sem isolamento comprovado');
-  }
+  if(overviewResult.status==='rejected'&&!scoped())throw new Error('Resumo indisponível');
   state.data=overview;state.scopeData=filtered;
   state.scopeStale=Boolean(filtered?._freshness?.state==='stale');
   state.scopeAsOf=filtered?.generated_at || overview.generated_at;
@@ -478,13 +509,15 @@ function downloadVisits(){
 async function importMeta(file){
  const upload=$('upload-status');
  if(!file) return;
+ if(state.busy){upload.textContent='Aguarde a leitura atual antes de importar.';$('meta-file').value='';return;}
  if(!file.name.toLowerCase().endsWith('.xlsx')) {upload.textContent='Escolha um arquivo .xlsx';return;}
  if(file.size>8*1024*1024){upload.textContent='Limite de 8 MB';return;}
  upload.textContent='Importando...';
  try{
   const res=await fetch('/api/import-meta',{method:'POST',body:await file.arrayBuffer(),headers:{'Content-Type':'application/octet-stream'}});
   if(!res.ok)throw new Error('O arquivo não tem o formato esperado de exportação da Meta.');
-  upload.textContent='Importado.';
+  state.manualMetaKey=scopeRequestKey();
+  upload.textContent='Importado. A Meta API continua prioritária; o arquivo só é usado como alternativa identificada para este recorte.';
   await load();
  }catch(error){upload.textContent=String(error.message||error);}
  finally{$('meta-file').value='';}
@@ -529,7 +562,7 @@ $('drawer-backdrop').addEventListener('click',closeJourney);
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeJourney();});
 $('export-visits').addEventListener('click',downloadVisits);
 document.querySelectorAll('.side-nav a').forEach(anchor=>anchor.addEventListener('click',()=>{
- document.querySelectorAll('.side-nav a').forEach(item=>item.classList.toggle('active',item===anchor));
+ document.querySelectorAll('.side-nav a').forEach(item=>{item.classList.toggle('active',item===anchor);if(item===anchor)item.setAttribute('aria-current','location');else item.removeAttribute('aria-current');});
 }));
 const requestedDays=new URLSearchParams(location.search).get('days');
 if(['1','3','7','14'].includes(requestedDays))$('period').value=requestedDays;

@@ -1,7 +1,8 @@
 """UpexFlow Intelligence Meta Ads Insights — read-only server integration.
 Never logs or returns the access token. Use a masked server environment secret or mounted secret file.
 """
-from datetime import datetime
+from datetime import datetime, date
+from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from urllib.request import Request,urlopen
@@ -71,6 +72,66 @@ def normalize(data,now=None,campaign="mapa_criterio_v2_202612"):
   "warning":"Meta API: relatório isolado da campanha selecionada; dados podem sofrer atraso de processamento na Meta. Cliques = inline_link_clicks."
  }
 
+def _insights(fetch, token, campaign_id, params, timeout):
+ encoded=urlencode(params)
+ url="https://graph.facebook.com/"+API_VERSION+"/"+campaign_id+"/insights?"+encoded
+ req=Request(url,headers={"Authorization":"Bearer "+token,
+             "Accept":"application/json","User-Agent":"UpexFlow-Intelligence-ReadOnly/2.0"})
+ with fetch(req,timeout=timeout) as response:
+  if getattr(response,"status",200)!=200:
+   raise RuntimeError("Meta HTTP status unavailable")
+  doc=json.loads(response.read(500000))
+ if not isinstance(doc,dict) or not isinstance(doc.get("data"),list):
+  raise ValueError("Unexpected Meta Insights shape")
+ if doc.get("paging",{}).get("next"):
+  raise RuntimeError("Partial Meta report")
+ return doc
+
+def _optional_insights(fetch, token, campaign_id, params):
+ try:
+  return _insights(fetch, token, campaign_id, params, 6)
+ except (OSError,ValueError,RuntimeError,HTTPError,URLError,TimeoutError,KeyError,TypeError):
+  return None
+
+def enrich_details(result, campaign_doc, daily_doc):
+ """Keep optional insights unavailable unless they match the ad report.
+ Campaign reach is deduplicated by Meta; never sum individual ad reach.
+ Missing or inconsistent responses cannot masquerade as zero.
+ """
+ result["campaign_reach"]=None
+ result["daily_impressions"]=None
+ expected=result["summary"]["impressions"]
+ try:
+  rows=(campaign_doc or {}).get("data",[])
+  if len(rows)==1:
+   row=rows[0]
+   if str(row.get("campaign_id",""))==result["campaign_id"] and all(k in row and row[k] is not None for k in ("impressions","reach")):
+    impressions=_parse_number(row["impressions"],int)
+    reach=_parse_number(row["reach"],int)
+    if impressions==expected and reach<=impressions:
+     result["campaign_reach"]=reach
+ except (ValueError,TypeError,KeyError,AttributeError):
+  pass
+ try:
+  allowed={r["ad_id"] for r in result["rows"]}
+  dates={}
+  seen=set()
+  for row in (daily_doc or {}).get("data",[]):
+   ad=str(row.get("ad_id",""))
+   if ad not in allowed:continue
+   day=date.fromisoformat(str(row["date_start"])).isoformat()
+   if not result["report_start"]<=day<=result["report_end"]:
+    raise ValueError("Daily report outside the selected period")
+   if (ad,day) in seen or row.get("impressions") is None:
+    raise ValueError("Duplicate or incomplete daily report")
+   seen.add((ad,day))
+   dates[day]=dates.get(day,0)+_parse_number(row["impressions"],int)
+  if dates and sum(dates.values())==expected:
+   result["daily_impressions"]=[{"date":day,"impressions":value} for day,value in sorted(dates.items())]
+ except (ValueError,TypeError,KeyError,AttributeError):
+  pass
+ return result
+
 def report(fetch=urlopen,clock=time.monotonic,force=False,campaign="mapa_criterio_v2_202612"):
  if campaign not in CAMPAIGNS:return {"available":False,"reason":"unknown_campaign"}
  campaign_id,ads,start,group=CAMPAIGNS[campaign]
@@ -93,23 +154,18 @@ def report(fetch=urlopen,clock=time.monotonic,force=False,campaign="mapa_criteri
   if len(token)<30 or any(ch.isspace() for ch in token):
    raise ValueError("Invalid Meta authorization credential")
   now=datetime.now(BRT)
-  params=urlencode({
-   "level":"ad",
-   "fields":"ad_id,impressions,inline_link_clicks,reach,spend",
-   "time_range":json.dumps({"since":start,"until":now.strftime("%Y-%m-%d")}),
-   "limit":"100",
-  })
-  url="https://graph.facebook.com/"+API_VERSION+"/"+campaign_id+"/insights?"+params
-  req=Request(url,headers={"Authorization":"Bearer "+token,
-            "Accept":"application/json","User-Agent":"MAPA-Intelligence-ReadOnly/1.0"})
-  with fetch(req,timeout=15) as response:
-   if getattr(response,"status",200)!=200:
-    raise RuntimeError("Meta HTTP status unavailable")
-   raw=response.read(200000)
-  doc=json.loads(raw)
-  if doc.get("paging",{}).get("next"):
-   raise RuntimeError("Meta paginated beyond expected campaign ads; refusing partial campaign totals")
-  result=normalize(doc,now=now,campaign=campaign)
+  common={"time_range":json.dumps({"since":start,"until":now.strftime("%Y-%m-%d")})}
+  by_ad={**common,"level":"ad","fields":"ad_id,impressions,inline_link_clicks,reach,spend","limit":"100"}
+  unique={**common,"level":"campaign","fields":"campaign_id,impressions,reach","limit":"10"}
+  daily={**common,"level":"ad","fields":"ad_id,date_start,impressions","time_increment":"1","limit":"500"}
+  # Optional queries are parallel and bounded; the primary report remains usable
+  # if the additional metrics are unavailable.
+  with ThreadPoolExecutor(max_workers=3) as pool:
+   primary=pool.submit(_insights,fetch,token,campaign_id,by_ad,15)
+   reach_future=pool.submit(_optional_insights,fetch,token,campaign_id,unique)
+   daily_future=pool.submit(_optional_insights,fetch,token,campaign_id,daily)
+   result=normalize(primary.result(),now=now,campaign=campaign)
+   enrich_details(result,reach_future.result(),daily_future.result())
  except (OSError,ValueError,RuntimeError,HTTPError,URLError,TimeoutError,KeyError) as exc:
   # Never disclose request URLs, credentials, response bodies or buyer details.
   return {"available":False,"source_mode":"meta_api","reason":"read_failed",
