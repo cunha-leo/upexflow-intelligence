@@ -13,9 +13,11 @@
 
 ## Domínio
 - Host: intelligence.upexflow.com
-- DNS A required: 72.61.2.64 (currently unresolved)
-- HTTPS: Let's Encrypt
-- Traefik route: `authelia-forward@file` (existing Authelia forward-auth middleware), requiring two_factor.
+- DNS A: 72.61.2.64 (created in Hostinger on 2026-12-05, TTL 300; verified against authoritative DNS and public resolvers 1.1.1.1/8.8.8.8).
+- Domain marked primary in EasyPanel.
+- HTTPS: Let's Encrypt resolver configured.
+- Traefik HTTP/HTTPS routers include the existing `authelia-forward@file` middleware, requiring two_factor.
+- TLS verification is still pending: the current handshake presents the EasyPanel fallback certificate (CN=Easypanel), not a trusted certificate for this host.
 - Do not create a public route that bypasses Authelia.
 
 ## Environment
@@ -29,6 +31,14 @@ The reader account is limited to SELECT on:
 - public.analytics_hotmart_events
 
 It has no access to buyer or purchase tables, no DDL, no write permissions, and no membership in application roles.
+
+## Current deployment state — 2026-12-05
+- DNS record and EasyPanel custom domain are configured; public DNS resolves to 72.61.2.64.
+- Authelia routing is active; an unauthenticated request is denied before reaching the app.
+- PostgreSQL reader role is constrained to SELECT on the two analytics tables, has no role memberships, and defaults to read-only transactions with a 10-second statement timeout.
+- The Meta read token was validated locally against the selected T03 campaign, but its credential file has not yet been provisioned on the VPS.
+- The PostgreSQL credential is present on the VPS and its login was verified; its EasyPanel file mount is still pending.
+- The EasyPanel App service exists in `ai-hub`, but no Docker deployment is running yet. Do not treat this as released or promote to `main` until the credential mounts, trusted TLS certificate, `/readyz`, and live Meta checks pass.
 
 ## Release protocol
 1. Build and deploy develop as a temporary homologation revision.
