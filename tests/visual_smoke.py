@@ -60,7 +60,7 @@ def main():
                 expect(page.locator("#daily-chart svg")).to_be_visible()
                 expect(page.locator("#acquisition-funnel .acq-row")).to_have_count(4)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),name+" overflow"
-                assert page.locator(".side-nav a:visible").count()==5,name+" navigation missing"
+                assert page.locator(".side-nav a:visible").count()==6,name+" navigation missing"
                 assert not errors,errors
                 page.screenshot(path=str(out/(name+".png")),full_page=True)
                 page.locator("#campaign-scope").select_option(T02)

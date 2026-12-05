@@ -7,10 +7,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import urlencode
-import json, math, os, threading, time
+import json, math, os, re, threading, time
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from meta_insights import CAMPAIGNS, API_VERSION, BRT
 
-CAMPAIGN_FIELDS="id,name,objective,buying_type,bid_strategy,daily_budget,lifetime_budget,status,effective_status,created_time,start_time,stop_time,updated_time"
+CAMPAIGN_FIELDS="id,account_id,name,objective,buying_type,bid_strategy,daily_budget,lifetime_budget,status,effective_status,created_time,start_time,stop_time,updated_time"
 ADSET_FIELDS="id,name,campaign_id,status,effective_status,optimization_goal,billing_event,bid_strategy,bid_amount,daily_budget,lifetime_budget,start_time,end_time,updated_time,targeting,attribution_spec"
 DIMENSIONS={"age_gender":"age,gender","region":"region","placement":"publisher_platform,platform_position","device":"impression_device"}
 LOCK=threading.RLock()
@@ -122,22 +123,26 @@ def metrics(row):
     clicks=_count(row.get("inline_link_clicks"))
     spend=_number(row.get("spend"))
     reach=_count(row["reach"]) if row.get("reach") is not None else None
-    return {"impressions":imp,"clicks":clicks,"spend":round(spend,2),"reach":reach,
+    currency=row.get("account_currency")
+    if not isinstance(currency,str) or not re.fullmatch(r"[A-Z]{3}",currency):currency=None
+    return {"impressions":imp,"clicks":clicks,"spend":round(spend,2),"reach":reach,"currency":currency,
             "ctr":round(100*clicks/imp,2) if imp else None,
             "cpc":round(spend/clicks,2) if clicks else None,
             "cpm":round(1000*spend/imp,2) if imp else None,
             "frequency":round(imp/reach,2) if reach else None}
 
-def window(start,days,now):
+def window(start,days,now,account_zone=None):
     first=date.fromisoformat(start)
     # Account reporting day may differ; expose exact dates, exclude current BRT day.
     end=first+timedelta(days=days-1)
+    zone=account_zone or BRT
     return {"since":first.isoformat(),"until":end.isoformat(),
-            "days":days,"complete":end<now.astimezone(BRT).date()}
+            "days":days,"complete":end<now.astimezone(zone).date(),
+            "timezone":str(zone),"timezone_verified":account_zone is not None}
 
 def read_report(fetch,token,campaign_id,period,level="campaign",dimension=None):
     if not period["complete"]: return {"state":"window_pending","rows":None}
-    fields="campaign_id,impressions,inline_link_clicks,spend,reach,date_start,date_stop"
+    fields="campaign_id,account_currency,impressions,inline_link_clicks,spend,reach,date_start,date_stop"
     if level=="adset":fields+=",adset_id"
     params={"level":level,"fields":fields,"time_range":json.dumps({"since":period["since"],"until":period["until"]}),"limit":"500"}
     if dimension:params["breakdowns"]=DIMENSIONS[dimension]
@@ -212,15 +217,32 @@ def persist(root,key,observed,config,period,report,adsets=None):
         except (OSError,ValueError,TypeError,KeyError):
             return {"state":"unavailable","revisions":[],"report_count":None,"reports":[]}
 
+def _account(fetch,token,campaign):
+    aid=str((campaign or {}).get("account_id",""))
+    if not aid.isdigit():return {}
+    doc=_optional(fetch,token,"act_"+aid,{"fields":"account_id,currency,timezone_name"})
+    if not doc or str(doc.get("account_id",""))!=aid:return {}
+    return _scalars(doc,"currency,timezone_name")
+
 def _one(root,key,days,token,fetch,now):
     cid,_,start,group=CAMPAIGNS[key]
-    p=window(start,days,now)
     stamp=now.astimezone(timezone.utc).isoformat()
-    c=_optional(fetch,token,cid,{"fields":CAMPAIGN_FIELDS})
-    a=_optional(fetch,token,cid+"/adsets",{"fields":ADSET_FIELDS,"limit":"100"})
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        cf=pool.submit(_optional,fetch,token,cid,{"fields":CAMPAIGN_FIELDS})
+        af=pool.submit(_optional,fetch,token,cid+"/adsets",{"fields":ADSET_FIELDS,"limit":"100"})
+        c,a=cf.result(),af.result()
     config=configuration(cid,c,a)
-    report=read_report(fetch,token,cid,p)
-    sets=read_report(fetch,token,cid,p,level="adset")
+    account=_account(fetch,token,c)
+    zone=None
+    try:
+        if account.get("timezone_name"):zone=ZoneInfo(account["timezone_name"])
+    except (ValueError,ZoneInfoNotFoundError):pass
+    p=window(start,days,now,zone)
+    if config is not None:config["account"]=account
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        rf=pool.submit(read_report,fetch,token,cid,p)
+        sf=pool.submit(read_report,fetch,token,cid,p,level="adset")
+        report,sets=rf.result(),sf.result()
     history=persist(root,key,stamp,config,p,report,sets["rows"])
     return {"key":key,"campaign_id":cid,"label":group,"observed_at":stamp,
             "configuration":config,"configuration_state":"ok" if config is not None else "unavailable",
@@ -257,6 +279,13 @@ def breakdown(key,days,dimension,fetch=urlopen,now=None):
         if cached and time.monotonic()-cached[0]<180:return cached[1]
     if not COLLECT_LOCK.acquire(blocking=False):return {"state":"busy"}
     try:
+        c=_optional(fetch,token,cid,{"fields":"id,account_id"})
+        account=_account(fetch,token,c)
+        zone=None
+        try:
+            if account.get("timezone_name"):zone=ZoneInfo(account["timezone_name"])
+        except (ValueError,ZoneInfoNotFoundError):pass
+        p=window(start,days,now,zone)
         result={"campaign":key,"dimension":dimension,"period":p,**read_report(fetch,token,cid,p,dimension=dimension)}
         with LOCK:CACHE[cache_key]=(time.monotonic(),result)
         return result

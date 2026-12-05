@@ -1,7 +1,7 @@
-name: R2 isolated QA
+name: R2/R3 isolated QA
 on:
   push:
-    branches: ['feature/intelligence-visual-r2']
+    branches: ['feature/intelligence-visual-r2', 'feature/intelligence-r3-campaign-lab']
 permissions:
   contents: read
 jobs:
@@ -18,7 +18,7 @@ jobs:
       - name: Unit tests
         run: python -m unittest discover -s tests -v
       - name: JavaScript syntax
-        run: node --check dashboard/app.js
+        run: node --check dashboard/app.js && node --check dashboard/campaign-lab.js
       - name: Install isolated browser
         run: python -m playwright install --with-deps chromium
       - name: Responsive visual smoke (synthetic data)

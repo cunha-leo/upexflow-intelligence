@@ -3,10 +3,10 @@
 Objetivo: registrar configuração observada e comparar desempenho de campanhas e conjuntos, preservando as fontes e o isolamento do R2. Não substitui o Gerenciador de Anúncios e não modifica campanhas.
 
 ## Dados
-- Campanha: objetivo, tipo de compra, estratégia de lance, orçamento (unidade monetária mínima, sem presumir moeda), datas e estado.
+- Campanha: objetivo, tipo de compra, estratégia de lance, orçamento (moeda da conta quando confirmada; unidades mínimas caso contrário), datas e estado.
 - Conjunto: otimização, cobrança, lance, orçamento, idade, gênero, países/regiões, posições, dispositivos, atribuição e configuração Advantage quando retornada.
 - Públicos personalizados e regras detalhadas: apenas contagens; não coletar membros, IDs/nomes de públicos ou coordenadas.
-- Performance no nível de campanha e conjunto, nos primeiros 1/3/7/14 dias de calendário desde marcos cadastrados. Não comparar dias incompletos; o primeiro dia pode ser parcial e o fuso da conta precisa ser confirmado.
+- Performance no nível de campanha e conjunto, nos primeiros 1/3/7/14 dias de calendário desde marcos cadastrados. Não comparar dias incompletos; o primeiro dia pode ser parcial e o fuso da conta é consultado e identificado quando disponível; caso contrário o recorte usa BRT com aviso.
 - Entrega observada por idade/gênero, região, plataforma/posição ou dispositivo, mediante consulta separada. Não somar alcance de segmentos.
 - Estado N/D/empty/pending explícito. Paginação parcial rejeitada, sem inventar zeros.
 - Histórico de configurações observadas e resultados por dia de captura/intervalo. Coletor a cada seis horas após iniciar o serviço; armazenamento JSON atômico no volume /app/data/campaign-lab, limite de 8 MB por arquivo com erro explícito (não exclui histórico). Não retroage ao lançamento. Só duas campanhas conhecidas T02/T03 nesta primeira etapa.
