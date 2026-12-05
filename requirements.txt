@@ -1,0 +1,2 @@
+﻿# Python runtime requirements
+# Initial baseline does not use PostgreSQL directly; dependency will be added in the VPS migration branch.

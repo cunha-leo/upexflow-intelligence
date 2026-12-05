@@ -1,0 +1,17 @@
+﻿.git
+.github
+.env
+.env.*
+secrets
+data
+**/data
+*.xlsx
+*.xls
+*.csv
+*.log
+__pycache__
+*.pyc
+.pytest_cache
+.venv
+venv
+node_modules

@@ -1,0 +1,22 @@
+﻿# Never commit credentials, runtime state, exports or customer data.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+data/
+**/data/
+*.xlsx
+*.xls
+*.csv
+*.log
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+.DS_Store
