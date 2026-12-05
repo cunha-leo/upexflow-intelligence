@@ -3,6 +3,8 @@
 const $=id=>document.getElementById(id);
 const names={overview:"Visão geral",campaigns:"Campanhas e anúncios","campaign-lab":"Campaign Lab",landings:"Landing & jornada",commerce:"Checkout & vendas",method:"Leitura estratégica",agent:"Marketing Agent"};
 let active="overview",chartId=null,opener=null;
+const chartNames={"daily-chart":"Evolução das impressões","acquisition-funnel":"Funil de aquisição","landing-funnel":"Profundidade da jornada","lab-visuals":"Comparativo de campanhas","lab-cross-chart":"Cruzamento por segmento",impressions:"Impressões",ctr:"CTR do link",cpc:"CPC do link",cpm:"CPM",spend:"Investimento",reach:"Alcance"};
+const chartLabel=id=>id?.startsWith("lab-metric:")?chartNames[id.split(":")[1]]:chartNames[id]||"Nenhum gráfico selecionado";
 const panel=$("copilot-panel"),launch=$("copilot-launch");
 function updateContext(){
  if(panel.hidden)return;
@@ -10,9 +12,9 @@ function updateContext(){
  const lab=active==="campaign-lab"?window.intelligenceLabContext?.():null;
  const mode=$("copilot-mode").value;
  const node=$("copilot-context");node.replaceChildren();
- const rows=[["Produto","MAPA"],["Módulo",names[active]],["Campanha",scope.campaign||"Não selecionada"],["Janela Analytics",String(scope.analytics_days||"—")+" dias"],["Meta",scope.meta?"Leitura disponível":"Sem leitura validada"],["Analytics",scope.analytics?.state||"Sem leitura validada"]];
+ const rows=[["Produto","MAPA"],["Módulo",names[active]],["Campanha",scope.campaign||"Não selecionada"],["Janela Analytics",String(scope.analytics_days||"—")+" dias"],["Meta",scope.meta?(scope.meta.state==="snapshot_preserved"?"Snapshot preservado":"Leitura disponível"):"Sem leitura validada"],["Analytics",scope.analytics?.state||"Sem leitura validada"]];
  if(lab)rows.push(["Comparativo",lab.days+" dias de calendário"],["Dimensão",lab.dimension],["Indicador",lab.metric]);
- if(mode==="chart")rows.push(["Gráfico",chartId||"Nenhum gráfico selecionado"]);
+ if(mode==="chart")rows.push(["Gráfico",chartLabel(chartId)]);
  if(mode==="product")rows.push(["Histórico","Consulta completa ainda não conectada"]);
  const dl=document.createElement("dl");
  for(const [k,v] of rows){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=v;dl.append(dt,dd)}
@@ -55,9 +57,19 @@ $("copilot-copy").addEventListener("click",async()=>{
  const scope=window.intelligenceScopeContext?.()||{product_key:"mapa"};
  const lab=active==="campaign-lab"?window.intelligenceLabContext?.():null;
  const mode=$("copilot-mode").value;
- const context={module:active,mode,chart:mode==="chart"?chartId:null,scope,lab,warning:"Dados agregados. Contexto do gráfico pode estar indisponível. Objetivos diferentes não provam causalidade."};
+ let graph=null;
+ if(mode==="chart"){
+  if(chartId==="daily-chart")graph={source:"Meta",period:scope.meta?.period,observed_at:scope.meta?.observed_at,state:scope.meta?.state,series:scope.meta?.daily_impressions||null};
+  else if(chartId==="landing-funnel")graph={source:"Analytics próprio",analytics:scope.analytics};
+  else if(chartId==="acquisition-funnel")graph={source:"Meta e Analytics · recortes distintos",meta:scope.meta,analytics:scope.analytics};
+  else if(chartId==="lab-cross-chart")graph={source:"Meta",dimension:lab?.dimension,metric:lab?.metric,segments:lab?.segments};
+  else if(chartId?.startsWith("lab-metric:")){const metric=chartId.split(":")[1];graph={source:"Meta",metric,campaigns:lab?.comparison?.map(r=>({campaign:r.campaign,period:r.period,objective:r.objective,state:r.performance?.state,value:r.performance?.rows?.[0]?.[metric]??null,currency:r.performance?.rows?.[0]?.currency??null}))||null}}
+  else if(chartId==="lab-visuals")graph={source:"Meta",comparison:lab?.comparison};
+ }
+ const context={product_key:"mapa",module:active,mode,chart:mode==="chart"?chartLabel(chartId):null,graph,scope:mode==="chart"?{campaign:scope.campaign,analytics_since:scope.analytics_since,analytics_days:scope.analytics_days}:scope,lab:mode==="chart"?null:lab,warning:"Dados agregados; janelas e objetivos diferentes não provam causalidade. Contexto integral do produto e modelo de IA ainda não conectados."};
  const question=$("copilot-question").value.trim();
  if(!question){$("copilot-feedback").textContent="Escreva uma pergunta antes de copiar.";return}
+ if(mode==="chart"&&!chartId){$("copilot-feedback").textContent="Selecione um gráfico com o botão Analisar.";return}
  try{await navigator.clipboard.writeText(question+"\n\nContexto UpexFlow Intelligence:\n"+JSON.stringify(context,null,2));$("copilot-feedback").textContent="Pergunta e contexto agregados copiados."}
  catch(_){$("copilot-feedback").textContent="Não foi possível copiar neste navegador."}
 });

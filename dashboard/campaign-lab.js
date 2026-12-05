@@ -50,7 +50,7 @@ const campaignName=r=>r.key==="mapa_criterio_v2_202612"?"T02 · Vendas":r.key===
 function renderCampaignCharts(rows){
  const series=rows.map(campaignName);
  const group={label:"Mesmo número de dias de calendário",values:rows.map(r=>r.performance?.state==="ok"?r.performance.rows?.[0]:null)};
- $("lab-visuals").innerHTML=["impressions","ctr","cpc","cpm","spend","reach"].map(k=>chart(labels[k],k,[group],series)).join("");
+ $("lab-visuals").innerHTML=["impressions","ctr","cpc","cpm","spend","reach"].map(k=>chart(labels[k],k,[group],series).replace("</article>",'<button type="button" class="context-chart-action" data-context-chart="lab-metric:'+k+'">✦ Analisar este gráfico</button></article>')).join("");
 }
 let crossData=null;let comparisonData=null;
 window.intelligenceLabContext=()=>({product_key:"mapa",days:Number($("lab-days").value),dimension:$("lab-dimension").value,metric:$("lab-metric").value,comparison:comparisonData,segments:crossData?.entries.map(e=>({campaign:e.key,state:e.data?.state,period:e.data?.period,rows:e.data?.rows||null}))||null});

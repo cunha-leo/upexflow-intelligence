@@ -569,8 +569,8 @@ window.intelligenceScopeContext=()=>{
  const scopedValid=Boolean(scope?.complete_aggregates&&scope.campaign===state.campaign&&state.loadedKey===scopeRequestKey());
  const pick=(obj,keys)=>Object.fromEntries(keys.filter(k=>typeof obj?.[k]==='number'&&Number.isFinite(obj[k])).map(k=>[k,obj[k]]));
  return {product_key:"mapa",campaign:state.campaign,analytics_since:state.since,analytics_days:$("period").value,
-   meta:valid?{source:meta.source_mode,period:meta.range_text,observed_at:meta.source_modified_at,metrics:pick(meta.summary,["impressions","link_clicks","spend"]),reach:meta.campaign_reach??null}:null,
-   analytics:scopedValid?{state:state.scopeStale?"stale":"verified",observed_at:scope.generated_at,metrics:pick(scope.summary,["visits","engaged_10","scroll_50","checkout_click","app_interest_click"])}:null};
+   meta:valid?{source:meta.source_mode,state:state.scopeStale?"snapshot_preserved":"reported",period:meta.range_text,observed_at:meta.source_modified_at,metrics:pick(meta.summary,["impressions","link_clicks","spend"]),reach:meta.campaign_reach??null,daily_impressions:Array.isArray(meta.daily_impressions)?meta.daily_impressions.map(r=>({date:r.date,impressions:r.impressions})):null}:null,
+   analytics:scopedValid?{state:state.scopeStale?"stale":"verified",observed_at:scope.generated_at,metrics:pick(scope.summary,["visits","engaged_10","engaged_30","scroll_25","scroll_50","scroll_75","scroll_90","scroll_100","checkout_click","app_interest_click"])}:null};
 };
 const requestedDays=new URLSearchParams(location.search).get('days');
 if(['1','3','7','14'].includes(requestedDays))$('period').value=requestedDays;
