@@ -4,7 +4,7 @@
 Dashboard privado e móvel para consolidar métricas de aquisição e jornada. O primeiro módulo é MAPA Marketing Intelligence.
 
 ## Execução
-- Um App service independente no projeto EasyPanel upexflow-intelligence.
+- Um App service independente dentro do projeto EasyPanel existente ai-hub; nome do serviço upexflow-intelligence.
 - Imagem Python 3.13, backend HTTP simples, frontend estático.
 - Porta interna 8080; escuta em 0.0.0.0 dentro do container.
 - Persistência apenas em /app/data para snapshots técnicos e importações manuais.

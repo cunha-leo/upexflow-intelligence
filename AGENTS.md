@@ -16,7 +16,8 @@ Este repositório é a fonte versionada do produto interno UpexFlow Intelligence
 - main representa produção; develop representa homologação. Não fazer commit direto na main após a importação inicial.
 
 ## Publicação
-- Projeto EasyPanel independente.
+- Serviço App independente dentro do projeto EasyPanel existente `ai-hub`.
+- Nome do serviço: `upexflow-intelligence`.
 - Serviço da aplicação visível no EasyPanel.
 - Roteamento HTTPS pelo Traefik e autenticação Authelia.
 - Segredos provisionados fora do Git.

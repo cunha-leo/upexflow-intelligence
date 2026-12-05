@@ -1,8 +1,8 @@
 # Deploy — UpexFlow Intelligence
 
 ## Projeto e serviço
-- EasyPanel project: upexflow-intelligence
-- App service: dashboard
+- EasyPanel project: ai-hub
+- App service: upexflow-intelligence
 - GitHub source: cunha-leo/upexflow-intelligence
 - Branch de homologação: develop
 - Build path: /
@@ -13,9 +13,9 @@
 
 ## Domínio
 - Host: intelligence.upexflow.com
-- DNS A: 72.61.2.64
+- DNS A required: 72.61.2.64 (currently unresolved)
 - HTTPS: Let's Encrypt
-- Traefik route must use the Authelia forward-auth middleware and require two_factor.
+- Traefik route: `authelia-forward@file` (existing Authelia forward-auth middleware), requiring two_factor.
 - Do not create a public route that bypasses Authelia.
 
 ## Environment
