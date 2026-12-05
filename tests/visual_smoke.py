@@ -70,8 +70,12 @@ def main():
                 expect(page.locator("#daily-chart svg")).to_be_visible()
                 expect(page.locator("#acquisition-funnel .acq-row")).to_have_count(4)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),name+" overflow"
-                assert page.locator(".side-nav a:visible").count()==6,name+" navigation missing"
+                assert page.locator(".side-nav a:visible").count()==7,name+" navigation missing"
                 assert not errors,errors
+                expect(page.locator("#campaign-lab")).to_be_hidden()
+                page.locator("#module-shelf a[href=\"#campaign-lab\"]").click()
+                expect(page.locator("#campaign-lab")).to_be_visible()
+                expect(page.locator("#overview")).to_be_hidden()
                 page.locator("#lab-refresh").click()
                 expect(page.locator("#lab-configs .lab-card")).to_have_count(2)
                 expect(page.locator("#lab-configs")).to_contain_text("AUCTION")
@@ -88,6 +92,18 @@ def main():
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),name+" Lab overflow"
                 assert not errors,errors
                 page.screenshot(path=str(out/(name+".png")),full_page=True)
+                page.locator("[data-context-chart=\"lab-cross-chart\"]").click()
+                expect(page.locator("#copilot-panel")).to_be_visible()
+                expect(page.locator("#copilot-context")).to_contain_text("Campaign Lab")
+                expect(page.locator("#copilot-context")).to_contain_text("Cruzamento por segmento")
+                page.screenshot(path=str(out/(name+"-copilot.png")))
+                page.locator("#copilot-close").click()
+                page.locator("[data-context-chart=\"lab-metric:ctr\"]").click()
+                expect(page.locator("#copilot-context")).to_contain_text("CTR do link")
+                page.locator("#copilot-close").click()
+                page.locator(".side-nav a[href=\"#overview\"]").click()
+                expect(page.locator("#overview")).to_be_visible()
+                expect(page.locator("#campaign-lab")).to_be_hidden()
                 page.locator("#campaign-scope").select_option(T02)
                 expect(page.locator("#ad-impressions")).to_have_text("540")
                 expect(page.locator("#lp-visits")).to_have_text("22")

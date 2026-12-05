@@ -50,9 +50,10 @@ const campaignName=r=>r.key==="mapa_criterio_v2_202612"?"T02 · Vendas":r.key===
 function renderCampaignCharts(rows){
  const series=rows.map(campaignName);
  const group={label:"Mesmo número de dias de calendário",values:rows.map(r=>r.performance?.state==="ok"?r.performance.rows?.[0]:null)};
- $("lab-visuals").innerHTML=["impressions","ctr","cpc","cpm","spend","reach"].map(k=>chart(labels[k],k,[group],series)).join("");
+ $("lab-visuals").innerHTML=["impressions","ctr","cpc","cpm","spend","reach"].map(k=>chart(labels[k],k,[group],series).replace("</article>",'<button type="button" class="context-chart-action" data-context-chart="lab-metric:'+k+'">✦ Analisar este gráfico</button></article>')).join("");
 }
-let crossData=null;
+let crossData=null;let comparisonData=null;
+window.intelligenceLabContext=()=>({product_key:"mapa",days:Number($("lab-days").value),dimension:$("lab-dimension").value,metric:$("lab-metric").value,comparison:comparisonData,segments:crossData?.entries.map(e=>({campaign:e.key,state:e.data?.state,period:e.data?.period,rows:e.data?.rows||null}))||null});
 function renderCross(){
  if(!crossData)return;
  const key=$("lab-metric").value;
@@ -84,7 +85,7 @@ $("lab-cross").addEventListener("click",async()=>{
 $("lab-metric").addEventListener("change",renderCross);
 $("lab-refresh").addEventListener("click",async()=>{
  if(busy)return;busy=true;lockFilters(true);$("lab-state").textContent="Consultando Meta…";
- $("lab-comparison").innerHTML="";$("lab-configs").innerHTML="";$("lab-visuals").innerHTML="";
+ comparisonData=null;$("lab-comparison").innerHTML="";$("lab-configs").innerHTML="";$("lab-visuals").innerHTML="";
  try{
   const res=await fetch("/api/campaign-lab?days="+encodeURIComponent($("lab-days").value),{cache:"no-store"});
   if(!res.ok)throw Error("http");
@@ -92,7 +93,7 @@ $("lab-refresh").addEventListener("click",async()=>{
   $("lab-state").textContent=states[d.state]||"Consulta indisponível.";
   if(d.state!=="ok")return;
   if(d.product_key!=="mapa")throw Error("wrong product");
-  const rows=d.campaigns||[];renderCampaignCharts(rows);
+  const rows=d.campaigns||[];comparisonData=rows.map(r=>({campaign:r.key,period:r.period,performance:r.performance,objective:r.configuration?.objective||null,buying_type:r.configuration?.buying_type||null}));renderCampaignCharts(rows);
   $("lab-comparison").innerHTML='<p class="lab-note">'+esc(d.warning)+'</p>'+table(["Campanha / recorte","Impressões","Alcance","Cliques","CTR","Gasto","CPC","CPM"],rows.map(r=>metricRow(r.label+" · "+r.period.since+" a "+r.period.until+" · "+(r.period.timezone_verified?r.period.timezone:"fuso não confirmado")+" · "+(states[r.performance.state]||r.performance.state),r.performance.rows?.[0])));
   $("lab-configs").innerHTML=rows.map(card).join("");
  }catch(_){$("lab-state").textContent="Consulta indisponível. Nenhum valor estimado."}
@@ -112,7 +113,7 @@ $("lab-breakdown").addEventListener("click",async()=>{
  finally{busy=false;lockFilters(false)}
 });
 ["lab-days","lab-campaign","lab-dimension"].forEach(id=>$(id).addEventListener("change",()=>{
- if(id==="lab-days"){$("lab-comparison").innerHTML="";$("lab-configs").innerHTML="";$("lab-state").textContent="Novo recorte · consulte novamente."}
+ if(id==="lab-days"){comparisonData=null;$("lab-visuals").innerHTML="";$("lab-comparison").innerHTML="";$("lab-configs").innerHTML="";$("lab-state").textContent="Novo recorte · consulte novamente."}
  $("lab-segments").innerHTML="";$("lab-breakdown-state").textContent="";crossData=null;$("lab-cross-chart").innerHTML="";$("lab-cross-state").textContent="";
 }));
 })();
