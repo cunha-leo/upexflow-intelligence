@@ -285,3 +285,6 @@ select,input,.scope-controls select,.scope-controls input,.table-toolbar input{b
 /* R2: legacy tablet rule hid inactive links; retain all five in narrow layouts. */
 .side-nav a:not(.active){display:flex}
 @media(min-width:761px){.side-label{display:block}}
+
+.commerce-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.table-scroll:focus-visible{outline:2px solid #e5b28c;outline-offset:-3px}
+@media(max-width:760px){.commerce-grid{grid-template-columns:1fr}}

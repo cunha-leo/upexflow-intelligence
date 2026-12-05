@@ -9,6 +9,10 @@ Plataforma interna de inteligência de marketing, aquisição, checkout e conver
 - Branch develop: migração Linux/VPS em homologação.
 - Primeiro módulo: MAPA Marketing Intelligence.
 
+## R2 — candidato a homologação
+
+A versão R2 aplica a prévia Mineral/Oxide aprovada ao HTML/CSS/JS real. Mantém as fontes e o isolamento de campanhas, acrescenta CPC, CPM, alcance deduplicado e frequência (quando validados pela Meta), além da série diária e funil. Leia [docs/R2.md](docs/R2.md) antes de publicar.
+
 ## Funcionalidades preservadas
 - Métricas Meta por campanha e anúncio.
 - Eventos first-party da landing MAPA.

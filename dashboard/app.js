@@ -362,7 +362,7 @@ function clearWhileLoading(){
  setHTML('landing-funnel','');
  setHTML('diagnosis','');
  setHTML('traffic-quality','');
- setHTML('commercial-events','');
+ setHTML('commercial-events','');set('scope-commercial-note','Aguardando consulta comercial.');$('system-alert').classList.add('hidden');
  setHTML('version-breakdown','');setHTML('event-breakdown','');
 }
 // A single browser snapshot never crosses campaigns, dates or reporting windows.
@@ -422,8 +422,9 @@ async function load(){
   const matchingMeta=metaResult?.available===true&&metaResult.source_mode==='meta_api'&&metaResult.campaign===state.campaign;
   const filtered=scopeResponse.status==='fulfilled'?scopeResponse.value:null;
   const overview=overviewResult.status==='fulfilled'?overviewResult.value:{errors:['Resumo indisponível']};
+  const manual=state.manualMetaKey===key&&overview.meta?.available===true&&overview.meta.source_mode==='imported_local'&&overview.meta.report_start&&overview.meta.report_end;
   if(matchingMeta)overview.meta=metaResult;
-  else if(scoped())overview.meta={available:false,source_mode:'meta_api',reason:state.metaAuthorization||'read_failed'};
+  else if(scoped()&&!manual)overview.meta={available:false,source_mode:'meta_api',reason:state.metaAuthorization||'read_failed'};
   const scopeValid=!scoped()||(filtered?.scope==='exact_campaign'&&filtered.campaign===state.campaign&&filtered.since?.slice(0,16)===state.since&&Number(filtered.window_days)===Number(days)&&filtered.complete_aggregates===true);
   if(!scopeValid){
    if(state.loadedKey===key&&state.scopeData?.complete_aggregates===true&&state.data)throw new Error('Analytics isolado indisponível');
@@ -508,13 +509,15 @@ function downloadVisits(){
 async function importMeta(file){
  const upload=$('upload-status');
  if(!file) return;
+ if(state.busy){upload.textContent='Aguarde a leitura atual antes de importar.';$('meta-file').value='';return;}
  if(!file.name.toLowerCase().endsWith('.xlsx')) {upload.textContent='Escolha um arquivo .xlsx';return;}
  if(file.size>8*1024*1024){upload.textContent='Limite de 8 MB';return;}
  upload.textContent='Importando...';
  try{
   const res=await fetch('/api/import-meta',{method:'POST',body:await file.arrayBuffer(),headers:{'Content-Type':'application/octet-stream'}});
   if(!res.ok)throw new Error('O arquivo não tem o formato esperado de exportação da Meta.');
-  upload.textContent='Importado.';
+  state.manualMetaKey=scopeRequestKey();
+  upload.textContent='Importado. A Meta API continua prioritária; o arquivo só é usado como alternativa identificada para este recorte.';
   await load();
  }catch(error){upload.textContent=String(error.message||error);}
  finally{$('meta-file').value='';}
