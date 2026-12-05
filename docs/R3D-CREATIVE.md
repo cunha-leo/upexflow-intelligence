@@ -1,0 +1,3 @@
+# R3-D Creative Intelligence
+
+Read-only known campaign ads. Thumbnail proxy accepts only API-returned HTTPS Meta CDN links, blocks redirects and validates image type/size. Official preview URL parsed from iframe and restricted to Meta host/path; raw HTML never rendered. Preview generated on demand, sandboxed with separate-tab fallback. Preview may expire or be blocked by Meta/browser. Format requires explicit evidence; no direct video file or copy invented. No permanent media archive yet. Product scope MAPA. CI synthetic; real thumbnails, preview endpoints and UI need production validation. No ads modified.
