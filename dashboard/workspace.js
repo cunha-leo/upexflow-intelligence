@@ -2,7 +2,8 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const names={overview:"Visão geral",campaigns:"Campanhas e anúncios","campaign-lab":"Campaign Lab",creatives:"Creative Intelligence",landings:"Landing & jornada",commerce:"Checkout & vendas",method:"Leitura estratégica",journal:"Diário de experimentos",agent:"Marketing Agent"};
-let active="overview",chartId=null,opener=null;
+let active="overview",chartId=null,opener=null,productContext=null,productKey=null;
+const productScopeKey=s=>JSON.stringify([s.campaign,s.analytics_since,s.analytics_days]);
 const chartNames={"daily-chart":"Evolução das impressões","acquisition-funnel":"Funil de aquisição","landing-funnel":"Profundidade da jornada","lab-visuals":"Comparativo de campanhas","lab-cross-chart":"Cruzamento por segmento",impressions:"Impressões",ctr:"CTR do link",cpc:"CPC do link",cpm:"CPM",spend:"Investimento",reach:"Alcance"};
 const chartLabel=id=>id?.startsWith("lab-metric:")?chartNames[id.split(":")[1]]:chartNames[id]||"Nenhum gráfico selecionado";
 const panel=$("copilot-panel"),launch=$("copilot-launch");
@@ -19,7 +20,11 @@ function updateContext(){
  if(creative)rows.push(["Criativo",creative.selected?.name||"Biblioteca da campanha"]);
  if(lab)rows.push(["Comparativo",lab.days+" dias de calendário"],["Dimensão",lab.dimension],["Indicador",lab.metric]);
  if(mode==="chart")rows.push(["Gráfico",chartLabel(chartId)]);
- if(mode==="product")rows.push(["Histórico","Consulta completa ainda não conectada"]);
+ if(productKey!==productScopeKey(scope)){productContext=null;productKey=null;}
+ $("copilot-load-product").hidden=mode!=="product";$("copilot-product-state").hidden=mode!=="product";
+ if(mode==="product")rows.push(["Histórico",productContext?"Contexto carregado · "+productContext.generated_at:"Carregue a memória do produto"]);
+ if(!productContext&&!$("copilot-load-product").disabled)$("copilot-product-state").textContent="Inclui histórico das campanhas e até 20 registros do diário.";
+
  const dl=document.createElement("dl");
  for(const [k,v] of rows){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=k;dd.textContent=v;dl.append(dt,dd)}
  node.append(dl);
@@ -58,9 +63,25 @@ function addChartActions(){
   const b=document.createElement("button");b.type="button";b.className="context-chart-action";b.dataset.contextChart=id;b.textContent="✦ Analisar "+label.toLowerCase();el.insertAdjacentElement("afterend",b);
  }
 }
+$("copilot-load-product").addEventListener("click",async()=>{
+ const b=$("copilot-load-product"),scope=window.intelligenceScopeContext?.();
+ if(!scope||b.disabled)return;
+ const key=productScopeKey(scope);b.disabled=true;productContext=null;productKey=null;
+ $("copilot-product-state").textContent="Consultando contexto privado…";
+ try{
+  const q=new URLSearchParams({product:"mapa",campaign:scope.campaign,since:scope.analytics_since+":00-03:00",days:scope.analytics_days});
+  const res=await fetch("/api/product-context?"+q,{cache:"no-store"});
+  const d=await res.json();
+  if(!res.ok||d.state!=="ok"||d.product_key!=="mapa"||d.selected_campaign!==scope.campaign||key!==productScopeKey(window.intelligenceScopeContext?.()||{}))throw Error("scope");
+  productContext=d;productKey=key;$("copilot-product-state").textContent="Contexto privado carregado. Pode copiar junto com a pergunta.";updateContext();
+ }catch(_){$("copilot-product-state").textContent="Contexto indisponível para este recorte."}
+ finally{b.disabled=false}
+});
 $("copilot-copy").addEventListener("click",async()=>{
  const scope=window.intelligenceScopeContext?.()||{product_key:"mapa"};
  const lab=active==="campaign-lab"?window.intelligenceLabContext?.():null;
+ const journal=active==="journal"?window.intelligenceJournalContext?.():null;
+ const creative=active==="creatives"?window.intelligenceCreativeContext?.():null;
  const mode=$("copilot-mode").value;
  let graph=null;
  if(mode==="chart"){
@@ -71,7 +92,8 @@ $("copilot-copy").addEventListener("click",async()=>{
   else if(chartId?.startsWith("lab-metric:")){const metric=chartId.split(":")[1];graph={source:"Meta",metric,campaigns:lab?.comparison?.map(r=>({campaign:r.campaign,period:r.period,objective:r.objective,state:r.performance?.state,value:r.performance?.rows?.[0]?.[metric]??null,currency:r.performance?.rows?.[0]?.currency??null}))||null}}
   else if(chartId==="lab-visuals")graph={source:"Meta",comparison:lab?.comparison};
  }
- const context={product_key:"mapa",module:active,mode,chart:mode==="chart"?chartLabel(chartId):null,graph,journal:mode==="chart"?null:journal,creative:mode==="chart"?null:creative,scope:mode==="chart"?{campaign:scope.campaign,analytics_since:scope.analytics_since,analytics_days:scope.analytics_days}:scope,lab:mode==="chart"?null:lab,warning:"Dados agregados; janelas e objetivos diferentes não provam causalidade. Contexto integral do produto e modelo de IA ainda não conectados."};
+ if(mode==="product"&&(!productContext||productKey!==productScopeKey(scope))){$("copilot-feedback").textContent="Carregue o contexto do produto para este recorte.";return;}
+ const context={product_key:"mapa",product:mode==="product"?productContext:null,module:active,mode,chart:mode==="chart"?chartLabel(chartId):null,graph,journal:mode==="chart"?null:journal,creative:mode==="chart"?null:creative,scope:mode==="chart"?{campaign:scope.campaign,analytics_since:scope.analytics_since,analytics_days:scope.analytics_days}:scope,lab:mode==="chart"?null:lab,warning:"Dados agregados; janelas e objetivos diferentes não provam causalidade. Modelo de IA ainda não conectado; transferência somente por ação explícita."};
  const question=$("copilot-question").value.trim();
  if(!question){$("copilot-feedback").textContent="Escreva uma pergunta antes de copiar.";return}
  if(mode==="chart"&&!chartId){$("copilot-feedback").textContent="Selecione um gráfico com o botão Analisar.";return}

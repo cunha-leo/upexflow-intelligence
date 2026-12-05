@@ -1,0 +1,3 @@
+# R3-F — Shared product context
+
+GET /api/product-context is private behind existing Authelia, with strict product MAPA, known campaign, timezone-bearing since and allowed days. Selected campaign Meta report + exact analytics snapshot with freshness; separate campaign revision histories; recent journal entries. No raw visit records or secrets. Product context loaded explicitly in Copilot and copied only on request. Fixes missing journal/creative variables in clipboard handler. No provider calls, external MCP exposure, machine-auth identity or billable inference. Dedicated service credentials and cost policy required before connecting an LLM/MCP. Existing authentication unchanged.
