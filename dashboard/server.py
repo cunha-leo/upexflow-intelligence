@@ -3,6 +3,7 @@ Production mode is served behind Traefik + Authelia. Browser code never receives
 """
 from campaign_scope import query_campaign
 from meta_insights import report as meta_live_report
+from campaign_lab import compare as campaign_lab_compare, breakdown as campaign_lab_breakdown, start_collector
 from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
@@ -390,6 +391,19 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(200,body,"application/json; charset=utf-8")
             except (ValueError,TypeError):
                 return self.reply(400,b'{"error":"Filtros de campanha invalidos"}',"application/json")
+        if url.path in ("/api/campaign-lab","/api/campaign-lab-breakdown"):
+            q=parse_qs(url.query)
+            try:
+                days=int(q.get("days",["1"])[0])
+                if url.path=="/api/campaign-lab":
+                    result=campaign_lab_compare(DATA,days)
+                else:
+                    result=campaign_lab_breakdown(q.get("campaign",[""])[0],days,q.get("dimension",[""])[0])
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError):
+                return self.reply(400,b'{"error":"Invalid campaign lab filters"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
         if url.path == "/api/meta-live":
             try:
                 campaign=parse_qs(url.query).get("campaign",["mapa_criterio_v2_202612"])[0]
@@ -410,7 +424,7 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(503,b'{"error":"Relatorio temporariamente indisponivel"}',"application/json")
         if url.path == "/favicon.ico":
             return self.reply(204,b"","image/x-icon")
-        files={"/":"index.html","/app.js":"app.js","/style.css":"style.css"}
+        files={"/":"index.html","/app.js":"app.js","/style.css":"style.css","/campaign-lab.js":"campaign-lab.js"}
         f=files.get(url.path)
         if not f: return self.reply(404,b"Not found","text/plain")
         path=HERE / f
@@ -452,4 +466,5 @@ class Server(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     httpd=ThreadingHTTPServer((BIND_HOST,PORT),Server)
     print("UpexFlow Intelligence listening on %s:%d"%(BIND_HOST,PORT),flush=True)
+    start_collector(DATA)
     httpd.serve_forever()

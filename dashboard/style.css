@@ -288,3 +288,23 @@ select,input,.scope-controls select,.scope-controls input,.table-toolbar input{b
 
 .commerce-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.table-scroll:focus-visible{outline:2px solid #e5b28c;outline-offset:-3px}
 @media(max-width:760px){.commerce-grid{grid-template-columns:1fr}}
+
+/* Campaign Lab R3 inherits the approved Mineral/Oxide system. */
+.lab-surface{padding:18px}.lab-controls{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:0 0 14px}
+.lab-controls label{display:grid;gap:5px;font-size:11px;color:var(--muted);min-width:140px;max-width:100%}
+.lab-controls select{width:100%;padding:8px}.lab-controls button{padding:9px 14px;min-height:44px}.lab-controls span{font-size:12px;color:var(--paper);max-width:100%}
+.lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.lab-card{padding:14px;border:1px solid var(--line);border-radius:5px;background:#232720;min-width:0}.lab-card h3{color:var(--ink);margin:0 0 8px}.lab-card h4{color:var(--paper);margin:12px 0 5px}
+.lab-card dl{display:grid;grid-template-columns:minmax(90px,.8fr) minmax(0,1.2fr);gap:6px 10px;font-size:12px;margin:8px 0}.lab-card dt{color:var(--muted)}.lab-card dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.lab-card details{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.lab-card summary{cursor:pointer;color:var(--paper);padding:5px 0}.lab-sub{margin-top:22px}.lab-note{color:#e7c69a;font-size:12px;margin:10px 0;line-height:1.6}
+@media(max-width:760px){.lab-grid{grid-template-columns:1fr}.lab-surface{padding:12px}.lab-controls label{min-width:0;flex:1 1 140px}.lab-controls button{flex:1 1 100%}.lab-card dl{grid-template-columns:1fr}.lab-card dt{margin-top:4px}}
+
+.lab-chart-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 16px}
+.lab-chart{min-width:0;padding:14px;border:1px solid var(--line);background:#232720;border-radius:5px}
+.lab-chart h3{font-size:15px;color:var(--ink);margin:0 0 10px}
+.lab-legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--paper);font-size:11px;margin:0 0 12px}
+.lab-legend span{display:flex;align-items:center;gap:5px}.lab-legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.lab-chart-group{margin:0 0 12px}.lab-chart-label{font-size:12px;color:var(--paper);font-weight:600;overflow-wrap:anywhere;margin:0 0 6px}
+.lab-bar-row{display:grid;grid-template-columns:minmax(40px,auto) minmax(25px,1fr) minmax(44px,auto);gap:7px;align-items:center;margin:5px 0;font-size:11px;color:var(--paper)}
+.lab-bar-series{max-width:92px;overflow-wrap:anywhere}.lab-bar-track{height:12px;background:#363b32;border-radius:2px;overflow:hidden}.lab-bar-track i{display:block;height:100%}.lab-bar-row strong{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#lab-cross-chart{margin:12px 0 18px}#lab-cross-chart .lab-chart{margin-bottom:12px}#lab-cross-state{min-height:1em}
+@media(max-width:1080px){.lab-chart-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.lab-chart-grid{grid-template-columns:1fr}.lab-chart{padding:12px}}
