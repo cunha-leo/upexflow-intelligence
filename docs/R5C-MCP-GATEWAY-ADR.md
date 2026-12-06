@@ -109,3 +109,41 @@ Contrato mínimo para toda ferramenta: `product_key`, `campaign_key` quando apli
 - Anthropic créditos mensais API: https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans
 
 **Governança:** não atualizar `main`, deploy, DNS, Authelia, Meta, billing ou chaves com base nesta ADR. Decisões futuras devem ser validadas por estado vivo, QA e aceite específico quando implicarem exposição/alteração sensível.
+
+## 8. Atualização de investigação: franquias e créditos oficiais (05/12/2026)
+
+**Contexto:** a demanda do proprietário para R5-C é **conversar no próprio balão Intelligence usando, se houver suporte autorizado, o plano ChatGPT Business, Claude, Gemini/Google AI Pro ou Antigravity**. Um conector MCP nativo no ChatGPT/Claude é útil, porém NÃO satisfaz esse requisito de interface. O LIFE MCP permanece o motor corporativo de memória autorizado; o DB/telemetria do Intelligence permanece próprio.
+
+### Dois mecanismos OpenAI comprovadamente distintos
+
+1. **Sign in with ChatGPT e uso do plano em apps participantes:** documentação oficial atualizada em dezembro de 2026 reconhece Go, Plus, Pro e Business em apps comerciais participantes, sujeitos a consentimento, políticas do workspace e franquia do app. O fluxo separa identidade OIDC de permissão específica para consumo do plano. Para cliente privado hospedado em VPS e potencialmente comercial, a documentação de desenvolvimento solicita contato/participação/elegibilidade; não se pode reaproveitar automaticamente o fluxo público de app local open-source. **Ainda não existe client ID nem autorização SIWC verificada para UpexFlow Intelligence**. Leitura oficial:
+   - https://help.openai.com/pt-br/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites
+   - https://developers.openai.com/siwc/quickstart
+   - https://developers.openai.com/siwc/token-sharing-open-source
+   - https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt
+
+2. **Créditos mensais de API vinculados a assinatura:** recurso separado do SIWC, compatível com uso da API normal do projeto e, em planos elegíveis, com texto, ferramentas, vídeo/imagem e Realtime/voz. Documentação oficial aponta, em 05/12/2026, **Business Standard: US$20 por assento pago; Business Premium: US$100 por assento pago**, com teto US$500/mês por workspace Business, e Pro variando por faixa. Requisitos incluem assinatura paga ativa há pelo menos 7 dias, titular com propriedade da assinatura/workspace e organização API, e identidade de e-mail correspondente. Créditos expiram ao final do ciclo; não são franquia ilimitada e, após saldo, consumo pode continuar por créditos comprados se presentes. **Não foi verificado se UpexFlow já recebeu/reivindicou o benefício, nem o tipo de assento contratado.** Não iniciar faturamento ou habilitar recarga automática sem aprovação:
+   - https://developers.openai.com/api/docs/guides/chatgpt-api-credits
+
+**Próxima verificação prática:** inspecionar somente leituras autorizadas do Billing da organização OpenAI e do Business workspace, confirmar modalidade/eligibilidade e se há botão de reivindicação. Não fazer claim, alterar limite ou ativar pagamento sem instrução específica. Para SIWC, documentar interesse, elegibilidade de app privado hospedado, consentimento e autorização antes de implementar botão "Entrar com ChatGPT".
+
+### Matriz de estado do gateway
+
+| Modalidade | Benefício potencial | Situação de implementação |
+|---|---|---|
+| ChatGPT Business nativo → MCP Intelligence/LIFE | Usa a interface e plano nativo | MCP remota ainda não conectada; OAuth não comprovado |
+| Claude nativo → MCP Intelligence/LIFE | Usa a interface e plano Claude | MCP remota ainda não conectada |
+| Intelligence → API OpenAI com créditos de assinatura | Pode abater custo faturável de texto/voz/imagem se benefício ativo e projeto vinculado | API key cadastrada; créditos e geração não homologados |
+| Intelligence → ChatGPT Business SIWC | Pode usar franquia do plano em solicitações elegíveis e participação aprovada | Elegibilidade de app privado, client ID e consentimento **pendentes** |
+| Intelligence → Anthropic/API ou Gemini/API | Cobrança e quotas específicas | APIs cadastradas; consumo real não homologado |
+| Intelligence → assinaturas Claude/Gemini/Antigravity como backend | Depende de acordo/integração oficial, não de MCP | **Não comprovado / não autorizado por simples login** |
+
+**Regra de interface:** não exibir seleção de assinatura como operacional antes de autenticação, elegibilidade, consentimento e teste real positivo. O gateway deve mostrar o custo/benefício da modalidade e status de conexão, sem fallback silencioso para API faturada. O perfil Econômico deve preferir leitura dos dados internos e a síntese nativa do navegador quando disponível, antes de contratar TTS externo, sempre sob escolha da pessoa.
+
+### Fronteiras de segurança e privacidade
+
+- Nenhum cookie ou token de sessão do site ChatGPT/Claude/Gemini será reutilizado fora dos fluxos autorizados.
+- O uso da assinatura não implica acesso às conversas ou memórias pessoais do ChatGPT.
+- O Intelligence não receberá uma chave API do ChatGPT por usar Sign in with ChatGPT; as permissões de Responses são separadas do login.
+- A integração do LIFE MCP precisa respeitar identidade, workspace, escopos, auditabilidade e versionamento; nenhuma escrita automática em Recovery ou Central LIFE por simples resposta da IA.
+- Esta atualização é **somente documentação** na PR draft #8: não inclui habilitação de billing, MCP, login ou inferência.
