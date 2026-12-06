@@ -54,11 +54,44 @@ $("ai-catalog-test").addEventListener("click",async()=>{
  try{const d=await catalog($("ai-settings-provider").value,true);$("ai-settings-feedback").textContent=d.state==="ok"?"Credencial e catálogo consultados; nenhuma geração realizada.":stateLabel(d.state);showModels(d)}
  catch(_){$("ai-settings-feedback").textContent="Catálogo indisponível"}finally{$("ai-catalog-test").disabled=false}
 });
+// R5-D (progressive enhancement): speech is opt-in, browser-owned and makes no paid voice API call.
+const browserSpeechSupported=typeof window.speechSynthesis!=="undefined"&&typeof window.SpeechSynthesisUtterance==="function";
+let activeUtterance=null,activeReadButton=null;
+function stopReading(){
+ if(!browserSpeechSupported)return;
+ const button=activeReadButton;
+ activeUtterance=null;activeReadButton=null;
+ window.speechSynthesis.cancel();
+ if(button?.isConnected){button.textContent="Ouvir resposta";button.setAttribute("aria-pressed","false")}
+}
+function readAloud(text,button){
+ if(!browserSpeechSupported)return;
+ if(activeReadButton===button){stopReading();return}
+ stopReading();
+ const utterance=new window.SpeechSynthesisUtterance(text);
+ utterance.lang="pt-BR";utterance.rate=1;
+ const voices=window.speechSynthesis.getVoices();
+ utterance.voice=voices.find(v=>v.lang?.toLowerCase()==="pt-br")||voices.find(v=>v.lang?.toLowerCase().startsWith("pt"))||null;
+ activeUtterance=utterance;activeReadButton=button;
+ button.textContent="Parar leitura";button.setAttribute("aria-pressed","true");
+ utterance.onend=()=>{if(activeUtterance===utterance)stopReading()};
+ utterance.onerror=()=>{if(activeUtterance===utterance){stopReading();$("ai-copilot-status").textContent="Não foi possível reproduzir esta voz no navegador"}};
+ try{window.speechSynthesis.speak(utterance)}
+ catch(_){stopReading();$("ai-copilot-status").textContent="Síntese de voz indisponível no navegador"}
+}
 function message(role,text,meta=""){
  const node=document.createElement("article");node.className="ai-message "+role;
- const label=document.createElement("small");label.textContent=role==="user"?"Você":meta||"Agente";const p=document.createElement("p");p.textContent=text;node.append(label,p);$("ai-conversation").append(node);node.scrollIntoView({block:"nearest"});
+ const label=document.createElement("small");label.textContent=role==="user"?"Você":meta||"Agente";
+ const p=document.createElement("p");p.textContent=text;node.append(label,p);
+ if(role==="assistant"&&browserSpeechSupported){
+  const button=document.createElement("button");button.type="button";button.className="outline-button ai-read-aloud";
+  button.textContent="Ouvir resposta";button.setAttribute("aria-label","Ouvir resposta usando a voz do navegador");
+  button.setAttribute("aria-pressed","false");
+  button.addEventListener("click",()=>readAloud(text,button));node.append(button);
+ }
+ $("ai-conversation").append(node);node.scrollIntoView({block:"nearest"});
 }
-$("ai-clear").addEventListener("click",()=>{if(!pending){history=[];$("ai-conversation").replaceChildren();$("ai-copilot-status").textContent="Conversa local limpa"}});
+$("ai-clear").addEventListener("click",()=>{if(!pending){stopReading();history=[];$("ai-conversation").replaceChildren();$("ai-copilot-status").textContent="Conversa local limpa"}});
 $("ai-send").addEventListener("click",async()=>{
  if(pending||!$("ai-consent").checked||!$("ai-model").value)return;
  const question=$("copilot-question").value.trim();if(!question){$("ai-copilot-status").textContent="Escreva uma pergunta";return}
@@ -76,6 +109,8 @@ $("ai-send").addEventListener("click",async()=>{
  }catch(_){$("ai-copilot-status").textContent="Consulta não confirmada; verifique o provedor antes de repetir"}
  finally{pending=false;$("ai-clear").disabled=false;refreshSend()}
 });
+$("copilot-close").addEventListener("click",stopReading);
+window.addEventListener("pagehide",stopReading);
 window.addEventListener("hashchange",()=>{if(location.hash==="#agent")getStatus()});if(location.hash==="#agent")getStatus();
 refreshSend();
 })();
