@@ -6,7 +6,6 @@ Never returns visit_id, purchaser identity, xcod, raw event rows or guessed sale
 from collections import defaultdict
 
 EXPLORATION_EVENTS = frozenset({
-    "section_view",
     "app_interest_click",
     "engaged_10",
     "engaged_30",
@@ -16,6 +15,9 @@ EXPLORATION_EVENTS = frozenset({
     "scroll_90",
     "scroll_100",
 })
+# The landing emits section_view on viewport intersection, including the hero at load.
+# A visible first fold is not evidence of exploration beyond the entry experience.
+FIRST_FOLD_SECTIONS = frozenset({"topo", "hero", "dor", "inicio", "cabecalho", "header"})
 
 
 def aggregate(events, arrived_visits, hotmart):
@@ -68,11 +70,19 @@ def aggregate(events, arrived_visits, hotmart):
             state["section_before_checkout"] = bool(state["section_seen"])
         if event_name == "app_interest_click":
             state["app_any"] = True
-        if state["arrived"] and event_name in EXPLORATION_EVENTS:
+        # Intersections for hero/topo and the first problem statement can fire
+        # while the visitor has not scrolled at all. Count only later named sections.
+        section_name = str(event.get("slot") or "").strip().lower()
+        meaningful_section = (
+            event_name == "section_view"
+            and bool(section_name)
+            and section_name not in FIRST_FOLD_SECTIONS
+        )
+        if state["arrived"] and (event_name in EXPLORATION_EVENTS or meaningful_section):
             state["explored"] = True
             if event_name == "app_interest_click":
                 state["app_seen"] = True
-            if event_name == "section_view":
+            if meaningful_section:
                 state["section_seen"] = True
 
     by_version = defaultdict(lambda: {
@@ -152,7 +162,7 @@ def aggregate(events, arrived_visits, hotmart):
                 "exploração observado antes dele; não significa ausência de leitura."
             ),
             "after_exploration": (
-                "Primeiro clique no checkout após evento de seção, interesse no app, "
+                "Primeiro clique no checkout após seção além da dobra inicial, interesse no app, "
                 "engajamento ou rolagem observado na mesma visita."
             ),
             "unclassified": (
