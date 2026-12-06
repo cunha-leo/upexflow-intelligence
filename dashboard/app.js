@@ -2,18 +2,23 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const T02_START='2026-12-03T08:10';
+const T04_START='2026-12-07T00:00';
+const T04='mapa_criterio_t04_202612';
 const T03_START='2026-12-04T19:30';
 const T03='mapa_criterio_t03_202612';
 const T02='mapa_criterio_v2_202612';
-const campaignAds={ [T02]:['120252960922250503','120252961125870503','120252961225530503','120252961190100503'],[T03]:['120252999997120503','120253000388110503']};
-const campaignStart=key=>key===T03?T03_START:T02_START;
+const campaignAds={ [T02]:['120252960922250503','120252961125870503','120252961225530503','120252961190100503'],[T03]:['120252999997120503','120253000388110503'],[T04]:['120253025799700503','120253025774020503']};
+const campaignStart=key=>key===T04?T04_START:key===T03?T03_START:T02_START;
 const state = { data:null, scopeData:null, campaign:'mapa_criterio_v2_202612', since:'2026-12-03T08:10', group:'all', query:'', busy:false, loadedKey:null, scopeStale:false, scopeAsOf:null, metaAuthorization:null, retryPending:false };
 const knownCampaigns = {
+ 'mapa_criterio_t04_202612':'T04 · Tráfego LPV · C12 / C13',
  '120252914026030503':'MAPA | Brasil | Vendas | C10+C10-B | T01',
  'mapa_criterio_v2_202612':'T02 · Vendas · V2-C / G / H / I',
  'mapa_criterio_t03_202612':'T03 · Alcance · Sofia / Skyo'
 };
 const knownAds = {
+ '120253025799700503':'C12 · Carrossel MAPA V2',
+ '120253025774020503':'C13 · Clayton',
  '120252914026040503':'C10 — Escolha sua IA com critério',
  '120252960922250503':'V2-C · Mesmo Pedido',
  '120252961125870503':'V2-G · Clayton',
@@ -120,6 +125,7 @@ function renderMeta(){
   if(meta.source_mode==='meta_api')return meta.campaign===state.campaign && (campaignAds[state.campaign]||[]).includes(String(item.ad_id));
   if(state.campaign===T02)return /(?:\bT02\b|\bV2-[CGHI]\b)/i.test(n) && !/\bT03\b/i.test(n);
   if(state.campaign===T03)return /\bT03\b/i.test(n);
+  if(state.campaign===T04)return false;
   return n.includes(state.campaign);
  }):allRows;
  const summary=scoped()?{
@@ -374,7 +380,7 @@ function renderPulse(){
  set('pulse-read-state',!ready?'Sem leitura para os filtros':state.scopeStale?'DESATUALIZADO · último snapshot':'Leitura da campanha atual');
  set('pulse-read-time',ready?'Leitura '+dateFormat(state.scopeAsOf||metrics()?.generated_at)+' (BRT)':'Última atualização: —');
  set('pulse-landing-availability',ready?(state.scopeStale?'Snapshot validado · não é tempo real':'Eventos coletados · dados disponíveis'):'Sem resposta validada');
- const meta=state.data?.meta||{},matching=(meta.rows||[]).some(r=>meta.source_mode==='meta_api' ? meta.campaign===state.campaign && (campaignAds[state.campaign]||[]).includes(String(r.ad_id)) : state.campaign===T03?/\bT03\b/i.test(String(r.name||'')):/\bT02\b|\bV2-[CGHI]\b/i.test(String(r.name||'')) && !/\bT03\b/i.test(String(r.name||'')));
+ const meta=state.data?.meta||{},matching=(meta.rows||[]).some(r=>meta.source_mode==='meta_api' ? meta.campaign===state.campaign && (campaignAds[state.campaign]||[]).includes(String(r.ad_id)) : state.campaign===T04?false:state.campaign===T03?/\bT03\b/i.test(String(r.name||'')):/\bT02\b|\bV2-[CGHI]\b/i.test(String(r.name||'')) && !/\bT03\b/i.test(String(r.name||'')));
  set('pulse-meta-availability',matching?(meta.source_mode==='meta_api'?'Meta API · dados automáticos':'Excel da campanha carregado'):(state.metaAuthorization==='authorization_required'?'Meta API · aguardando autorização ads_read':'Métricas Meta ainda indisponíveis'));
  set('pulse-hotmart-availability',!ready?'Sem consulta validada':getHotmartAttribution().length?'Eventos vinculados por origem (conferir status)':'Nenhuma notificação vinculada pelo xcod');
 }
@@ -596,7 +602,7 @@ $('campaign-scope').addEventListener('change',event=>{
  if(state.busy){event.target.value=state.campaign;return;}
  state.campaign=event.target.value;
  state.since=campaignStart(state.campaign);
- if(state.campaign===T03){$('period').value='7';state.requestedPeriod='7';}
+ if(state.campaign===T03){$('period').value='7';state.requestedPeriod='7';}else if(state.campaign===T04){$('period').value='3';state.requestedPeriod='3';}
  state.query='';$('visit-search').value='';
  $('scope-since').value=state.since;
  load();

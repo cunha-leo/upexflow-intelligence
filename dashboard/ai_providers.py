@@ -203,7 +203,7 @@ def ask(body,root=VAULT,fetch=_open):
     if not isinstance(question,str) or not 1<=len(question.strip())<=3000:raise ValueError("invalid_question")
     if not isinstance(context,dict) or context.get("product_key")!="mapa" or context.get("mode") not in ("page","chart","product"):raise ValueError("invalid_context")
     scope=context.get("scope")
-    if not isinstance(scope,dict) or scope.get("campaign") not in ("mapa_criterio_t03_202612","mapa_criterio_v2_202612"):raise ValueError("invalid_campaign")
+    if not isinstance(scope,dict) or scope.get("campaign") not in ("mapa_criterio_t03_202612","mapa_criterio_v2_202612","mapa_criterio_t04_202612"):raise ValueError("invalid_campaign")
     if not isinstance(history,list) or len(history)>4:raise ValueError("invalid_history")
     clean=[]
     for h in history:
