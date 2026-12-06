@@ -31,7 +31,7 @@ def context(root,product,campaign,since,days,meta_read,snapshot_read):
     try:
         a,age=snapshot_read({"campaign":campaign,"since":canonical,"days":days})
         if a and a.get("scope")=="exact_campaign" and a.get("campaign")==campaign and a.get("complete_aggregates") is True and a.get("since")==canonical and a.get("window_days")==days:
-            result["analytics"]={**pick(a,("campaign","since","window_days","generated_at","summary","by_version","by_day")),
+            result["analytics"]={**pick(a,("campaign","since","window_days","generated_at","summary","by_version","by_day","conversion_radar")),
                                  "state":"recent" if age<=90 else "stale","age_seconds":round(age,1),
                                  "hotmart_events":[pick(r,("event_type","origin_code","events")) for r in a.get("hotmart_analytics_events",[])]}
     except Exception:pass
