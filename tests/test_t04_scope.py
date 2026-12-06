@@ -14,3 +14,9 @@ class T04ScopeTests(unittest.TestCase):
         result=normalize({"data":[{"ad_id":"120252999997120503","impressions":"999"}]},campaign=key)
         self.assertEqual(result["summary"]["impressions"],0)
         self.assertEqual({r["ad_id"] for r in result["rows"]},set(ads))
+    def test_lpv_is_reported_not_guessed(self):
+        key="mapa_criterio_t04_202612"
+        result=normalize({"data":[{"ad_id":"120253025799700503","impressions":"10","actions":[{"action_type":"landing_page_view","value":"3"}]}]},campaign=key)
+        self.assertEqual(result["summary"]["landing_page_views"],3)
+        missing=normalize({"data":[{"ad_id":"120253025799700503","impressions":"10"}]},campaign=key)
+        self.assertIsNone(missing["summary"]["landing_page_views"])

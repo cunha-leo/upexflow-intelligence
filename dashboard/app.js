@@ -173,7 +173,7 @@ function renderMeta(){
   const best=meta.granularity!=='campaigns' && numeric(item.ctr)>=3 && item.group!=='Alcance';
   const group=item.group==='Alcance'?'Alcance':item.group;
   return '<tr>'+
-   '<td><div class="name-main">'+esc(item.name)+'</div><div class="name-sub"><span class="tag">'+esc(group)+'</span></div></td>'+
+   '<td><div class="name-main">'+esc(item.name)+'</div><div class="name-sub"><span class="tag">'+esc(group)+'</span>'+(state.campaign===T04?' <span class="tag">LPV: '+(Number.isFinite(item.landing_page_views)?fmt(item.landing_page_views):'N/D')+'</span>':'')+'</div></td>'+
    '<td><span class="tag '+(item.status==='active'?'green':'')+'">'+esc(({active:'Ativo',paused:'Pausado',pending:'Preparando'}[item.status]||'Não consultada'))+'</span></td>'+
    '<td class="number">'+fmt(item.impressions)+'</td>'+
    '<td class="number">'+fmt(item.link_clicks)+'</td>'+
@@ -398,7 +398,8 @@ function renderAcquisition(){
  }else setHTML('daily-chart','<p class="footnote">A série diária ainda não está disponível para esta campanha. Nenhum valor foi estimado.</p>');
  const s=getSummary(),ready=Boolean(state.scopeData?.complete_aggregates),rows=valid?meta.rows||[]:[];
  const impressions=valid?rows.reduce((a,r)=>a+numeric(r.impressions),0):null,clicks=valid?rows.reduce((a,r)=>a+numeric(r.link_clicks),0):null;
- const stages=[['Impressões',impressions],['Cliques no link',clicks],['Chegadas à landing',ready?numeric(s.visits):null],['Visitas com clique no checkout',ready?numeric(s.checkout_click):null]];
+ const lpv=valid&&Number.isFinite(meta.summary?.landing_page_views)?meta.summary.landing_page_views:null;
+ const stages=[['Impressões',impressions],['Cliques no link',clicks],...(state.campaign===T04?[['Visualizações da landing (Meta LPV)',lpv]]:[]),['Chegadas à landing',ready?numeric(s.visits):null],['Visitas com clique no checkout',ready?numeric(s.checkout_click):null]];
  setHTML('acquisition-funnel',stages.map(([label,v])=>'<div class="acq-row"><span>'+esc(label)+'</span><strong>'+(v===null?'—':fmt(v))+'</strong><div class="acq-track"><i style="width:'+(v!==null&&impressions>0?Math.min(100,v/impressions*100):0)+'%"></i></div></div>').join('')+'<div class="footnote">Compras atribuídas: consulte os eventos Hotmart vinculados. Notificações não equivalem automaticamente a transações únicas.</div>');
 }
 
@@ -640,7 +641,7 @@ window.intelligenceScopeContext=()=>{
  const scopedValid=Boolean(scope?.complete_aggregates&&scope.campaign===state.campaign&&state.loadedKey===scopeRequestKey());
  const pick=(obj,keys)=>Object.fromEntries(keys.filter(k=>typeof obj?.[k]==='number'&&Number.isFinite(obj[k])).map(k=>[k,obj[k]]));
  return {product_key:"mapa",campaign:state.campaign,analytics_since:state.since,analytics_days:$("period").value,
-   meta:valid?{source:meta.source_mode,state:state.scopeStale?"snapshot_preserved":"reported",period:meta.range_text,observed_at:meta.source_modified_at,metrics:pick(meta.summary,["impressions","link_clicks","spend"]),reach:meta.campaign_reach??null,daily_impressions:Array.isArray(meta.daily_impressions)?meta.daily_impressions.map(r=>({date:r.date,impressions:r.impressions})):null}:null,
+   meta:valid?{source:meta.source_mode,state:state.scopeStale?"snapshot_preserved":"reported",period:meta.range_text,observed_at:meta.source_modified_at,metrics:pick(meta.summary,["impressions","link_clicks","spend","landing_page_views"]),reach:meta.campaign_reach??null,daily_impressions:Array.isArray(meta.daily_impressions)?meta.daily_impressions.map(r=>({date:r.date,impressions:r.impressions})):null}:null,
    analytics:scopedValid?{state:state.scopeStale?"stale":"verified",observed_at:scope.generated_at,metrics:pick(scope.summary,["visits","engaged_10","engaged_30","scroll_25","scroll_50","scroll_75","scroll_90","scroll_100","checkout_click","app_interest_click"]),
      conversion_radar:scope.conversion_radar?.schema_version===1?{
       counts:pick(scope.conversion_radar.counts,RADAR_NUMERIC_FIELDS),
