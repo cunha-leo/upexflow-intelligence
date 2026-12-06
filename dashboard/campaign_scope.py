@@ -7,6 +7,7 @@ import re
 
 import psycopg2
 from psycopg2.extras import RealDictCursor
+from conversion_radar import aggregate as aggregate_conversion_radar
 
 CAMPAIGN_T02 = "mapa_criterio_v2_202612"
 T02_ADS = [
@@ -260,8 +261,12 @@ def query_campaign(campaign, since, days):
         for key, visit_ids in groups.items()
     ]
 
+    # Exact aggregate from the full, ordered event result: no 120-visit detail cap.
+    # This has no external API cost, no additional SQL and no visit identifiers in output.
+    radar = aggregate_conversion_radar(events, good, hotmart)
     now = datetime.now(timezone.utc).isoformat()
     return {
+        "conversion_radar": radar,
         "by_version": [
             {"landing_version": key, **value} for key, value in versions.items()
         ],
