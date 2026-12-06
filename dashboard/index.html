@@ -7,9 +7,9 @@
 <title>UpexFlow Intelligence — MAPA Marketing</title>
 <meta name="theme-color" content="#111310">
 <link rel="stylesheet" href="/style.css?v=20261205-r5b">
-<script src="/app.js?v=20261205-upexflow-intelligence-r2" defer></script>
+<script src="/app.js?v=20261205-r4-conversion-radar" defer></script>
 <script src="/campaign-lab.js?v=20261205-r5b" defer></script>
-<script src="/workspace.js?v=20261205-r5b" defer></script>
+<script src="/workspace.js?v=20261205-r4-conversion-radar" defer></script>
 <script src="/creative-library.js?v=20261205-r5b" defer></script>
 <script src="/experiment-journal.js?v=20261205-r5b" defer></script>
 <script src="/ai-agent.js?v=20261205-r5b" defer></script>
@@ -25,6 +25,7 @@
     <a href="#campaign-lab"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4h7v16H3zM14 4h7v16h-7zM5 8h3M16 8h3M5 12h3M16 12h3"/></svg>Campaign Lab</a>
     <a href="#creatives"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg>Biblioteca de criativos</a>
     <a href="#landings"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8m-8 3h5"/></svg>Landing & jornada</a>
+    <a href="#conversion"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18M4 8h16M5 12h14M7 16h10M9 20h6"/><circle cx="18" cy="17" r="2"/></svg>Radar de conversão</a>
     <a href="#commerce"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2l3 10h11l2-7H6m4 11h.01m7 0h.01"/></svg>Checkout & vendas</a>
     <a href="#method"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4 4-2z"/></svg>Leitura estratégica</a>
     <a href="#journal"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Diário de experimentos</a>
@@ -124,6 +125,41 @@
 <section class="section" data-module="landings" hidden>
   <div class="section-head"><div><div class="section-number">05 / JORNADAS</div><h2>O que aconteceu em cada visita?</h2><p>Abra uma sessão para ver chegada, tempo, scroll, seções e intenção de compra em sequência cronológica.</p></div><span class="source-tag">Sem gravação de tela ou identidade nominal</span></div>
   <div class="surface"><div class="table-toolbar"><input id="visit-search" placeholder="Buscar anúncio, campanha, canal ou ID..." aria-label="Buscar visitas"><span id="visit-count">— sessões</span><button id="export-visits" class="outline-button">Exportar CSV</button></div><div class="table-scroll" tabindex="0" aria-label="Tabela com rolagem horizontal"><table class="data-table"><thead><tr><th>HORÁRIO (BRT)</th><th>ORIGEM / ANÚNCIO</th><th>DISPOSITIVO</th><th>TEMPO VISÍVEL</th><th>PROFUNDIDADE</th><th>MARCO</th><th></th></tr></thead><tbody id="session-table"></tbody></table></div></div>
+</section>
+
+<section class="section" id="conversion" data-module="conversion" hidden>
+  <div class="section-head"><div><div class="section-number">04 / RADAR DE CONVERSÃO</div><h2>O caminho até a decisão</h2><p>Em que momento as visitas clicam no checkout? Separe interação observada, curiosidade e notificações de pagamento sem interpretar cliques como compras.</p></div><span id="radar-state" class="source-tag">Aguardando Analytics da campanha</span></div>
+  <div class="metric-grid four">
+    <div class="metric-card"><div class="metric-label">Visitas da campanha <span>◎</span></div><div class="metric-number" id="radar-visits">—</div><div class="metric-note">Com evento page_view na janela selecionada</div></div>
+    <div class="metric-card"><div class="metric-label">Interesse no aplicativo <span>◇</span></div><div class="metric-number" id="radar-app">—</div><div class="metric-note">Visitas com clique para conhecer o app</div></div>
+    <div class="metric-card accent"><div class="metric-label">Checkout após exploração <span>↗</span></div><div class="metric-number" id="radar-after">—</div><div class="metric-note">Evento de interação anterior ao primeiro clique</div></div>
+    <div class="metric-card"><div class="metric-label">Checkout sem sinal anterior <span>↗</span></div><div class="metric-number" id="radar-early">—</div><div class="metric-note">Sem evento de exploração prévio registrado</div></div>
+  </div>
+  <div class="split" style="margin-top:18px">
+    <article class="surface funnel-surface">
+      <div class="subheader"><h3>Distribuição observada dos cliques</h3><span>Visitas, não pessoas únicas</span></div>
+      <div id="radar-funnel" class="funnel-rows"><p class="footnote">Aguardando dados validados.</p></div>
+      <p id="radar-uncertain" class="footnote">Sem consulta para os filtros selecionados.</p>
+      <p class="footnote">"Sem sinal anterior" não significa que a pessoa deixou de ler. Eventos ausentes, bloqueadores e instrumentação antiga podem alterar a classificação. Nenhuma categoria mede intenção de compra.</p>
+    </article>
+    <article class="surface commerce-surface">
+      <div class="subheader"><h3>Confirmação comercial</h3><span>Hotmart · xcod exclusivo do anúncio</span></div>
+      <div class="commerce-metrics">
+        <div><small>Notificações Hotmart vinculadas</small><strong id="radar-hotmart-events">—</strong></div>
+        <div><small>Notificações de aprovação</small><strong id="radar-hotmart-approved">—</strong></div>
+        <div><small>Compras únicas comprovadas</small><strong id="radar-purchases">—</strong></div>
+      </div>
+      <p class="footnote">Uma notificação PURCHASE_APPROVED pode não equivaler a uma transação única. Sem deduplicação por compra e conciliação com a fonte comercial, o Radar não apresentará número de vendas atribuídas.</p>
+      <p id="radar-hotmart-note" class="footnote">Aguardando consulta à fonte Hotmart.</p>
+      <p><a class="outline-button" href="#commerce">Ver eventos atribuídos no checkout</a></p>
+    </article>
+  </div>
+  <div class="surface" style="margin-top:18px;padding:18px">
+    <div class="subheader"><h3>Qual versão gera exploração antes do checkout?</h3><span>Versões instrumentadas</span></div>
+    <p class="footnote">Comparação descritiva, não teste A/B. Mudanças de layout, campanha e instrumentação impedem atribuir causalidade às diferenças.</p>
+    <div id="radar-versions"><p class="footnote">Aguardando leitura por versão.</p></div>
+  </div>
+  <p class="footnote">Frequências por visita da campanha/horário selecionados, com retenção de no máximo 14 dias. Fonte: MAPA Analytics próprio; notificações Hotmart ligadas apenas a xcod exclusivo. Snapshot desatualizado será identificado, nunca exibido como tempo real.</p>
 </section>
 <section class="section" id="commerce" data-module="commerce" hidden>
   <div class="section-head"><div><div class="section-number">06 / CHECKOUT E VENDAS</div><h2>O que chegou até a Hotmart?</h2><p>Eventos de compra e totais comerciais são fontes distintas. A campanha só recebe atribuição com origem validada.</p></div><span class="source-tag">Hotmart · eventos atribuídos via xcod</span></div>
