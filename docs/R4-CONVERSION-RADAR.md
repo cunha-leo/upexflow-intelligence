@@ -51,3 +51,14 @@ Uma aprovação pode gerar notificações repetidas ou coexistir com reembolso/c
 **Pendências antes de merge/deploy:** executar suite completa CI e verificação sintática JS/Python; abrir em Edge headless e mobile/responsivo; validar schema real em snapshot fresco de campanha sem dados privados no log; confirmar \`Hotmart event_type\` e reconciliação por transação em projeto separado; verificar que versão R5.10.1 atual continua instrumentalizando os nomes de seção esperados. Conferir T02/T03, isolamento, Authelia, \`healthz\`, \`readyz\` e rollback.
 
 **Nenhum deploy ou merge autorizado por esta PR.** Não alterar Meta, orçamento, checkout, landing, tracking, Hotmart, PostgreSQL, segredos, LIFE ou mecanismo de autenticação.
+
+## QA adicional — Edge headless, dados sintéticos (05/12 BRT)
+
+Foi iniciado um servidor HTTP de teste em 127.0.0.1 com respostas simuladas, sem credenciais, sem Meta/Hotmart/DB reais e sem deploy. A interface completa, com scripts reais da branch, foi carregada no Microsoft Edge headless:
+
+- **Desktop 1440×900:** navegação #conversion, cartões 5/3/2/1, 3 notificações Hotmart e 2 aprovações, vendas únicas —, nenhuma exceção JavaScript.
+- **Mobile 390×844:** mesmos dados e navegação, conteúdo responsivo, tabela de versões com rolagem horizontal, nenhuma exceção JavaScript.
+- **Teste de isolamento:** trocar campanha T03 para T02 com API simulada indisponível limpa os indicadores do Radar para — em desktop e mobile; jamais conserva as cinco visitas da T03.
+- **Fonte do ensaio:** C:\Temp\MAPA-R4-ConversionRadar-QA-20261206\qa_edge_radar.py; screenshots locais R4-RADAR-QA-desktop.png e R4-RADAR-QA-mobile.png. São evidências de homologação sintética, não fotografias da produção.
+
+**Ainda pendente:** testar com snapshot fresco real sob autenticação e confirmar instrumentos/fluxos Hotmart. Em nenhuma etapa os números das fixtures foram apresentados como métricas reais da campanha.
