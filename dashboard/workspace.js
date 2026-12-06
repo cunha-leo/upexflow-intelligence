@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
-const names={overview:"Visão geral",campaigns:"Campanhas e anúncios","campaign-lab":"Campaign Lab",creatives:"Creative Intelligence",landings:"Landing & jornada",commerce:"Checkout & vendas",method:"Leitura estratégica",journal:"Diário de experimentos",agent:"Marketing Agent"};
+const names={overview:"Visão geral",campaigns:"Campanhas e anúncios","campaign-lab":"Campaign Lab",creatives:"Creative Intelligence",landings:"Landing & jornada",conversion:"Radar de conversão",commerce:"Checkout & vendas",method:"Leitura estratégica",journal:"Diário de experimentos",agent:"Marketing Agent"};
 let active="overview",chartId=null,opener=null,productContext=null,productKey=null;
 const productScopeKey=s=>JSON.stringify([s.campaign,s.analytics_since,s.analytics_days]);
 const chartNames={"daily-chart":"Evolução das impressões","acquisition-funnel":"Funil de aquisição","landing-funnel":"Profundidade da jornada","lab-visuals":"Comparativo de campanhas","lab-cross-chart":"Cruzamento por segmento",impressions:"Impressões",ctr:"CTR do link",cpc:"CPC do link",cpm:"CPM",spend:"Investimento",reach:"Alcance"};
