@@ -327,3 +327,19 @@ select,input,.scope-controls select,.scope-controls input,.table-toolbar input{b
 .journal-form-box{padding:16px;margin-bottom:18px}.journal-form-box summary{color:var(--paper);cursor:pointer;font-weight:600;min-height:28px}.journal-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.journal-wide{grid-column:1/-1}.journal-form label{display:grid;gap:6px;font-size:12px;color:var(--paper)}.journal-form input,.journal-form select,.journal-form textarea{width:100%;min-width:0;box-sizing:border-box;background:#161a15;border:1px solid var(--line);color:var(--ink);border-radius:5px;padding:10px;font:inherit}.journal-form textarea{resize:vertical}.journal-entry{padding:18px;margin:10px 0}.journal-entry h3{margin:8px 0;font-size:17px}.journal-entry dl{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,3fr);gap:8px;font-size:13px}.journal-entry dt{color:var(--muted)}.journal-entry dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--paper)}@media(max-width:600px){.journal-form{grid-template-columns:1fr}.journal-entry dl{grid-template-columns:1fr}.journal-entry dt{margin-top:5px}}
 
 .ai-settings{padding:20px;margin-top:18px;display:grid;gap:12px;max-width:800px}.ai-settings h3{margin:0}.ai-settings label,.ai-selectors label{font-size:12px;color:var(--paper)}.ai-settings select,.ai-settings input,.ai-selectors select{width:100%;min-width:0;box-sizing:border-box;background:#151813;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:10px;font:inherit}.ai-settings form,.ai-selectors{display:grid;gap:8px}.ai-provider-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ai-provider-status div{background:#292d25;padding:10px;border-radius:5px;font-size:12px;color:var(--paper)}.ai-model-list{overflow-wrap:anywhere;font-size:12px;color:var(--muted)}.ai-model-list ul{max-height:220px;overflow:auto}.ai-selectors a{font-size:12px;color:var(--copper)}.ai-consent{display:flex;gap:8px;align-items:flex-start;line-height:1.5}.ai-consent input{margin-top:3px;flex-shrink:0}.ai-conversation{display:grid;gap:10px}.ai-message{background:#2b3028;padding:10px;border-radius:7px;overflow-wrap:anywhere}.ai-message.assistant{background:#252820;border:1px solid #514b3d}.ai-message small{color:var(--copper);font-size:10px}.ai-message p{margin:5px 0;white-space:pre-wrap;line-height:1.6;font-size:13px}.ai-settings button:disabled,.copilot-body button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:600px){.ai-provider-status{grid-template-columns:1fr}.ai-settings{padding:14px}}
+
+
+/* R4 Conversion Radar: modest, responsive enhancement; no baseline restyling. */
+.side-nav{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#conversion .subheader{align-items:flex-start;gap:12px}
+#conversion .commerce-metrics>div{min-width:0}
+#conversion .commerce-metrics strong{overflow-wrap:anywhere}
+#conversion .funnel-row label{max-width:240px}
+#conversion .table-scroll{width:100%;max-width:100%}
+@media(max-width:760px){
+  #conversion .commerce-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #conversion .funnel-row label{max-width:none}
+}
+@media(max-width:420px){
+  #conversion .commerce-metrics{grid-template-columns:1fr}
+}
