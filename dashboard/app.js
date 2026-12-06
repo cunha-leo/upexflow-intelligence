@@ -227,6 +227,69 @@ function renderTelemetry(){
  setHTML('version-breakdown',vs.length?'<div class="table-scroll"><table class="data-table"><thead><tr><th>Versão</th><th>Visitas</th><th>25%</th><th>50%</th><th>75%</th><th>90%</th><th>100%</th><th>Conhecer app</th><th>Checkout</th></tr></thead><tbody>'+vs.map(v=>'<tr><td>'+esc(versionName(v.landing_version))+'</td>'+['visits','scroll_25','scroll_50','scroll_75','scroll_90','scroll_100','app_interest_click','checkout_click'].map(k=>'<td class="number">'+fmtv(v[k],v,k)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="footnote">Aguardando leitura por versão na campanha.</p>');
  setHTML('event-breakdown',es.length?'<div class="table-scroll"><table class="data-table"><thead><tr><th>Evento</th><th>Seção / botão</th><th>Versão</th><th>Visitas</th><th>Eventos</th></tr></thead><tbody>'+es.map(e=>'<tr><td>'+esc(eventLabels[e.event]||e.event)+'</td><td>'+esc(sectionNames[e.slot]||e.slot)+'</td><td>'+esc(versionName(e.landing_version))+'</td><td class="number">'+fmt(e.visits)+'</td><td class="number">'+fmt(e.events)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="footnote">Aguardando eventos detalhados.</p>');
 }
+
+const RADAR_NUMERIC_FIELDS=['visits','app_interest_visits','checkout_visits','after_exploration','without_prior_signal','unclassified','app_before_checkout','section_before_checkout'];
+function clearConversionRadar(message='Aguardando dados validados da campanha'){
+ set('radar-state',message);
+ for(const id of ['radar-visits','radar-app','radar-after','radar-early','radar-hotmart-events','radar-hotmart-approved','radar-purchases'])set(id,'—');
+ set('radar-uncertain','Sem classificação validada para a campanha e a janela selecionadas.');
+ set('radar-hotmart-note','Nenhuma conclusão comercial sem dados válidos.');
+ setHTML('radar-funnel','<p class="footnote">Sem dados completos para o período selecionado.</p>');
+ setHTML('radar-versions','<p class="footnote">Sem dados válidos por versão.</p>');
+}
+function renderConversionRadar(){
+ const data=state.scopeData,radar=data?.conversion_radar;
+ const correctScope=Boolean(scoped()&&data?.complete_aggregates===true&&data?.scope==='exact_campaign'&&
+     data.campaign===state.campaign&&data.since?.slice(0,16)===state.since&&
+     Number(data.window_days)===Number($('period').value)&&state.loadedKey===scopeRequestKey());
+ const counts=radar?.counts||{};
+ const numericOk=RADAR_NUMERIC_FIELDS.every(k=>Number.isSafeInteger(counts[k])&&counts[k]>=0);
+ const totalsOk=counts.after_exploration+counts.without_prior_signal+counts.unclassified===counts.checkout_visits&&
+     counts.checkout_visits<=counts.visits&&counts.app_interest_visits<=counts.visits;
+ const hotmart=radar?.hotmart||{};
+ const hotmartOk=Number.isSafeInteger(hotmart.matched_notifications)&&hotmart.matched_notifications>=0&&
+     Number.isSafeInteger(hotmart.approved_notifications)&&hotmart.approved_notifications>=0&&
+     hotmart.approved_notifications<=hotmart.matched_notifications&&hotmart.approved_unique_purchases===null;
+ if(!correctScope||radar?.schema_version!==1||!numericOk||!totalsOk||!hotmartOk){
+   clearConversionRadar(correctScope?'Radar não disponível neste snapshot · aguardando nova leitura':'Sem leitura validada para esta campanha');
+   return;
+ }
+ const snapshotTime=dateFormat(state.scopeAsOf||data.generated_at);
+ set('radar-state',(state.scopeStale?'SNAPSHOT DESATUALIZADO':'Analytics validado')+' · '+snapshotTime);
+ const ids={'radar-visits':'visits','radar-app':'app_interest_visits','radar-after':'after_exploration','radar-early':'without_prior_signal'};
+ for(const [id,key] of Object.entries(ids))set(id,fmt(counts[key]));
+ set('radar-hotmart-events',fmt(hotmart.matched_notifications));
+ set('radar-hotmart-approved',fmt(hotmart.approved_notifications));
+ // No verified unique transaction ID means that this is unknown, never 0.
+ set('radar-purchases','—');
+ set('radar-uncertain','Total de visitas com clique no checkout: '+fmt(counts.checkout_visits)+
+     ' · cronologia não classificável: '+fmt(counts.unclassified)+
+     ' · viram interesse no app antes do checkout: '+fmt(counts.app_before_checkout)+
+     ' · viram seção antes do checkout: '+fmt(counts.section_before_checkout)+'.');
+ set('radar-hotmart-note',hotmart.matched_notifications?
+   'Notificações vinculadas por origem de anúncio; eventuais repetições, reembolsos e aprovações ainda exigem reconciliação transacional.':
+   'Nenhuma notificação vinculada por xcod exclusivo nesta consulta. Isso não prova ausência de vendas ou visitas ao checkout.');
+ const totals=[
+  ['Visitas observadas',counts.visits],
+  ['Interesse no app · em qualquer momento',counts.app_interest_visits],
+  ['Checkout após sinal de exploração',counts.after_exploration],
+  ['Checkout sem sinal anterior registrado',counts.without_prior_signal],
+  ['Checkout com cronologia insuficiente',counts.unclassified],
+ ];
+ setHTML('radar-funnel',totals.map(([label,v])=>{
+  const share=counts.visits?Math.min(100,Math.max(0,100*v/counts.visits)):0;
+  return '<div class="funnel-row"><label>'+esc(label)+'</label><div class="funnel-track"><div class="funnel-fill" style="width:'+share.toFixed(2)+'%"></div></div><strong>'+fmt(v)+'</strong></div>';
+ }).join(''));
+ const rows=Array.isArray(radar.by_version)?radar.by_version:[];
+ setHTML('radar-versions',rows.length?
+   '<div class="table-scroll"><table class="data-table"><thead><tr><th>Versão da landing</th><th>Visitas</th><th>Interesse no app</th><th>Checkout após exploração</th><th>Checkout sem sinal prévio</th><th>Não classificável</th></tr></thead><tbody>'+
+   rows.map(v=>'<tr><td>'+esc(versionName(v.landing_version))+'</td>'+
+    ['visits','app_interest_visits','after_exploration','without_prior_signal','unclassified']
+     .map(k=>'<td class="number">'+(Number.isSafeInteger(v[k])&&v[k]>=0?fmt(v[k]):'—')+'</td>').join('')+'</tr>').join('')+
+   '</tbody></table></div>':
+   '<p class="footnote">Nenhuma versão registrada na janela consultada.</p>');
+}
+
 function renderLanding(){
  const s=getSummary(),visits=numeric(s.visits);
  set('lp-visits',fmt(visits));
@@ -343,6 +406,7 @@ function renderAll(){
  renderSources();
  renderVisits();
  renderCommerce();
+ renderConversionRadar();
 }
 function clearWhileLoading(){
  renderScope();
@@ -364,6 +428,7 @@ function clearWhileLoading(){
  setHTML('traffic-quality','');
  setHTML('commercial-events','');set('scope-commercial-note','Aguardando consulta comercial.');$('system-alert').classList.add('hidden');
  setHTML('version-breakdown','');setHTML('event-breakdown','');
+ clearConversionRadar();
 }
 // A single browser snapshot never crosses campaigns, dates or reporting windows.
 const LAST_GOOD_KEY='mapa_intelligence_v32_last_good';
@@ -570,7 +635,12 @@ window.intelligenceScopeContext=()=>{
  const pick=(obj,keys)=>Object.fromEntries(keys.filter(k=>typeof obj?.[k]==='number'&&Number.isFinite(obj[k])).map(k=>[k,obj[k]]));
  return {product_key:"mapa",campaign:state.campaign,analytics_since:state.since,analytics_days:$("period").value,
    meta:valid?{source:meta.source_mode,state:state.scopeStale?"snapshot_preserved":"reported",period:meta.range_text,observed_at:meta.source_modified_at,metrics:pick(meta.summary,["impressions","link_clicks","spend"]),reach:meta.campaign_reach??null,daily_impressions:Array.isArray(meta.daily_impressions)?meta.daily_impressions.map(r=>({date:r.date,impressions:r.impressions})):null}:null,
-   analytics:scopedValid?{state:state.scopeStale?"stale":"verified",observed_at:scope.generated_at,metrics:pick(scope.summary,["visits","engaged_10","engaged_30","scroll_25","scroll_50","scroll_75","scroll_90","scroll_100","checkout_click","app_interest_click"])}:null};
+   analytics:scopedValid?{state:state.scopeStale?"stale":"verified",observed_at:scope.generated_at,metrics:pick(scope.summary,["visits","engaged_10","engaged_30","scroll_25","scroll_50","scroll_75","scroll_90","scroll_100","checkout_click","app_interest_click"]),
+     conversion_radar:scope.conversion_radar?.schema_version===1?{
+      counts:pick(scope.conversion_radar.counts,RADAR_NUMERIC_FIELDS),
+      approved_notifications:scope.conversion_radar.hotmart?.approved_notifications??null,
+      approved_unique_purchases:null,warning:"Notificações Hotmart não são vendas únicas; cliques não comprovam intenção."
+     }:null}:null};
 };
 const requestedDays=new URLSearchParams(location.search).get('days');
 if(['1','3','7','14'].includes(requestedDays))$('period').value=requestedDays;
