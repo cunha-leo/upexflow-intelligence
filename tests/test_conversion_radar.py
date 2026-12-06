@@ -10,8 +10,8 @@ from conversion_radar import aggregate
 
 class ConversionRadarTests(unittest.TestCase):
     @staticmethod
-    def ev(visit, name, version="mapa-r5101-20261204-telemetry-r1"):
-        return {"visit_id": visit, "event": name, "landing_version": version}
+    def ev(visit, name, version="mapa-r5101-20261204-telemetry-r1", slot=""):
+        return {"visit_id": visit, "event": name, "landing_version": version, "slot": slot}
 
     def test_prior_signals_not_after_checkout_and_unique_visits(self):
         events = [
@@ -20,7 +20,7 @@ class ConversionRadarTests(unittest.TestCase):
             self.ev("A", "app_interest_click"),  # after checkout; must NOT retroact
             self.ev("A", "checkout_click"),  # duplicate
             self.ev("B", "page_view"),
-            self.ev("B", "section_view"),
+            self.ev("B", "section_view", slot="personagens"),
             self.ev("B", "checkout_click"),
             self.ev("C", "page_view"),
             self.ev("C", "app_interest_click"),
@@ -54,6 +54,21 @@ class ConversionRadarTests(unittest.TestCase):
         versions = {v["landing_version"]: v for v in d["by_version"]}
         self.assertEqual(versions["legacy"]["unclassified"], 1)
         self.assertEqual(versions["mapa-r5101-20261204-telemetry-r1"]["visits"], 4)
+
+    def test_initial_hero_intersection_does_not_count_as_exploration(self):
+        events = [
+            self.ev("initial", "page_view"),
+            self.ev("initial", "section_view", slot="topo"),
+            self.ev("initial", "section_view", slot="dor"),
+            self.ev("initial", "checkout_click"),
+            self.ev("deeper", "page_view"),
+            self.ev("deeper", "section_view", slot="metodo"),
+            self.ev("deeper", "checkout_click"),
+        ]
+        d = aggregate(events, [{"visit_id": "initial"}, {"visit_id": "deeper"}], [])
+        self.assertEqual(d["counts"]["without_prior_signal"], 1)
+        self.assertEqual(d["counts"]["after_exploration"], 1)
+        self.assertEqual(d["counts"]["section_before_checkout"], 1)
 
     def test_scroll_and_engagement_classify_only_when_before_click(self):
         events = [
