@@ -44,7 +44,7 @@ def context(root,product,campaign,since,days,meta_read,snapshot_read):
         m=meta_read(campaign)
         if m.get("available") is True and m.get("campaign")==campaign:
             result["meta"]={**pick(m,("campaign","source_mode","source_modified_at","range_text","report_start","report_end","summary","campaign_reach","daily_impressions")),
-                            "rows":[pick(r,("ad_id","name","impressions","link_clicks","reach","spend","ctr","cpc")) for r in m.get("rows",[])],
+                            "rows":[pick(r,("ad_id","name","impressions","link_clicks","reach","spend","ctr","cpc","landing_page_views")) for r in m.get("rows",[])],
                             "state":"reported"}
     except Exception:pass
     try:

@@ -63,13 +63,13 @@ function renderCross(){
  const groups=names.map(label=>({label,values:maps.map(m=>m.get(label)||null)}));
  groups.sort((a,b)=>b.values.reduce((sum,m)=>sum+(m?.impressions||0),0)-a.values.reduce((sum,m)=>sum+(m?.impressions||0),0));
  $("lab-cross-state").textContent=entries.map(e=>e.label+": "+(states[e.data?.state]||"Indisponível")+" "+(e.data?.period?e.data.period.since+" a "+e.data.period.until:"")).join(" · ");
- $("lab-cross-chart").innerHTML=chart(labels[key]+" por "+crossData.dimensionLabel,key,groups,entries.map(e=>e.label))+'<p class="lab-note">Comparação descritiva do MAPA. T02 (vendas) e T03 (alcance) têm objetivos distintos. Segmentos não comprovam conversão; amostras pequenas não sustentam vencedor. Ausência de linha na Meta é N/D.</p>'+table(["Segmento","Campanha","Impressões","Cliques","CTR","Gasto","CPC","CPM"],groups.flatMap(g=>g.values.map((m,i)=>[g.label,entries[i].label,fmt(m?.impressions),fmt(m?.clicks),valueText(m?.ctr,"ctr",m?.currency),valueText(m?.spend,"spend",m?.currency),valueText(m?.cpc,"cpc",m?.currency),valueText(m?.cpm,"cpm",m?.currency)])));
+ $("lab-cross-chart").innerHTML=chart(labels[key]+" por "+crossData.dimensionLabel,key,groups,entries.map(e=>e.label))+'<p class="lab-note">Comparação descritiva do MAPA. T02 (vendas), T03 (alcance) e T04 (tráfego LPV) têm objetivos distintos. Segmentos não comprovam conversão; amostras pequenas não sustentam vencedor. Ausência de linha na Meta é N/D.</p>'+table(["Segmento","Campanha","Impressões","Cliques","CTR","Gasto","CPC","CPM"],groups.flatMap(g=>g.values.map((m,i)=>[g.label,entries[i].label,fmt(m?.impressions),fmt(m?.clicks),valueText(m?.ctr,"ctr",m?.currency),valueText(m?.spend,"spend",m?.currency),valueText(m?.cpc,"cpc",m?.currency),valueText(m?.cpm,"cpm",m?.currency)])));
 }
 let busy=false;
 $("lab-cross").addEventListener("click",async()=>{
- if(busy)return;busy=true;lockFilters(true);crossData=null;$("lab-cross-chart").innerHTML="";$("lab-cross-state").textContent="Consultando os dois recortes…";
+ if(busy)return;busy=true;lockFilters(true);crossData=null;$("lab-cross-chart").innerHTML="";$("lab-cross-state").textContent="Consultando os três recortes…";
  const days=$("lab-days").value,dimension=$("lab-dimension").value,dimensionLabel=$("lab-dimension").selectedOptions[0].textContent;
- const entries=[{key:"mapa_criterio_v2_202612",label:"T02"},{key:"mapa_criterio_t03_202612",label:"T03"}];
+ const entries=[{key:"mapa_criterio_v2_202612",label:"T02"},{key:"mapa_criterio_t03_202612",label:"T03"},{key:"mapa_criterio_t04_202612",label:"T04"}];
  try{
   for(const e of entries){
    try{

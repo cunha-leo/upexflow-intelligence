@@ -19,7 +19,9 @@ KNOWN_ADS={
 }
 T03_CAMPAIGN="120252999997100503"
 T03_ADS={"120252999997120503":"T03 · V2-H · Sofia","120253000388110503":"T03 · V2-I · Skyo"}
-CAMPAIGNS={"mapa_criterio_v2_202612":(CAMPAIGN,KNOWN_ADS,"2026-12-03","Vendas T02"),"mapa_criterio_t03_202612":(T03_CAMPAIGN,T03_ADS,"2026-12-04","Alcance")}
+T04_CAMPAIGN="120253025750210503"
+T04_ADS={"120253025799700503":"C12 · Carrossel MAPA V2","120253025774020503":"C13 · Clayton"}
+CAMPAIGNS={"mapa_criterio_v2_202612":(CAMPAIGN,KNOWN_ADS,"2026-12-03","Vendas T02"),"mapa_criterio_t03_202612":(T03_CAMPAIGN,T03_ADS,"2026-12-04","Alcance"),"mapa_criterio_t04_202612":(T04_CAMPAIGN,T04_ADS,"2026-12-06","Tráfego LPV")}
 BRT=ZoneInfo("America/Sao_Paulo")
 API_VERSION="v27.0"
 STATE={}
@@ -47,7 +49,17 @@ def normalize(data,now=None,campaign="mapa_criterio_v2_202612"):
   clicks=_parse_number(item.get("inline_link_clicks",0),int)
   spend=_parse_number(item.get("spend",0),float)
   reach=_parse_number(item.get("reach",0),int)
+  lpv=None
+  if campaign=="mapa_criterio_t04_202612":
+   actions=item.get("actions")
+   if isinstance(actions,list):
+    matches=[a for a in actions if isinstance(a,dict) and a.get("action_type")=="landing_page_view"]
+    if len(matches)==1 and matches[0].get("value") is not None:
+     lpv=_parse_number(matches[0]["value"],int)
+    elif not matches:lpv=0
+   elif impressions==0:lpv=0
   rows.append({
+    "landing_page_views":lpv,
     "ad_id":adid,"name":ads[adid],"code":ads[adid].split(" · ")[0],
     "group":group,"status":"unknown",
     "impressions":impressions,"link_clicks":clicks,"reach":reach,
@@ -58,7 +70,7 @@ def normalize(data,now=None,campaign="mapa_criterio_v2_202612"):
  for adid,name in ads.items():
   if not any(r["ad_id"]==adid for r in rows):
    rows.append({"ad_id":adid,"name":name,"code":name.split(" · ")[0],"group":group,
-    "status":"unknown","impressions":0,"link_clicks":0,"reach":0,
+    "status":"unknown","impressions":0,"link_clicks":0,"reach":0,"landing_page_views":0 if campaign=="mapa_criterio_t04_202612" else None,
     "spend":0.0,"ctr":0.0,"cpc":None})
  return {
   "available":True,"source_mode":"meta_api","granularity":"ads","campaign":campaign,"campaign_id":campaign_id,
@@ -68,7 +80,8 @@ def normalize(data,now=None,campaign="mapa_criterio_v2_202612"):
   "rows":rows,"imported_rows":len(rows),
   "summary":{"impressions":sum(r["impressions"] for r in rows),
              "link_clicks":sum(r["link_clicks"] for r in rows),
-             "spend":round(sum(r["spend"] for r in rows),2)},
+             "spend":round(sum(r["spend"] for r in rows),2),
+             "landing_page_views":sum(r["landing_page_views"] for r in rows) if all(r["landing_page_views"] is not None for r in rows) else None},
   "warning":"Meta API: relatório isolado da campanha selecionada; dados podem sofrer atraso de processamento na Meta. Cliques = inline_link_clicks."
  }
 
@@ -156,6 +169,7 @@ def report(fetch=urlopen,clock=time.monotonic,force=False,campaign="mapa_criteri
   now=datetime.now(BRT)
   common={"time_range":json.dumps({"since":start,"until":now.strftime("%Y-%m-%d")})}
   by_ad={**common,"level":"ad","fields":"ad_id,impressions,inline_link_clicks,reach,spend","limit":"100"}
+  if campaign=="mapa_criterio_t04_202612":by_ad["fields"]+=",actions"
   unique={**common,"level":"campaign","fields":"campaign_id,impressions,reach","limit":"10"}
   daily={**common,"level":"ad","fields":"ad_id,date_start,impressions","time_increment":"1","limit":"500"}
   # Optional queries are parallel and bounded; the primary report remains usable

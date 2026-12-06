@@ -298,8 +298,8 @@ def overview(days,campaign_only=False):
         # Do not fall back to SSH, old local snapshots, or unscoped data on the hosted service.
         analytics={"summary":{},"by_source":[],"recent_visits":[],"visit_events":[],"by_day":[],"hotmart_analytics_events":[]}
         hotmart={}
-        errors.append("O histórico geral está temporariamente indisponível neste ambiente. Selecione T02 ou T03 para consultar dados isolados.")
-        notes="Histórico geral desabilitado no primeiro deploy; consultas T02/T03 permanecem isoladas."
+        errors.append("O histórico geral está temporariamente indisponível neste ambiente. Selecione T02, T03 ou T04 para consultar dados isolados.")
+        notes="Histórico geral desabilitado no primeiro deploy; consultas T02/T03/T04 permanecem isoladas."
     payload={
         "generated_at":datetime.now(timezone.utc).isoformat(),
         "analytics":analytics,

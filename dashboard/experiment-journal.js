@@ -5,7 +5,7 @@ const categories={decision:"Decisão",hypothesis:"Hipótese",campaign:"Campanha"
 let current=null,seq=0;
 window.intelligenceJournalContext=()=>current?{product_key:"mapa",filter:$("journal-filter").value,total:current.total,rows:current.rows.slice(0,20)}:null;
 const date=v=>v?new Date(v).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}):"—";
-const campaign=v=>v==="mapa_criterio_v2_202612"?"T02":v==="mapa_criterio_t03_202612"?"T03":"Produto MAPA";
+const campaign=v=>v==="mapa_criterio_v2_202612"?"T02":v==="mapa_criterio_t03_202612"?"T03":v==="mapa_criterio_t04_202612"?"T04":"Produto MAPA";
 function render(d){
  $("journal-list").innerHTML=d.rows.length?d.rows.map(r=>'<article class="surface journal-entry"><span class="mini-eyebrow">'+esc(categories[r.category]||r.category)+' · '+esc(campaign(r.campaign))+'</span><h3>'+esc(r.title)+'</h3><p class="footnote">Ocorrência: '+esc(date(r.occurred_at))+' · Registrado: '+esc(date(r.recorded_at))+' (BRT)</p><dl>'+[["Antes",r.before],["Mudança / hipótese",r.after],["Justificativa",r.hypothesis],["Critério",r.criterion],["Reavaliar",r.review_at?date(r.review_at):""],["Referência",r.source],["Registro relacionado",r.related_id]].filter(x=>x[1]).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join("")+'</dl><p class="footnote">ID: '+esc(r.id)+'</p></article>').join(""):'<div class="surface agent-intro"><h3>Nenhum registro neste filtro</h3><p>Adicione uma mudança ou hipótese confirmada. Nenhum histórico será inventado.</p></div>';
 }
