@@ -1,47 +1,100 @@
-﻿# UpexFlow Intelligence
+# UpexFlow Intelligence
 
-Plataforma interna de inteligência de marketing, aquisição, checkout e conversão da UpexFlow.
+> **Inteligência de negócio para conectar aquisição, comportamento, checkout e conversão.**
 
-## Estado desta importação
+**Python · JavaScript · PostgreSQL · Meta Marketing API · Hotmart · Docker · EasyPanel**
 
-Este primeiro commit preserva a versão local existente do MAPA Intelligence V3 como baseline rastreável. Ela ainda é uma aplicação local para Windows e não está pronta para exposição pública.
+[Aplicação online — acesso autorizado](https://intelligence.upexflow.com/) · [Arquitetura](#arquitetura) · [Módulos](#módulos-e-benefícios) · [Evidências](#evidências-e-estado) · [Tecnologias](#tecnologias-e-ambientes)
 
-A migração para Linux/VPS, autenticação, acesso PostgreSQL somente leitura e operação móvel será feita na branch develop, com validação antes de qualquer promoção para main.
+Uma plataforma interna de análise do funil comercial, criada para transformar fontes fragmentadas em uma visão integrada de marketing e comportamento. O primeiro caso de aplicação é o MAPA; a evolução para múltiplos portfólios exige segregação de dados e validação própria.
 
-## Módulo inicial
+## Qual problema resolve?
 
-- MAPA Marketing Intelligence: campanhas, anúncios, impressões, alcance, cliques, CTR e investimento.
-- Landing Intelligence: visitas, engajamento, scroll, origem e jornadas.
-- Checkout/Hotmart: eventos e indicadores comerciais, respeitando limites de atribuição.
-- Leitura estratégica: interpretação dos indicadores sem alteração automática de campanhas.
+Investimento, cliques, visitas, engajamento e vendas podem estar em sistemas diferentes. Compará-los sem respeitar campanhas, janelas e identificadores pode produzir conclusões incorretas. A Intelligence centraliza a leitura e evidencia limites de atribuição, preservando os sistemas comerciais de origem.
 
-## Fontes e limites
+## Módulos e benefícios
 
-- Meta Marketing API: somente leitura, usando credencial de servidor.
-- MAPA Analytics: eventos first-party armazenados no PostgreSQL da UpexFlow.
-- Hotmart: eventos recebidos e dados agregados autorizados.
-- Atributos de campanha devem permanecer isolados por identificador e janela temporal.
-- Ausência de dado não pode ser apresentada como zero.
-- Não atribuir compras a anúncios sem identificador de origem validado.
+| Módulo | Valor |
+| --- | --- |
+| Visão geral e aquisição | Acompanha métricas de campanhas e anúncios, incluindo CTR, CPC, CPM e investimento quando disponíveis. |
+| Landing Intelligence | Mede eventos first-party, engajamento, scroll e sinais de checkout. |
+| Jornadas e atribuição | Organiza eventos cronológicos e relaciona origens somente quando há evidência suficiente. |
+| Campaign Lab e diário | Compara experimentos e documenta observações e hipóteses. |
+| Conversion Radar | Apoia a investigação de discrepâncias e gargalos do funil. |
+| Checkout / Hotmart | Consulta eventos e indicadores comerciais dentro dos limites de autorização e atribuição. |
 
-## Estrutura
+## Arquitetura
 
-- dashboard/: aplicação atual (backend Python + UI estática)
-- deploy/: artefatos de publicação e roteamento
-- docs/: arquitetura, decisões e runbooks
+```mermaid
+flowchart TB
+    M["Meta Marketing API"] --> B["Backend Python • leitura"]
+    L["Landing pages • eventos first-party"] --> D[("PostgreSQL")]
+    H["Hotmart • eventos autorizados"] --> D
+    D --> B
+    B --> S["Escopo por campanha e janela"]
+    S --> V["Validação e agregação"]
+    V --> U["Dashboard HTML / CSS / JS"]
+    subgraph vps["VPS Linux • EasyPanel / Docker"]
+      B
+      S
+      V
+      U
+    end
+    X["Usuário autorizado"] --> T["HTTPS • Traefik / Authelia"]
+    T --> U
+    classDef primary fill:#0e7490,color:#fff,stroke:#155e75
+    class B,V,U primary
+```
+Visão lógica do ambiente publicado documentado em dezembro de 2026. A baseline local utilizava importações XLSX e relatórios privados via SSH; a arquitetura evoluiu para serviços Linux e fontes de leitura controlada.
 
-## Governança
+## Fluxo de análise
 
-- main: versão homologada para produção.
-- develop: desenvolvimento e homologação.
-- Segredos, tokens, arquivos .env, exportações XLSX, snapshots de visitantes e dados de compradores nunca entram no Git.
-- Mudanças na Meta, Hotmart, landing, coletor first-party ou bancos comerciais ficam fora do escopo do dashboard e exigem autorização específica.
-- Deploy em produção deve ter imagem versionada, health check, readback e rollback.
+```mermaid
+flowchart LR
+    A["Campanha"] --> B["Visita"]
+    B --> C["Engajamento"]
+    C --> D["Clique checkout"]
+    D --> E["Evento comercial"]
+    E --> F{"Atribuição validada?"}
+    F -->|Sim| G["Indicador atribuído"]
+    F -->|Não| H["Sem atribuição confirmada"]
+```
+O funil representa sinais distintos, não uma garantia de conversão. O sistema não deve atribuir compras sem identificador validado, misturar campanhas ou interpretar dado indisponível como zero.
 
-## Desenvolvimento local
+## Tecnologias e ambientes
 
-Requer Python 3.13. O modo local atual está documentado em dashboard/README.md.
+| Camada | Stack |
+| --- | --- |
+| Interface | HTML, CSS, JavaScript, dashboard responsivo |
+| Backend | Python 3.13, API HTTP, agregações e escopo de campanha |
+| Fontes | Meta Marketing API, PostgreSQL, eventos Hotmart, snapshots XLSX históricos |
+| Infraestrutura | VPS Linux, Docker, EasyPanel, Traefik, Authelia |
+| Qualidade | Git/GitHub, branches, testes Python, verificação JS, QA desktop/mobile, rollback |
 
-## Próxima etapa
+## Evidências e estado
 
-Adaptar a aplicação para container Linux, autenticação Authelia, integração PostgreSQL read-only e domínio intelligence.upexflow.com.
+- **01/12/2026:** baseline local com sete áreas de análise e QA funcional registrado.
+- **05/12/2026:** Conversion Radar R4 implantado, 34 testes Linux aprovados e verificações de saúde registradas.
+- **06/12/2026:** escopo T04 implantado; 36 testes Linux aprovados e interface autenticada verificada. A evidência não comprova ingestão real posterior.
+- A extensão para múltiplos portfólios e as frentes de copiloto, MCP e voz têm estados próprios de desenvolvimento/homologação; não são anunciadas como entregas completas.
+
+> **Sobre as branches:** a `main` preserva a baseline local; a implantação documentada de 06/12/2026 veio da linha `develop`. A atualização deste README é exclusivamente documental e não promove código para produção.
+
+## Explore o repositório
+
+- [Baseline local](dashboard/README.md) e [registro da importação](docs/BASELINE-IMPORT.md)
+- [Código da aplicação](dashboard/)
+- [Linha de desenvolvimento](../../tree/develop)
+- [Governança de agentes](AGENTS.md)
+
+## Segurança e governança
+
+Consultas de leitura, segregação por identificador e período, falha explícita quando uma fonte não está disponível, minimização de dados e credenciais fora do Git. O painel não executa mudanças automáticas em campanhas, checkout ou bancos comerciais. Deploy exige validação, imagem versionada, health check e rollback.
+
+---
+
+**Projeto de Leonardo Cunha** · Análise de negócio, arquitetura de dados, desenvolvimento assistido por IA e validação.
+
+[UpexFlow](https://upexflow.com/) · [LinkedIn](https://www.linkedin.com/in/cunha-leo/)
+
+*O painel online requer autorização. Acesso ao código não equivale a acesso a dados comerciais.*
