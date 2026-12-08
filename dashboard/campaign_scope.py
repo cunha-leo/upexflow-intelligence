@@ -68,25 +68,29 @@ def query_campaign(campaign, since, days):
     return _query_campaign(campaign, dt, days, xcodes, 9097865, _db_connect)
 
 
-def _query_campaign(campaign, dt, days, xcodes, product_id, connect):
+def _query_campaign(campaign, dt, days, xcodes, product_id, connect, *, ad_ids=None, aliases=None):
     conn = connect()
     try:
         conn.set_session(readonly=True, autocommit=False)
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("SET LOCAL statement_timeout = '8500ms'")
+            # Preserve legacy queries; discovered campaigns require both
+            # a verified campaign alias and a verified ad ID in the same product.
+            where = "campaign = %s" if ad_ids is None else "campaign = ANY(%s::text[]) AND creative = ANY(%s::text[])"
+            params = (campaign,dt,days) if ad_ids is None else (list(aliases or [campaign]),list(ad_ids),dt,days)
             cur.execute(
                 """
                 SELECT visit_id::text AS visit_id, event, channel, campaign,
                        creative, slot, device, scroll_percent, active_ms,
                        landing_version, happened_at
                 FROM public.analytics_events
-                WHERE campaign = %s
+                WHERE """ + where + """
                   AND happened_at >= GREATEST(%s::timestamptz,
                                                NOW() - (%s::int * interval '1 day'))
                 ORDER BY happened_at ASC, id ASC
                 LIMIT 20001
                 """,
-                (campaign, dt, days),
+                params,
             )
             events = cur.fetchall()
             cur.execute(
@@ -245,7 +249,7 @@ def _query_campaign(campaign, dt, days, xcodes, product_id, connect):
     ):
         summary[key] = sum(visit[key] for visit in good)
 
-    if product_id == 4083679:
+    if product_id == 4083679 or ad_ids is not None:
         for threshold in (5, 10, 25, 30, 40, 50, 75, 90, 100):
             summary["scroll_" + str(threshold)] = sum(v["max_scroll"] >= threshold for v in good)
         summary["offer_click"] = sum(v["offer_click"] for v in good)

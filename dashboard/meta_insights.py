@@ -50,7 +50,7 @@ def normalize(data,now=None,campaign="mapa_criterio_v2_202612",scope_config=None
   spend=_parse_number(item.get("spend",0),float)
   reach=_parse_number(item.get("reach",0),int)
   lpv=None
-  if campaign in ("mapa_criterio_t04_202612","ads202"):
+  if campaign in ("mapa_criterio_t04_202612","ads202") or campaign.startswith("meta_"):
    actions=item.get("actions")
    if isinstance(actions,list):
     matches=[a for a in actions if isinstance(a,dict) and a.get("action_type")=="landing_page_view"]
@@ -70,7 +70,7 @@ def normalize(data,now=None,campaign="mapa_criterio_v2_202612",scope_config=None
  for adid,name in ads.items():
   if not any(r["ad_id"]==adid for r in rows):
    rows.append({"ad_id":adid,"name":name,"code":name.split(" · ")[0],"group":group,
-    "status":"unknown","impressions":0,"link_clicks":0,"reach":0,"landing_page_views":0 if campaign in ("mapa_criterio_t04_202612","ads202") else None,
+    "status":"unknown","impressions":0,"link_clicks":0,"reach":0,"landing_page_views":0 if campaign in ("mapa_criterio_t04_202612","ads202") or campaign.startswith("meta_") else None,
     "spend":0.0,"ctr":0.0,"cpc":None})
  return {
   "available":True,"source_mode":"meta_api","granularity":"ads","campaign":campaign,"campaign_id":campaign_id,
@@ -162,7 +162,8 @@ def _report(fetch,clock,force,campaign,config,prefix):
  if not path and not env_token:return {"available":False,"source_mode":"meta_api","reason":"authorization_required",
                      "warning":"Meta Marketing API não autorizada. É necessário token ads_read para esta conta."}
  with LOCK:
-  cached=STATE.get(campaign)
+  cache_key=(prefix,campaign_id,campaign,tuple(sorted(ads.items())),start)
+  cached=STATE.get(cache_key)
   if not force and cached and clock()<cached["until"]:
    return cached["payload"]
  try:
@@ -178,7 +179,7 @@ def _report(fetch,clock,force,campaign,config,prefix):
   now=datetime.now(BRT)
   common={"time_range":json.dumps({"since":start,"until":now.strftime("%Y-%m-%d")})}
   by_ad={**common,"level":"ad","fields":"ad_id,impressions,inline_link_clicks,reach,spend","limit":"100"}
-  if campaign in ("mapa_criterio_t04_202612","ads202"):by_ad["fields"]+=",actions"
+  if campaign in ("mapa_criterio_t04_202612","ads202") or campaign.startswith("meta_"):by_ad["fields"]+=",actions"
   unique={**common,"level":"campaign","fields":"campaign_id,impressions,reach","limit":"10"}
   daily={**common,"level":"ad","fields":"ad_id,date_start,impressions","time_increment":"1","limit":"500"}
   # Optional queries are parallel and bounded; the primary report remains usable
@@ -194,5 +195,12 @@ def _report(fetch,clock,force,campaign,config,prefix):
   return {"available":False,"source_mode":"meta_api","reason":"read_failed",
           "warning":"Consulta oficial da Meta indisponível ("+type(exc).__name__+"). Verifique acesso ads_read."}
  with LOCK:
-  STATE[campaign]={"payload":result,"until":clock()+90}
+  STATE[cache_key]={"payload":result,"until":clock()+90}
  return result
+
+def catalog_report(product,row,fetch=urlopen,clock=time.monotonic,force=False):
+ # Date and IDs originate only from verified catalog.
+ start=date.fromisoformat(row["start"]).isoformat()
+ ads={a["id"]:a["name"] for a in row["ads"]}
+ if not ads:return {"available":False,"reason":"no_verified_ads"}
+ return _report(fetch,clock,force,"meta_"+row["id"],(row["id"],ads,start,row["name"]),product["prefix"])

@@ -50,7 +50,10 @@ function clean(value,max=100) {
 function validEvent(v,config) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   if (!ID_RE.test(v.visit_id) || !config.events.has(v.event)) return null;
-  if (config.productKey==='trade-em-numeros' && v.campaign==='ads202' && v.creative!=='120252891242410548') return null;
+  if (config.productKey==='trade-em-numeros' && v.creative && !/^[0-9]{10,24}$/.test(v.creative)) return null;
+  // The event is an untrusted attribution claim. The dashboard only attributes
+  // it after matching the account-scoped catalog, campaign aliases and ad IDs.
+
   const scroll=Number(v.scroll_percent), active=Number(v.active_ms);
   return [
     v.visit_id.toLowerCase(),v.event,clean(v.channel,40),clean(v.campaign,100),
@@ -92,14 +95,22 @@ async function syncArrivals() {
   const counts=new Map();
   const cutoff=Date.now()-14*86400000;
   for(const line of raw.split('\n')){
-    const [ts,status]=line.trim().split('|');
+    const parts=line.trim().split('|');
+    const [ts,status]=parts;
+    // Existing two-column log rows are from the original ADS202-only filter.
+    const campaign=parts.length===2?'ads202':parts[2];
+    const adId=parts.length===2?'120252891242410548':parts[3];
+    if(!/^[A-Za-z0-9_.-]{1,100}$/.test(campaign||'')||!(/^[0-9]{10,24}$/.test(adId||'')))continue;
     const ms=Date.parse(ts);
     if(status!=='200'||!Number.isFinite(ms)||ms<cutoff)continue;
     const hour=new Date(Math.floor(ms/3600000)*3600000).toISOString();
-    counts.set(hour,(counts.get(hour)||0)+1);
+    const key=JSON.stringify([hour,campaign,adId]);
+    counts.set(key,(counts.get(key)||0)+1);
   }
-  for(const [hour,n] of counts)
-    await pool.query("INSERT INTO analytics_arrival_hourly(hour,campaign,ad_id,source,requests) VALUES ($1,'ads202','120252891242410548','server_live',$2) ON CONFLICT(hour,campaign,ad_id,source) DO UPDATE SET requests=GREATEST(analytics_arrival_hourly.requests,EXCLUDED.requests)",[hour,n]);
+  for(const [key,n] of counts){
+    const [hour,campaign,adId]=JSON.parse(key);
+    await pool.query("INSERT INTO analytics_arrival_hourly(hour,campaign,ad_id,source,requests) VALUES ($1,$2,$3,'server_live',$4) ON CONFLICT(hour,campaign,ad_id,source) DO UPDATE SET requests=GREATEST(analytics_arrival_hourly.requests,EXCLUDED.requests)",[hour,campaign,adId,n]);
+  }
 }
 const createSQL = [
   'CREATE TABLE IF NOT EXISTS analytics_events (',

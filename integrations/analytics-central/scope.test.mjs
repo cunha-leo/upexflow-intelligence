@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import {once} from 'node:events';
 import {PRODUCTS,resolveRoute,makeConfig,createCollector,createServer} from './server.mjs';
 const [mapa,trade]=PRODUCTS;
@@ -34,6 +37,10 @@ try{
  assert.equal((await send(prefix(trade)+'/ingest',m.config.ingestKey)).status,403);
  assert.equal((await send('/ingest',t.config.ingestKey,visit,'x-mapa-collector-key')).status,403);
  assert.equal((await send(prefix(trade)+'/ingest',t.config.ingestKey,{...visit,creative:'wrong'})).status,400);
+ const fresh={...visit,campaign:'120252999999999999',creative:'120253111111111111'};
+ assert.equal((await send(prefix(trade)+'/ingest',t.config.ingestKey,fresh)).status,204);
+ assert.equal(t.calls.at(-1).params[4],fresh.creative);t.calls.pop();
+
  assert.equal((await send(prefix(trade)+'/ingest',t.config.ingestKey,{...visit,event:'scroll_40',scroll_percent:40})).status,204);
  assert.equal((await send('/ingest',m.config.ingestKey,{...visit,event:'scroll_40'},'x-mapa-collector-key')).status,400);
  assert.equal((await send('/v1/portfolios/'+mapa.portfolioId+'/products/'+trade.productKey+'/ingest',t.config.ingestKey)).status,404);
@@ -46,6 +53,17 @@ try{
  assert.equal((await fetch(base+prefix(trade)+'/report',{headers:{Authorization:'Bearer '+m.config.reportKey}})).status,403);
  assert.equal((await fetch(base+'/healthz')).status,200);
  assert.equal((await fetch(base+prefix(trade)+'/healthz')).status,200);
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'arrival-test-'));
+ try{
+  t.config.arrivalLog=path.join(dir,'arrivals.log');
+  const ts=new Date().toISOString();
+  fs.writeFileSync(t.config.arrivalLog,[ts+'|200',ts+'|200|refino_natal|120255555555555556',ts+'|200|refino_natal|120255555555555556',ts+'|404|refino_natal|120255555555555556',ts+'|200|invalid tag|120255555555555556'].join('\n'));
+  const before=t.calls.length;await t.collector.syncArrivals();
+  const rows=t.calls.slice(before).map(x=>x.params);
+  assert.equal(rows.length,2);
+  assert(rows.some(x=>x[1]==='ads202'&&x[2]==='120252891242410548'&&x[3]===1));
+  assert(rows.some(x=>x[1]==='refino_natal'&&x[2]==='120255555555555556'&&x[3]===2));
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
  collectors.delete('trade-em-numeros');
  assert.equal((await fetch(base+prefix(trade)+'/healthz')).status,503);
  assert.equal((await fetch(base+'/healthz')).status,200);

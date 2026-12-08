@@ -4,9 +4,8 @@
 'use strict';
 const marks=[5,10,25,30,40,50,75,90,100], p=new URLSearchParams(location.search);
 const clean=(v,n=100)=>String(v||'').replace(/[^a-zA-Z0-9_.-]/g,'').slice(0,n);
-const campaign=clean(p.get('utm_campaign')), ad=clean(p.get('ad_id'));
-const creative=/^\d{12,20}$/.test(ad)?ad:'';
-const known={'ads202':['120252891242410548']};
+const campaign=clean(p.get('utm_campaign')), ad=clean(p.get('ad_id')||p.get('utm_content'));
+const creative=/^\d{10,24}$/.test(ad)?ad:'';
 const channel=clean(p.get('utm_source'),40)||(p.has('fbclid')?'meta':'direct');
 const device=/iPad|Tablet/i.test(navigator.userAgent)?'tablet':/Android|iPhone|Mobile/i.test(navigator.userAgent)?'mobile':'desktop';
 let active=false,id='',visibleFrom=null,visibleMs=0,maxScroll=0,timer=null;
@@ -14,7 +13,7 @@ const seen=new Set(),sections=new Set();
 const elapsed=()=>Math.round(visibleMs+(visibleFrom===null?0:performance.now()-visibleFrom));
 function emit(event,slot=''){
  if(!active)return;
- const body=JSON.stringify({visit_id:id,event,channel,campaign,creative,slot:clean(slot,60),device,scroll_percent:maxScroll,active_ms:elapsed(),landing_version:'trade-analytics-r1'});
+ const body=JSON.stringify({visit_id:id,event,channel,campaign,creative,slot:clean(slot,60),device,scroll_percent:maxScroll,active_ms:elapsed(),landing_version:'trade-analytics-r2'});
  try{if(navigator.sendBeacon?.('/__analytics',new Blob([body],{type:'application/json'})))return;
  fetch('/__analytics',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true,credentials:'omit'}).catch(()=>{});}catch(_){}
 }
@@ -34,14 +33,14 @@ function measure(){
 }
 function tick(){if(active){if(elapsed()>=10000)once('engaged_10');if(elapsed()>=30000)once('engaged_30');}}
 function start(){
- if(active||(known[campaign]&&!known[campaign].includes(creative))||p.get('trade_analytics_off')==='1'||p.get('trade_analytics_test')==='1'||!crypto.randomUUID)return false;
+ if(active||p.get('trade_analytics_off')==='1'||p.get('trade_analytics_test')==='1'||!crypto.randomUUID)return false;
  id=crypto.randomUUID();visibleMs=0;maxScroll=0;visibleFrom=document.visibilityState==='visible'?performance.now():null;
  seen.clear();sections.clear();active=true;emit('page_view');measure();timer=setInterval(tick,1000);return true;
 }
 function stop(){active=false;if(timer!==null)clearInterval(timer);timer=null;visibleFrom=null;}
 function checkoutURL(raw){
  const u=new URL(raw);if(u.protocol!=='https:'||u.hostname!=='pay.hotmart.com')return raw;
- if(active&&creative&&known[campaign]?.includes(creative))u.searchParams.set('xcod','tn'+creative);return u.toString();
+ if(active&&creative&&campaign)u.searchParams.set('xcod','tn'+creative);return u.toString();
 }
 document.addEventListener('visibilitychange',()=>{
  if(!active)return;

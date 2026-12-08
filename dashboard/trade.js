@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), fmt=x=>Number.isFinite(x)?x.toLocaleString('pt-BR'):'—', brl=x=>Number.isFinite(x)?x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—', pct=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&b>0?(100*a/b).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%':'—';
 const ratio=(a,b,k=1)=>Number.isFinite(a)&&Number.isFinite(b)&&b>0?k*a/b:null;
-let generation=0;
+let generation=0,catalogGeneration=0, catalog=null;
 function metric(root,label,value){const b=document.createElement('div');b.className='metric';const s=document.createElement('span'),v=document.createElement('strong');s.textContent=label;v.textContent=value;b.append(s,v);root.append(b);}
 function unavailable(el){el.replaceChildren();const p=document.createElement('p');p.className='warn';p.textContent='Fonte indisponível ou não conectada.';el.append(p);}
 function table(id,rows,cols){const body=$(id);body.replaceChildren();for(const values of rows){const tr=document.createElement('tr');for(const value of values){const td=document.createElement('td');td.textContent=value??'—';tr.append(td);}body.append(tr);}if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols;td.textContent='Nenhum registro disponível nesta janela.';tr.append(td);body.append(tr);}}
@@ -9,24 +9,27 @@ async function refresh(){
  const g=++generation;$('status').textContent='Consultando fontes...';
  for(const id of ['meta','arrivals','journey','scroll','cta','radar','hotmart','sources','daily','visits'])$(id).replaceChildren();
  $('meta-note').textContent='';
- const params=new URLSearchParams({portfolio:'350666871461151',account:'1664444068796205',product:'trade-em-numeros',campaign:'ads202',since:'2026-12-08T00:00:00-03:00',days:$('days').value});
+ const selected=catalog?.campaigns.find(c=>c.id===$('campaign').value);
+ if(!selected||!catalog){$('status').textContent='Selecione uma campanha vinculada.';return;}
+ const portfolio=catalog.portfolio_id,account=catalog.account_id,product=catalog.product_key,campaign=selected.id;
+ const params=new URLSearchParams({portfolio,account,product,campaign,days:$('days').value});
  try{
-  const response=await fetch('/api/trade-scope?'+params,{cache:'no-store'});
+  const response=await fetch('/api/catalog-scope?'+params,{cache:'no-store'});
   if(!response.ok)throw Error('Unavailable');
   const r=await response.json();if(g!==generation)return;
-  if(r.portfolio_id!=='350666871461151'||r.campaign!=='ads202')throw Error('Wrong scope');
+  if(r.portfolio_id!==portfolio||r.account_id!==account||r.product_key!==product||r.campaign!==campaign)throw Error('Wrong scope');
   const m=r.meta;
-  if(m?.available===true&&m.campaign==='ads202'&&m.summary){
+  if(m?.available===true&&m.campaign_id===campaign&&m.summary){
    const s=m.summary;
    for(const [label,value] of [['Investimento',brl(s.spend)],['Impressões',fmt(s.impressions)],['Alcance',fmt(m.campaign_reach)],['Cliques no link',fmt(s.link_clicks)],['LPV Meta',fmt(s.landing_page_views)],['CTR',pct(s.link_clicks,s.impressions)],['CPC',brl(ratio(s.spend,s.link_clicks))],['CPM',brl(ratio(s.spend,s.impressions,1000))],['Frequência',Number.isFinite(ratio(s.impressions,m.campaign_reach))?ratio(s.impressions,m.campaign_reach).toFixed(2):'—']])metric($('meta'),label,value);
    $('meta-note').textContent='Meta · '+m.range_text+' · cliques no link (não necessariamente cliques de saída). Janela distinta do Analytics.';
-  }else{unavailable($('meta'));$('meta-note').textContent='Aguardando autorização de leitura da conta Trade na Meta.';}
+  }else{unavailable($('meta'));$('meta-note').textContent='Consulta Meta indisponível para esta conta ou campanha.';}
   const ar=r.arrivals;
   if(ar?.available===true){
    for(const [label,key] of [['Requisições totais','total_requests'],['Histórico recuperado','historical_requests'],['Novas requisições','live_requests']])metric($('arrivals'),label,fmt(ar[key]));
   }else unavailable($('arrivals'));
   const a=r.analytics;
-  if(a?.complete_aggregates===true&&a.portfolio_id==='350666871461151'&&a.campaign==='ads202'){
+  if(a?.complete_aggregates===true&&a.portfolio_id===portfolio&&a.campaign===campaign){
    const s=a.summary;
    for(const [label,key] of [['Visitas com medição','visits'],['Ativo ≥10s','engaged_10'],['Ativo ≥30s','engaged_30'],['CTA oferta','offer_click'],['Clique checkout','checkout_click'],['Saída observada sem checkout','exit_without_checkout_observed'],['Saída rápida observada','quick_exit_observed'],['Sem clique no checkout','without_checkout_click']])metric($('journey'),label,fmt(s[key]));
    metric($('journey'),'Taxa de clique no checkout',pct(s.checkout_click,s.visits));
@@ -46,4 +49,37 @@ async function refresh(){
   $('status').textContent='Consulta concluída · '+new Date().toLocaleString('pt-BR');
  }catch(e){if(g!==generation)return;$('status').textContent='Consulta indisponível; nenhuma métrica presumida.';for(const id of ['meta','arrivals','journey','radar','hotmart'])unavailable($(id));}
 }
-$('portfolio').addEventListener('change',e=>{if(e.target.value==='mapa')location.href='/';});$('days').addEventListener('change',refresh);$('refresh').addEventListener('click',refresh);refresh();
+function option(text,value){const o=document.createElement('option');o.textContent=text;o.value=value;return o;}
+async function syncCatalog({keep=true}={}){
+ const g=++catalogGeneration;const previous=keep?$('campaign').value:'';
+ const portfolio=$('portfolio').value;
+ $('catalog-refresh').disabled=true;$('catalog-status').textContent='Sincronizando com a Meta...';
+ try{
+  const response=await fetch('/api/catalog?'+new URLSearchParams({portfolio}),{cache:'no-store'});
+  if(!response.ok)throw Error('catalog');
+  const result=await response.json();
+  if(g!==catalogGeneration||$('portfolio').value!==portfolio)return;
+  if(result.portfolio_id!==portfolio)throw Error('scope');
+  catalog=result;
+  $('context-name').textContent=result.portfolio_name+' / '+result.product_name;
+  $('product-title').textContent=result.product_name;
+  $('product').replaceChildren(option(result.product_name,result.product_key));
+  const status={current:'Sincronizado',stale:'Última leitura válida · atualização indisponível',authorization_required:'Meta sem autorização · catálogo histórico',unavailable:'Meta indisponível · catálogo histórico'};
+  $('catalog-status').textContent=(status[result.status]||result.status)+(result.synced_at?' · '+new Date(result.synced_at).toLocaleString('pt-BR'):'');
+  $('campaign').replaceChildren(...result.campaigns.map(c=>option(c.name+' · '+c.status+(c.catalog_presence==='not_returned'?' · histórico':''),c.id)));
+  const query=new URLSearchParams(location.search).get('campaign');
+  const candidate=previous||query;
+  if(result.campaigns.some(c=>c.id===candidate))$('campaign').value=candidate;
+  $('campaign').disabled=!result.campaigns.length;
+  $('unassigned').textContent=result.unassigned.length?'Campanhas aguardando vínculo de produto: '+result.unassigned.map(c=>c.name+' ('+c.id+')').join(' · '):'';
+  const chosen=result.campaigns.find(c=>c.id===$('campaign').value);
+  $('campaign-stamp').textContent=chosen?chosen.name:'Sem campanha';
+  await refresh();
+ }catch(e){if(g===catalogGeneration){catalog=null;$('campaign').replaceChildren();$('campaign').disabled=true;$('catalog-status').textContent='Catálogo indisponível.';await refresh();}}
+ finally{if(g===catalogGeneration)$('catalog-refresh').disabled=false;}
+}
+$('portfolio').addEventListener('change',()=>{catalog=null;++generation;$('campaign').replaceChildren();$('campaign').disabled=true;refresh();syncCatalog({keep:false});});
+$('campaign').addEventListener('change',()=>{const chosen=catalog?.campaigns.find(c=>c.id===$('campaign').value);$('campaign-stamp').textContent=chosen?.name||'Sem campanha';refresh();});
+$('days').addEventListener('change',refresh);$('refresh').addEventListener('click',()=>syncCatalog());$('catalog-refresh').addEventListener('click',()=>syncCatalog());
+const initial=new URLSearchParams(location.search).get('portfolio');if(initial==='1626300369207995')$('portfolio').value=initial;
+syncCatalog();setInterval(()=>{if(document.visibilityState==='visible'&&!$('catalog-refresh').disabled)syncCatalog();},120000);

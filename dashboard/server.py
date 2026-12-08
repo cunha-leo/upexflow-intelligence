@@ -357,6 +357,26 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(200,b'{"status":"ready"}',"application/json")
             except Exception:
                 return self.reply(503,b'{"status":"not_ready"}',"application/json")
+        if url.path == "/api/catalog":
+            from campaign_catalog import PRODUCTS, discover
+            q=parse_qs(url.query)
+            portfolio=q.get("portfolio",[""])[0]
+            product=next((p for p in PRODUCTS if p["portfolio_id"]==portfolio),None)
+            if not product:return self.reply(400,b'{"error":"invalid_portfolio"}',"application/json")
+            result=discover(product,DATA/"campaign-catalog")
+            return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+        if url.path == "/api/catalog-scope":
+            from catalog_scope import report
+            q=parse_qs(url.query)
+            try:
+                keys=tuple(q.get(k,[""])[0] for k in ("portfolio","account","product","campaign"))
+                days=int(q.get("days",["3"])[0])
+                result=report(*keys,days,DATA/"campaign-catalog")
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError):
+                return self.reply(400,b'{"error":"invalid_or_unassigned_scope"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"error":"scope_unavailable"}',"application/json")
         if url.path == "/api/trade-scope":
             from trade_scope import query, arrival_report
             from portfolio_scope import resolve, LEONARDO
