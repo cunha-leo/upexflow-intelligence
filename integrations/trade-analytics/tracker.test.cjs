@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{randomUUID}=require('node:crypto');
+const sent=[],listeners={},domListeners={};let time=0;
+const ctx={URL,URLSearchParams,Blob,location:{search:'?utm_source=facebook&utm_campaign=ads202&utm_content=c01&ad_id=120252891242410548'},navigator:{userAgent:'Mobile',sendBeacon:(url,blob)=>{sent.push({url,blob});return true;}},crypto:{randomUUID},performance:{now:()=>time},document:{visibilityState:'visible',documentElement:{scrollHeight:2000},body:{scrollHeight:2000},querySelectorAll:()=>[],addEventListener:(n,f)=>domListeners[n]=f},window:{},innerHeight:500,scrollY:0,setInterval:()=>1,clearInterval:()=>{},addEventListener:(n,f)=>listeners[n]=f};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync('integrations/trade-analytics/tracker.js','utf8'),ctx);
+(async()=>{
+ assert.equal(sent.length,0);
+ assert.equal(ctx.window.tradeAnalytics.start(),true);
+ ctx.scrollY=1500;listeners.scroll();time=35000;
+ domListeners.click({target:{closest:()=>({id:'buy',dataset:{},matches:()=>false})}});
+ listeners.pagehide();
+ const events=await Promise.all(sent.map(async r=>JSON.parse(await r.blob.text())));
+ for(const e of ['page_view','scroll_25','scroll_30','scroll_40','scroll_50','scroll_100','engaged_10','engaged_30','checkout_click','page_exit'])assert(events.some(x=>x.event===e),e);
+ assert.equal(new Set(events.map(x=>x.visit_id)).size,1);
+ assert(events.every(x=>x.creative==='120252891242410548'));
+ assert.equal(ctx.window.tradeAnalytics.start(),true);
+ assert.equal(new URL(ctx.window.tradeAnalytics.checkoutURL('https://pay.hotmart.com/X92760168T')).searchParams.get('xcod'),'tn120252891242410548');
+ ctx.window.tradeAnalytics.stop();const before=sent.length;listeners.scroll();assert.equal(sent.length,before);
+ assert.equal(new URL(ctx.window.tradeAnalytics.checkoutURL('https://pay.hotmart.com/X92760168T')).searchParams.get('xcod'),null);
+ console.log('Tracker contract OK: gate, events, scroll, attribution and stop');
+})().catch(e=>{console.error(e);process.exitCode=1;});
