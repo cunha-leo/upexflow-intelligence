@@ -1,0 +1,53 @@
+# Existing Trade landing and same-origin first-party API
+limit_req_zone $binary_remote_addr zone=trade_events_limit:10m rate=15r/s;
+limit_req_zone $binary_remote_addr zone=trade_webhook_limit:5m rate=10r/s;
+map "$request_method:$uri:$arg_utm_campaign:$arg_ad_id" $trade_paid_request {
+ default 0;
+ "GET:/:ads202:120252891242410548" 1;
+}
+map $http_origin $trade_origin_ok {
+ default 0;
+ "" 1;
+ "https://trade.pressopen.digital" 1;
+}
+log_format trade_arrival '$time_iso8601|$status';
+log_format trade_event '$time_iso8601|$arg_event|$arg_percent|$arg_portfolio_id|$arg_product_id|$arg_utm_source|$arg_utm_medium|$arg_utm_campaign|$arg_utm_content|$arg_ad_id|$arg_placement';
+server {
+ listen 80;
+ server_name _;
+ root /usr/share/nginx/html;
+ index index.html;
+ charset utf-8;
+ access_log /var/log/nginx/access.log combined;
+ access_log /var/log/nginx/trade_arrivals.log trade_arrival if=$trade_paid_request;
+ location / { try_files $uri $uri/ =404; }
+ location = /e {
+   access_log off;
+   return 410;
+ }
+ location = /__analytics {
+   access_log off;
+   if ($request_method != POST) { return 405; }
+   if ($trade_origin_ok = 0) { return 403; }
+   limit_req zone=trade_events_limit burst=45 nodelay;
+   client_max_body_size 4k;
+   proxy_set_header X-Trade-Collector-Key __INGEST_SECRET__;
+   proxy_set_header Host localhost;
+   proxy_pass http://mapa-analytics:3000/v1/portfolios/350666871461151/products/trade-em-numeros/ingest;
+ }
+ location = /__hotmart {
+   access_log off;
+   if ($request_method != POST) { return 405; }
+   limit_req zone=trade_webhook_limit burst=30 nodelay;
+   client_max_body_size 128k;
+   proxy_set_header Host localhost;
+   proxy_pass http://mapa-analytics:3000/v1/portfolios/350666871461151/products/trade-em-numeros/hotmart;
+ }
+ location = /healthz {
+   access_log off;
+   proxy_pass http://mapa-analytics:3000/v1/portfolios/350666871461151/products/trade-em-numeros/healthz;
+ }
+ location ~ /\. { deny all; }
+ add_header X-Content-Type-Options nosniff always;
+ add_header Referrer-Policy strict-origin-when-cross-origin always;
+}
