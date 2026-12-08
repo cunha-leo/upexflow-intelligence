@@ -15,11 +15,14 @@ QA real da imagem R3 em container temporário, removido após teste: catálogo M
 ## Diagnóstico de integrações Trade/Hotmart (19h BRT)
 - Ver `docs/TRADE-HOTMART-DIAGNOSTICO-20261208.md`: evidências reais da VPS, ausência de HOTTOK/reader Trade, Graph Trade 403 por permissão e Hotmart aguardando autenticação de produtor. **Não tratar como concluído.**
 
+## Ativação Hotmart Trade — 19:56 BRT
+- Ver `docs/TRADE-HOTMART-ATIVACAO-20261208.md`: webhook cadastrado para produto 4083679, HOTTOK habilitado no coletor, 10 testes oficiais HTTP 200, sem falsas vendas. MAPA continua homologado. Reader Trade e autorização Meta ainda pendentes; não contornar bloqueio anterior. Persistência da configuração do coletor no EasyPanel ainda pendente.
+
 ## Gates posteriores à publicação
 1. **Concluído:** publicação via interface do EasyPanel, fonte GitHub configurada e versão nova saudável. **Pendente separadamente:** habilitar leitor Trade dedicado sem contornar bloqueios de segurança (referências em docs/INTELLIGENCE-TRADE-R2-20261208.md).
 2. Verificar no navegador autenticado a seleção Portfólio / Produto / Campanha, sem regressão do MAPA; validar /api/catalog e /api/catalog-scope. MAPA possui módulos legados preservados; Campaign Lab, biblioteca, diário e agente ainda não generalizados.
 3. Autorizar leitura da Meta Trade na conta 1664444068796205 e homologar descoberta, status e anúncios. Windsor do chat não substitui credencial do servidor. Não criar campanhas nem alterar orçamento.
-4. Homologar webhook Hotmart Trade, token e notificações por produto, sem duplicar pedidos. Vínculo manual de campanhas ambíguas e cadastro de novos produtos/portfólios pela interface ainda pendentes.
+4. **Concluído:** webhook Trade cadastrado e 10 testes oficiais HTTP 200. **Pendente:** primeira notificação real atribuível, reader Trade e persistência do coletor no EasyPanel. Vínculo manual de campanhas ambíguas e cadastro de novos produtos/portfólios pela interface ainda pendentes.
 5. Conciliar fontes/build/configuração EasyPanel dos serviços existentes para evitar regressão em redeploy; atualizar START/Recovery e issue #12.
 ## Referências e rollback
 - docs/ANALYTICS-CENTRAL-DEPLOY-20261208.md (R1, arquitetura e reversão)
