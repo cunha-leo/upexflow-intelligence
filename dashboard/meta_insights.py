@@ -35,8 +35,8 @@ def _parse_number(value,kind=float):
  except (ValueError,TypeError,OverflowError):
   raise ValueError("Invalid numeric Meta report field")
 
-def normalize(data,now=None,campaign="mapa_criterio_v2_202612"):
- campaign_id,ads,start,group=CAMPAIGNS[campaign]
+def normalize(data,now=None,campaign="mapa_criterio_v2_202612",scope_config=None):
+ campaign_id,ads,start,group=scope_config or CAMPAIGNS[campaign]
  if not isinstance(data,dict) or not isinstance(data.get("data"),list):
   raise ValueError("Unexpected Meta Insights shape")
  now=now or datetime.now(BRT)
@@ -50,7 +50,7 @@ def normalize(data,now=None,campaign="mapa_criterio_v2_202612"):
   spend=_parse_number(item.get("spend",0),float)
   reach=_parse_number(item.get("reach",0),int)
   lpv=None
-  if campaign=="mapa_criterio_t04_202612":
+  if campaign in ("mapa_criterio_t04_202612","ads202"):
    actions=item.get("actions")
    if isinstance(actions,list):
     matches=[a for a in actions if isinstance(a,dict) and a.get("action_type")=="landing_page_view"]
@@ -70,7 +70,7 @@ def normalize(data,now=None,campaign="mapa_criterio_v2_202612"):
  for adid,name in ads.items():
   if not any(r["ad_id"]==adid for r in rows):
    rows.append({"ad_id":adid,"name":name,"code":name.split(" · ")[0],"group":group,
-    "status":"unknown","impressions":0,"link_clicks":0,"reach":0,"landing_page_views":0 if campaign=="mapa_criterio_t04_202612" else None,
+    "status":"unknown","impressions":0,"link_clicks":0,"reach":0,"landing_page_views":0 if campaign in ("mapa_criterio_t04_202612","ads202") else None,
     "spend":0.0,"ctr":0.0,"cpc":None})
  return {
   "available":True,"source_mode":"meta_api","granularity":"ads","campaign":campaign,"campaign_id":campaign_id,
@@ -147,9 +147,18 @@ def enrich_details(result, campaign_doc, daily_doc):
 
 def report(fetch=urlopen,clock=time.monotonic,force=False,campaign="mapa_criterio_v2_202612"):
  if campaign not in CAMPAIGNS:return {"available":False,"reason":"unknown_campaign"}
- campaign_id,ads,start,group=CAMPAIGNS[campaign]
- path=os.environ.get("MAPA_META_TOKEN_FILE","").strip()
- env_token=os.environ.get("MAPA_META_ACCESS_TOKEN","").strip()
+ return _report(fetch,clock,force,campaign,CAMPAIGNS[campaign],"MAPA")
+
+def trade_report(fetch=urlopen,clock=time.monotonic,force=False):
+ from portfolio_scope import SCOPES
+ scope=SCOPES["ads202"]
+ config=(scope.campaign_id,{scope.ad_ids[0]:"C01 · Controle do trade"},"2026-12-08","Vendas ADS202")
+ return _report(fetch,clock,force,scope.campaign_key,config,"TRADE")
+
+def _report(fetch,clock,force,campaign,config,prefix):
+ campaign_id,ads,start,group=config
+ path=os.environ.get(prefix+"_META_TOKEN_FILE","").strip()
+ env_token=os.environ.get(prefix+"_META_ACCESS_TOKEN","").strip()
  if not path and not env_token:return {"available":False,"source_mode":"meta_api","reason":"authorization_required",
                      "warning":"Meta Marketing API não autorizada. É necessário token ads_read para esta conta."}
  with LOCK:
@@ -169,7 +178,7 @@ def report(fetch=urlopen,clock=time.monotonic,force=False,campaign="mapa_criteri
   now=datetime.now(BRT)
   common={"time_range":json.dumps({"since":start,"until":now.strftime("%Y-%m-%d")})}
   by_ad={**common,"level":"ad","fields":"ad_id,impressions,inline_link_clicks,reach,spend","limit":"100"}
-  if campaign=="mapa_criterio_t04_202612":by_ad["fields"]+=",actions"
+  if campaign in ("mapa_criterio_t04_202612","ads202"):by_ad["fields"]+=",actions"
   unique={**common,"level":"campaign","fields":"campaign_id,impressions,reach","limit":"10"}
   daily={**common,"level":"ad","fields":"ad_id,date_start,impressions","time_increment":"1","limit":"500"}
   # Optional queries are parallel and bounded; the primary report remains usable
@@ -178,7 +187,7 @@ def report(fetch=urlopen,clock=time.monotonic,force=False,campaign="mapa_criteri
    primary=pool.submit(_insights,fetch,token,campaign_id,by_ad,15)
    reach_future=pool.submit(_optional_insights,fetch,token,campaign_id,unique)
    daily_future=pool.submit(_optional_insights,fetch,token,campaign_id,daily)
-   result=normalize(primary.result(),now=now,campaign=campaign)
+   result=normalize(primary.result(),now=now,campaign=campaign,scope_config=config)
    enrich_details(result,reach_future.result(),daily_future.result())
  except (OSError,ValueError,RuntimeError,HTTPError,URLError,TimeoutError,KeyError) as exc:
   # Never disclose request URLs, credentials, response bodies or buyer details.
