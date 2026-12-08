@@ -9,6 +9,20 @@ const T03='mapa_criterio_t03_202612';
 const T02='mapa_criterio_v2_202612';
 const campaignAds={ [T02]:['120252960922250503','120252961125870503','120252961225530503','120252961190100503'],[T03]:['120252999997120503','120253000388110503'],[T04]:['120253025799700503','120253025774020503']};
 const campaignStart=key=>key===T04?T04_START:key===T03?T03_START:T02_START;
+const CAMPAIGN_PREFERENCE_KEY='upexflow.intelligence.mapa.campaign.v1';
+const persistedCampaigns=new Set([T02,T03,T04]);
+// Store only a valid campaign key, never a cached metrics snapshot or arbitrary URL input.
+function preferredCampaign(){
+  try {
+    const saved=localStorage.getItem(CAMPAIGN_PREFERENCE_KEY);
+    if(persistedCampaigns.has(saved))return saved;
+  } catch (_) { /* Private browsing/storage blocked: use deterministic default. */ }
+  return T04;
+}
+function rememberCampaign(campaign){
+  if(!persistedCampaigns.has(campaign))return;
+  try {localStorage.setItem(CAMPAIGN_PREFERENCE_KEY,campaign);}catch(_){}
+}
 const state = { data:null, scopeData:null, campaign:'mapa_criterio_v2_202612', since:'2026-12-03T08:10', group:'all', query:'', busy:false, loadedKey:null, scopeStale:false, scopeAsOf:null, metaAuthorization:null, retryPending:false };
 const knownCampaigns = {
  'mapa_criterio_t04_202612':'T04 · Tráfego LPV · C12 / C13',
@@ -33,6 +47,9 @@ const eventLabels = {
  app_interest_click:'Clicou para conhecer o app',
  theme_view:'Tema inicial',
  scroll_100:'Chegou ao fim da página',
+ scroll_start:'Iniciou rolagem (desde 08/12)',
+ scroll_5:'Rolou 5% (desde 08/12)',
+ scroll_10:'Rolou 10% (desde 08/12)',
  scroll_25:'Rolou 25%',
  scroll_50:'Rolou 50%',
  scroll_75:'Rolou 75%',
@@ -214,6 +231,7 @@ function renderTrafficQuality(){
  const suspectClicks=clickEvents.filter(e=>suspectIds.has(String(e.visit_id||''))).length;
  const clickVisits=rows.filter(r=>Number(r.checkout_click)>0).length;
  const suspectClickVisits=rows.filter(r=>suspectIds.has(String(r.visit_id||''))&&Number(r.checkout_click)>0).length;
+ const outside=scoped()?state.scopeData?.unattributed_context:null;
  const note=rows.length<numeric(getSummary().visits)?'A lista detalhada cobre apenas parte das visitas totais; os números abaixo referem-se a essa amostra.':'A lista detalhada cobre todas as visitas desta janela.';
  setHTML('traffic-quality',
   '<div class="subheader"><h3>Qualidade da medição · auditoria</h3><span>Lotes suspeitos não são apagados</span></div>'+
@@ -222,11 +240,12 @@ function renderTrafficQuality(){
    '<p><strong>Atenção:</strong> '+fmt(burst.length)+' carregamentos concentrados em menos de 2 minutos e pelo menos 4 IDs de criativos diferentes: <strong>possível lote de QA</strong>. Nesse lote, '+fmt(suspectClickVisits)+' visitas acionaram CTA, produzindo '+fmt(suspectClicks)+' eventos de clique.</p>' :
    '<p>Nenhum lote com o padrão de concentração definido para triagem foi encontrado nesta amostra.</p>')+
   '<p><strong>Fora do lote sinalizado:</strong> '+fmt(rows.length-burst.length)+' carregamentos, '+fmt(clickVisits-suspectClickVisits)+' visitas com CTA e '+fmt(clickEvents.length-suspectClicks)+' eventos de checkout. Isso NÃO certifica que essas visitas sejam reais ou pagas.</p>'+
+  (outside&&Number.isSafeInteger(outside.visits)?'<p><strong>Fora da campanha selecionada:</strong> '+fmt(outside.visits)+' carregamento(s) sem etiqueta de campanha, com '+fmt(outside.checkout_visits)+' visita(s) que acionaram o checkout. Esses eventos EXISTEM na medição própria, mas não pertencem à atribuição da '+esc(names.campaign(state.campaign))+'.</p>':'')+
   '<p class="footnote">'+note+' Os indicadores originais acima continuam brutos. Sem venda validada pela Hotmart não existe ROAS ou conversão atribuída comprovada. O painel não pausa campanhas.</p>'
  );
 }
 const sectionNames={topo:'Hero',aplicativo:'Meu Mapa de IA',app_percurso:'App · percurso 7 + 31',app_recursos:'App · recursos',app_mockups:'App · mockups',app_acesso:'App · acesso',app_cta:'App · CTA final',dor:'Dor',personagens:'Personagens',faixa_presente:'Faixa do presente',metodo:'Método MAPA',primeiros_passos:'Primeiros passos',leva:'Pacote completo',antes_depois:'Antes e depois',objecoes:'Objeções',oferta:'Oferta',autor:'Autor',faq:'FAQ',chamada_final:'Chamada final',rodape:'Rodapé',perfis_ilustrativos:'Perfis ilustrativos',autor_link:'Link do autor',metodo_pacote:'Método → pacote',pacote_oferta:'Pacote → oferta',cabecalho:'Cabeçalho',primeira_dobra:'Hero',conteudo:'Final do app',barra_fixa:'Barra fixa',menu:'Menu',light:'Claro',dark:'Escuro'};
-function versionName(v){return v==='mapa-r5101-20261204-telemetry-r1'?'R5.10.1 · medição corrigida':v==='mapa-personas-20261203-r4a'?'R4a / R5.10.1 antes da correção (etiqueta compartilhada)':v==='mapa-personas-20261203-r4'?'R4 · inicial':v==='r4-attribution-20261201'?'Anterior à R4 (tracker de 01/12)':v||'Não identificada';}
+function versionName(v){return v==='mapa-r5102-20261208-scroll-r1'?'R5.10.2 · scroll inicial / CTA estável':v==='mapa-r5101-20261204-telemetry-r1'?'R5.10.1 · medição corrigida':v==='mapa-personas-20261203-r4a'?'R4a / R5.10.1 antes da correção (etiqueta compartilhada)':v==='mapa-personas-20261203-r4'?'R4 · inicial':v==='r4-attribution-20261201'?'Anterior à R4 (tracker de 01/12)':v||'Não identificada';}
 function renderTelemetry(){
  const m=metrics()||{}, vs=m.by_version||[], es=m.event_breakdown||[];
  const fmtv=(n,v,k)=>{if(['scroll_100','app_interest_click'].includes(k)&&!['mapa-personas-20261203-r4a','mapa-r5101-20261204-telemetry-r1'].includes(v.landing_version))return '—';if(k==='visits')return fmt(n);return fmt(n)+' ('+(v.visits?Math.round(1000*numeric(n)/v.visits)/10:0).toLocaleString('pt-BR')+'%)';};
@@ -304,7 +323,8 @@ function renderLanding(){
  set('lp-checkout',fmt(s.checkout_click));
  renderTrafficQuality();
  const lines=[
- ['Carregaram',s.visits],['Aba visível ≥10s',s.engaged_10],['Scroll ≥25%',s.scroll_25],
+ ['Carregaram',s.visits],['Aba visível ≥10s',s.engaged_10],
+ ['Iniciou rolagem · desde 08/12',s.scroll_start],['Scroll ≥5% · desde 08/12',s.scroll_5],['Scroll ≥10% · desde 08/12',s.scroll_10],['Scroll ≥25%',s.scroll_25],
  ['Scroll ≥50%',s.scroll_50],['Scroll ≥75%',s.scroll_75],['Scroll ≥90%',s.scroll_90],['Scroll 100%',s.scroll_100],['Conhecer app',s.app_interest_click],['Clique checkout',s.checkout_click]
  ];
  setHTML('landing-funnel',lines.map(([label,value])=>{
@@ -316,7 +336,11 @@ function renderLanding(){
  if(visits<20) signals.push(['Amostra pequena','gold','Apenas '+fmt(visits)+' carregamentos. Ainda é cedo para apontar vencedores ou descartar a landing.']);
  if(numeric(s.engaged_10)>0) signals.push(['Atenção observada','green',fmt(s.engaged_10)+' visita(s) permaneceram com a aba visível por pelo menos 10 segundos.']);
  if(numeric(s.scroll_25)===0&&visits>0) signals.push(['Sem avanço de scroll','', 'Nenhum evento de rolagem de 25% foi recebido. Isso pode indicar leitura da primeira dobra ou encerramento, mas não comprova abandono.']);
- if(numeric(s.checkout_click)===0&&visits>0) signals.push(['Sem clique no checkout registrado','gold','Nenhum CTA para a Hotmart foi acionado nesta amostra.']);
+ if(numeric(s.checkout_click)===0&&visits>0) {
+  const outside=numeric(state.scopeData?.unattributed_context?.checkout_visits);
+  signals.push(outside>0?['Sem clique atribuído à campanha','gold','Foram capturadas '+fmt(outside)+' visita(s) com clique no checkout fora do filtro desta campanha. Veja o painel de rastreamento próprio.']:
+    ['Sem clique atribuído à campanha','gold','Nenhum CTA da campanha foi registrado nesta janela. O número não representa necessariamente todos os acessos ao site.']);
+ }
  if(numeric(s.quick_exit_observed)>0) signals.push(['Saídas rápidas observadas','',fmt(s.quick_exit_observed)+' encerramentos detectados em menos de cinco segundos. Nem toda saída é capturada.']);
  if(!signals.length) signals.push(['Coleta iniciada','', 'Os eventos de navegação aparecerão aqui conforme a landing receber visitas.']);
  setHTML('diagnosis',signals.map(([title,color,body])=>'<div class="diagnosis-item"><span class="flag '+color+'">●</span><div><strong>'+esc(title)+'</strong><p>'+esc(body)+'</p></div></div>').join(''));
@@ -385,6 +409,32 @@ function renderPulse(){
  set('pulse-hotmart-availability',!ready?'Sem consulta validada':getHotmartAttribution().length?'Eventos vinculados por origem (conferir status)':'Nenhuma notificação vinculada pelo xcod');
 }
 
+function renderOutsideCampaign(){
+ const container=$('unattributed-telemetry');
+ if(!container)return;
+ const snapshot=scoped()?state.scopeData:null;
+ if(!snapshot?.complete_aggregates || snapshot.campaign!==state.campaign){
+  container.innerHTML='<h3>Rastreamento próprio · outros acessos</h3><p class="footnote">Consulta em atualização. Sem dados validados, não mostramos zero.</p>';
+  return;
+ }
+ const rows=Array.isArray(snapshot.unattributed_by_variant)?snapshot.unattributed_by_variant:[];
+ const summary=snapshot.unattributed_context||{};
+ const labels={previsualizacao:'Prévia compacta (/mapa/compacta/)',oficial_compacta:'Landing oficial · App First',outras_versoes:'Landing anterior ou outras versões'};
+ const count=value=>Number.isSafeInteger(value)&&value>=0?fmt(value):'—';
+ const panels=rows.map(row=>
+  '<div class="untracked-row"><strong>'+esc(labels[row.page_group]||'Versão não identificada')+'</strong>'+
+  '<span>'+count(row.visits)+' carregamento(s) da página</span>'+
+  '<span>'+count(row.checkout_visits)+' visita(s) com CTA · '+count(row.checkout_events)+' clique(s)</span>'+
+  '<span>Rolagens: 25% '+count(row.scroll_25)+' · 50% '+count(row.scroll_50)+' · 75% '+count(row.scroll_75)+' · 100% '+count(row.scroll_100)+'</span>'+
+  (row.last_checkout_brt?'<span>Último checkout clicado: '+esc(row.last_checkout_brt)+' BRT · '+count(row.checkout_last_hour)+' evento(s) na última hora</span>':'')+
+  '</div>').join('');
+ container.innerHTML=
+  '<div class="subheader"><h3>Rastreamento próprio · acessos sem campanha</h3><span>Separado da atribuição de '+esc(names.campaign(state.campaign))+'</span></div>'+
+  '<p class="outside-summary">O banco registrou <strong>'+count(summary.visits)+' visita(s) sem campanha</strong>, com <strong>'+count(summary.checkout_visits)+' visita(s) que acionaram o checkout</strong>. Estes eventos não aparecem no funil dos anúncios, mas estão preservados na nossa API.</p>'+
+  (panels?'<div class="untracked-grid">'+panels+'</div>':'<p class="footnote">Não foram encontrados eventos sem campanha na janela selecionada.</p>')+
+  '<p class="footnote">A prévia é separada da página oficial. Cliques não comprovam compra e visitas não são pessoas únicas. Não atribuir acessos sem UTM à T04.</p>';
+}
+
 function renderAcquisition(){
  const meta=state.data?.meta||{},valid=meta.available===true&&meta.source_mode==='meta_api'&&meta.campaign===state.campaign;
  const series=valid&&Array.isArray(meta.daily_impressions)?meta.daily_impressions.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Number.isFinite(r.impressions)&&r.impressions>=0):[];
@@ -400,7 +450,27 @@ function renderAcquisition(){
  const impressions=valid?rows.reduce((a,r)=>a+numeric(r.impressions),0):null,clicks=valid?rows.reduce((a,r)=>a+numeric(r.link_clicks),0):null;
  const lpv=valid&&Number.isFinite(meta.summary?.landing_page_views)?meta.summary.landing_page_views:null;
  const stages=[['Impressões',impressions],['Cliques no link',clicks],...(state.campaign===T04?[['Visualizações da landing (Meta LPV)',lpv]]:[]),['Chegadas à landing',ready?numeric(s.visits):null],['Visitas com clique no checkout',ready?numeric(s.checkout_click):null]];
+ renderOutsideCampaign();
+ renderCampaignVersionMonitor();
  setHTML('acquisition-funnel',stages.map(([label,v])=>'<div class="acq-row"><span>'+esc(label)+'</span><strong>'+(v===null?'—':fmt(v))+'</strong><div class="acq-track"><i style="width:'+(v!==null&&impressions>0?Math.min(100,v/impressions*100):0)+'%"></i></div></div>').join('')+'<div class="footnote">Compras atribuídas: consulte os eventos Hotmart vinculados. Notificações não equivalem automaticamente a transações únicas.</div>');
+}
+
+function renderCampaignVersionMonitor(){
+ const el=$('campaign-version-monitor');if(!el)return;
+ const d=state.scopeData;
+ const valid=Boolean(scoped()&&d?.complete_aggregates&&d.campaign===state.campaign&&Number(d.window_days)===Number($('period').value)&&state.loadedKey===scopeRequestKey());
+ if(!valid){el.innerHTML='<p class="footnote">Aguardando leitura válida da campanha selecionada.</p>';return;}
+ const versions=Array.isArray(d.by_version)?d.by_version:[];
+ if(!versions.length){el.innerHTML='<p class="footnote">Nenhuma versão registrada na janela consultada.</p>';return;}
+ const table=versions.map(v=>{
+   const old=String(v.landing_version||'').startsWith('mapa-r510');
+   const compact=String(v.landing_version||'').startsWith('mapa-appfirst-');
+   const label=compact?'Nova compacta · App First':old?'Landing longa anterior':versionName(v.landing_version);
+   const pct=Number(v.visits)>0?((Number(v.checkout_click)||0)/Number(v.visits)*100).toFixed(1).replace('.',',')+'%':'—';
+   return '<tr><td><strong>'+esc(label)+'</strong></td><td class="number">'+fmt(v.visits)+'</td><td class="number">'+fmt(v.scroll_25)+'</td><td class="number">'+fmt(v.checkout_click)+'</td><td class="number">'+pct+'</td></tr>';
+ }).join('');
+ el.innerHTML='<div class="table-scroll"><table class="data-table"><thead><tr><th>Versão</th><th>Chegadas</th><th>Scroll 25%</th><th>CTA</th><th>CTA/visitas</th></tr></thead><tbody>'+table+'</tbody></table></div>'+
+ '<p class="footnote">Contagens apenas da campanha '+esc(names.campaign(state.campaign))+'. Eventos não são retroativos; as versões usam alturas diferentes. Isso não é uma coorte de visitantes da Hotmart. Atualização: '+esc(dateFormat(d.generated_at))+' BRT.</p>';
 }
 
 function renderAll(){
@@ -602,6 +672,7 @@ document.querySelectorAll('[data-group]').forEach(button=>button.addEventListene
 $('campaign-scope').addEventListener('change',event=>{
  if(state.busy){event.target.value=state.campaign;return;}
  state.campaign=event.target.value;
+ rememberCampaign(state.campaign);
  state.since=campaignStart(state.campaign);
  if(state.campaign===T03){$('period').value='7';state.requestedPeriod='7';}else if(state.campaign===T04){$('period').value='3';state.requestedPeriod='3';}
  state.query='';$('visit-search').value='';
@@ -652,8 +723,16 @@ window.intelligenceScopeContext=()=>{
 const requestedDays=new URLSearchParams(location.search).get('days');
 if(['1','3','7','14'].includes(requestedDays))$('period').value=requestedDays;
 state.requestedPeriod=$('period').value;
-// Legacy filter is preserved in storage but no longer silently applied.
-state.campaign=T03;state.since=T03_START;$('scope-since').value=T03_START;$('campaign-scope').value=T03;if(!requestedDays){$('period').value='7';state.requestedPeriod='7';}
+// Restore only the selected campaign; campaign dates and metrics are always recalculated.
+state.campaign=preferredCampaign();
+state.since=campaignStart(state.campaign);
+$('scope-since').value=state.since;
+$('campaign-scope').value=state.campaign;
+if(!requestedDays){
+ const days=state.campaign===T03?'7':'3';
+ $('period').value=days;
+ state.requestedPeriod=days;
+}
 load();
 setInterval(()=>{if(document.visibilityState==='visible')load();},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load();});
