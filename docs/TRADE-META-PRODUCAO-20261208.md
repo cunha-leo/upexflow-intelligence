@@ -1,0 +1,9 @@
+# Trade — Meta Marketing API em produção | 08/12/2026, 20:41 BRT
+
+- Portfólio proprietário Leonardo Cunha (350666871461151), conta Trade 1664444068796205. Compartilhamento com UpexFlow (1626300369207995) exclusivamente Ver desempenho; titular concluiu verificação Meta. Read-back no proprietário confirmou parceiro Upexflow com acesso parcial (Ver desempenho).
+- No portfólio UpexFlow, conta compartilhada Trade vinculada exclusivamente ao usuário de sistema UpexFlow Reader (61597134184447), permissão Ver desempenho. Meta confirmou 1 pessoa adicionada. Não concedidos gerenciar campanhas, finanças, controle total; propriedade preservada.
+- Teste do cliente Meta existente na VPS confirmou leitura da campanha ADS202. Referência explícita TRADE_META_TOKEN_FILE=/run/secrets/meta-marketing-read-token configurada no serviço Intelligence já existente. Nenhum token novo ou valor secreto registrado. Swarm convergiu após monitor de 30s.
+- QA API catálogo: MAPA HTTP 200 Meta disponível, Analytics disponível, errors=[]; Trade HTTP 200 Meta disponível, Analytics disponível, errors=[], arrivals total31 (29 históricas + 2 live).
+- QA UI Edge: consulta concluída 08/12/2026 20:41:43 BRT; investimento R$5,69, 163 impressões, alcance160, 22 cliques no link, CTR13,50%, CPC R$0,26, CPM R$34,91. LPV Meta 0 no relatório. Janela Meta desde 08/12/2026; não confundir cliques no link com saídas e requisições HTTP com pessoas únicas.
+- Gates de autorização Meta Trade e leitor Trade resolvidos. Manter registro de dados sem atribuição, sem inferir visitas ou vendas ausentes.
+- Pendente: conciliar configuração permanente EasyPanel dos serviços Intelligence/collector (referências existentes de leitor Trade, Meta Trade e HOTTOK Trade); não redeployar antes da reconciliação. Primeira notificação Hotmart real atribuída e eventual recuperação comercial anterior ainda não homologadas.

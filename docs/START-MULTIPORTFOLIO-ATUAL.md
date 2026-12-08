@@ -21,10 +21,13 @@ QA real da imagem R3 em container temporário, removido após teste: catálogo M
 ## Leitor Trade em produção — 20:12 BRT
 - Ver `docs/TRADE-LEITOR-PRODUCAO-20261208.md`: associação realizada pelo titular, consulta real Trade e MAPA HTTP 200, Analytics Trade completo e chegadas disponíveis, UI validada com 29 requisições históricas. Meta Trade adiada pelo titular. Persistência no EasyPanel ainda pendente; não redeployar antes de conciliar.
 
+## Meta Trade em produção — 20:41 BRT
+- Ver `docs/TRADE-META-PRODUCAO-20261208.md`: compartilhamento entre portfólios e vínculo UpexFlow Reader exclusivamente Ver desempenho, API e dashboard Trade homologados com indicadores reais. MAPA preservado. Gates de autorização superados. Persistência no EasyPanel pendente.
+
 ## Gates posteriores à publicação
 1. **Concluído:** publicação via interface do EasyPanel, fonte GitHub configurada e versão nova saudável. **Concluído:** leitor Trade associado pelo titular e homologado na API e na interface. Persistência no EasyPanel pendente.
 2. Verificar no navegador autenticado a seleção Portfólio / Produto / Campanha, sem regressão do MAPA; validar /api/catalog e /api/catalog-scope. MAPA possui módulos legados preservados; Campaign Lab, biblioteca, diário e agente ainda não generalizados.
-3. Autorizar leitura da Meta Trade na conta 1664444068796205 e homologar descoberta, status e anúncios. Windsor do chat não substitui credencial do servidor. Não criar campanhas nem alterar orçamento.
+3. **Concluído:** autorização e leitura Meta Trade na conta 1664444068796205, API e indicadores reais ADS202 homologados. Validar demais descobertas futuras conforme necessário. Não criar campanhas nem alterar orçamento.
 4. **Concluído:** webhook Trade cadastrado e 10 testes oficiais HTTP 200. **Pendente:** primeira notificação real atribuível e persistência dos serviços no EasyPanel. Vínculo manual de campanhas ambíguas e cadastro de novos produtos/portfólios pela interface ainda pendentes.
 5. Conciliar fontes/build/configuração EasyPanel dos serviços existentes para evitar regressão em redeploy; atualizar START/Recovery e issue #12.
 ## Referências e rollback
