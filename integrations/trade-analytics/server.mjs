@@ -4,8 +4,8 @@ import { timingSafeEqual, createHash } from 'node:crypto';
 import pg from 'pg';
 
 const { Pool } = pg;
-const PORT = Number(process.env.PORT || 3000);
-const HOST = process.env.HOST || '0.0.0.0';
+const PORT = Number(process.env.TRADE_ANALYTICS_PORT || 3000);
+const HOST = process.env.TRADE_ANALYTICS_HOST || '127.0.0.1';
 const RETENTION_DAYS = Math.max(1, Math.min(30, Number(process.env.RETENTION_DAYS || 14)));
 const EVENTS = new Set(['page_view','engaged_10','engaged_30','scroll_25','scroll_50','scroll_75','scroll_90','section_view','checkout_click','page_exit','app_interest_click','scroll_100','theme_view','scroll_start','scroll_5','scroll_10','scroll_30','scroll_40','offer_click','cta_click']);
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -82,14 +82,32 @@ const createSQL = [
   "device VARCHAR(12) NOT NULL DEFAULT 'other', scroll_percent SMALLINT NOT NULL DEFAULT 0,",
   "active_ms INTEGER NOT NULL DEFAULT 0, landing_version VARCHAR(35) NOT NULL DEFAULT '')"
 ].join(' ');
+async function syncArrivals() {
+  let raw;
+  try { raw=readFileSync('/var/log/nginx/trade_arrivals.log','utf8'); }
+  catch(e) { if(e.code==='ENOENT')return; throw e; }
+  const counts=new Map();
+  const cutoff=Date.now()-14*86400000;
+  for(const line of raw.split('\n')){
+    const [ts,status]=line.trim().split('|');
+    const ms=Date.parse(ts);
+    if(status!=='200'||!Number.isFinite(ms)||ms<cutoff)continue;
+    const hour=new Date(Math.floor(ms/3600000)*3600000).toISOString();
+    counts.set(hour,(counts.get(hour)||0)+1);
+  }
+  for(const [hour,n] of counts)
+    await pool.query("INSERT INTO analytics_arrival_hourly(hour,campaign,ad_id,source,requests) VALUES ($1,'ads202','120252891242410548','server_live',$2) ON CONFLICT(hour,campaign,ad_id,source) DO UPDATE SET requests=GREATEST(analytics_arrival_hourly.requests,EXCLUDED.requests)",[hour,n]);
+}
 async function init() {
   await pool.query(createSQL);
+  await pool.query("CREATE TABLE IF NOT EXISTS analytics_arrival_hourly (hour TIMESTAMPTZ NOT NULL, campaign TEXT NOT NULL, ad_id TEXT NOT NULL, source TEXT NOT NULL, requests INTEGER NOT NULL CHECK(requests>=0), PRIMARY KEY(hour,campaign,ad_id,source))");
   await pool.query('CREATE INDEX IF NOT EXISTS analytics_events_time_idx ON analytics_events (happened_at)');
   await pool.query('CREATE INDEX IF NOT EXISTS analytics_events_visit_idx ON analytics_events (visit_id,happened_at)');
   await pool.query("CREATE TABLE IF NOT EXISTS analytics_hotmart_events (event_id VARCHAR(100) PRIMARY KEY, event_type VARCHAR(45) NOT NULL, product_id BIGINT NOT NULL, xcod VARCHAR(35) NOT NULL DEFAULT '', transaction_hash CHAR(64), occurred_at TIMESTAMPTZ NOT NULL, received_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
   await pool.query('CREATE INDEX IF NOT EXISTS analytics_hotmart_time_idx ON analytics_hotmart_events (occurred_at)');
 }
 async function cleanup() {
+  await pool.query("DELETE FROM analytics_arrival_hourly WHERE hour < NOW() - interval '14 days'");
   await pool.query("DELETE FROM analytics_events WHERE happened_at < NOW() - ($1::int * interval '1 day')",[RETENTION_DAYS]);
   await pool.query("DELETE FROM analytics_hotmart_events WHERE received_at < NOW() - interval '90 days'");
 }
@@ -242,5 +260,7 @@ const server = http.createServer(async (req,res)=>{
 });
 await init();
 await cleanup();
+await syncArrivals();
+setInterval(()=>syncArrivals().catch(e=>console.error("Arrival sync failed",e.code||e.message)),30000).unref();
 setInterval(()=>cleanup().catch(e=>console.error('Cleanup error',e.code||e.message)),6*3600*1000).unref();
 server.listen(PORT,HOST,()=>console.log('Trade analytics service listening on',PORT));

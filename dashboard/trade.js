@@ -6,7 +6,7 @@ function unavailable(el){el.replaceChildren();const p=document.createElement('p'
 async function refresh(){
  const g=++generation;
  $('status').textContent='Consultando fontes...';
- for(const id of ['meta','journey','scroll','cta','hotmart'])$(id).replaceChildren();
+ for(const id of ['meta','arrivals','journey','scroll','cta','hotmart'])$(id).replaceChildren();
  $('meta-note').textContent='';
  const params=new URLSearchParams({portfolio:'350666871461151',account:'1664444068796205',product:'trade-em-numeros',campaign:'ads202',since:'2026-12-08T00:00:00-03:00',days:$('days').value});
  try{
@@ -19,10 +19,14 @@ async function refresh(){
    for(const [label,value] of [['Investimento',brl(m.summary.spend)],['Impressões',fmt(m.summary.impressions)],['Alcance',fmt(m.campaign_reach)],['Cliques no link',fmt(m.summary.link_clicks)],['LPV Meta',fmt(m.summary.landing_page_views)]])metric($('meta'),label,value);
    $('meta-note').textContent='Meta · '+m.range_text+' · cliques no link (não necessariamente cliques de saída). Janela distinta do Analytics.';
   }else unavailable($('meta'));
+  const ar=r.arrivals;
+  if(ar?.available===true){
+   for(const [label,key] of [['Requisições totais','total_requests'],['Histórico recuperado','historical_requests'],['Novas requisições','live_requests']])metric($('arrivals'),label,fmt(ar[key]));
+  }else unavailable($('arrivals'));
   const a=r.analytics;
   if(a?.complete_aggregates===true&&a.portfolio_id==='350666871461151'&&a.campaign==='ads202'){
    const s=a.summary;
-   for(const [label,key] of [['Visitas','visits'],['Ativo ≥10s','engaged_10'],['Ativo ≥30s','engaged_30'],['CTA oferta','offer_click'],['Clique checkout','checkout_click'],['Saída observada sem checkout','exit_without_checkout_observed']])metric($('journey'),label,fmt(s[key]));
+   for(const [label,key] of [['Visitas com medição','visits'],['Ativo ≥10s','engaged_10'],['Ativo ≥30s','engaged_30'],['CTA oferta','offer_click'],['Clique checkout','checkout_click'],['Saída observada sem checkout','exit_without_checkout_observed']])metric($('journey'),label,fmt(s[key]));
    for(const n of [5,10,25,30,40,50,75,90,100]){
     const v=s['scroll_'+n],r=document.createElement('div'),l=document.createElement('span'),q=document.createElement('span'),b=document.createElement('div'),fill=document.createElement('div');
     r.className='row';l.textContent='Rolagem '+n+'%';q.textContent=fmt(v)+' / '+fmt(s.visits);r.append(l,q);b.className='bar';fill.style.width=(s.visits>0&&Number.isFinite(v)?Math.min(100,100*v/s.visits):0)+'%';b.append(fill);$('scroll').append(r,b);
@@ -33,6 +37,6 @@ async function refresh(){
    if(!(a.hotmart_analytics_events||[]).length)$('hotmart').textContent='Nenhuma notificação atribuída nesta janela. Status do webhook requer homologação.';
   }else{unavailable($('journey'));unavailable($('hotmart'));}
   $('status').textContent='Consulta concluída · '+new Date().toLocaleString('pt-BR');
- }catch(e){if(g!==generation)return;$('status').textContent='Consulta indisponível; nenhuma métrica presumida.';unavailable($('meta'));unavailable($('journey'));unavailable($('hotmart'));}
+ }catch(e){if(g!==generation)return;$('status').textContent='Consulta indisponível; nenhuma métrica presumida.';unavailable($('meta'));unavailable($('arrivals'));unavailable($('journey'));unavailable($('hotmart'));}
 }
 $('portfolio').addEventListener('change',e=>{if(e.target.value==='mapa')location.href='/';});$('days').addEventListener('change',refresh);$('refresh').addEventListener('click',refresh);refresh();

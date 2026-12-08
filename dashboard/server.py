@@ -358,7 +358,7 @@ class Server(BaseHTTPRequestHandler):
             except Exception:
                 return self.reply(503,b'{"status":"not_ready"}',"application/json")
         if url.path == "/api/trade-scope":
-            from trade_scope import query
+            from trade_scope import query, arrival_report
             from portfolio_scope import resolve, LEONARDO
             from meta_insights import trade_report
             q = parse_qs(url.query)
@@ -374,7 +374,7 @@ class Server(BaseHTTPRequestHandler):
                     raise ValueError("invalid window")
             except (ValueError, TypeError):
                 return self.reply(400,b'{"error":"invalid_scope"}',"application/json")
-            result = {"portfolio_id":scope.portfolio_id,"campaign":scope.campaign_key,"meta":None,"analytics":None,"errors":[]}
+            result = {"portfolio_id":scope.portfolio_id,"campaign":scope.campaign_key,"meta":None,"analytics":None,"arrivals":None,"errors":[]}
             try:
                 result["meta"] = trade_report()
             except Exception:
@@ -383,6 +383,10 @@ class Server(BaseHTTPRequestHandler):
                 result["analytics"] = query(*keys,since,days)
             except Exception:
                 result["errors"].append("Analytics indisponivel")
+            try:
+                result["arrivals"] = arrival_report(*keys,since,days)
+            except Exception:
+                result["errors"].append("Contagem do servidor indisponivel")
             return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
         if url.path == "/api/campaign-scope":
             q=parse_qs(url.query)
