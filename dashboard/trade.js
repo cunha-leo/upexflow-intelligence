@@ -7,11 +7,12 @@ function unavailable(el){el.replaceChildren();const p=document.createElement('p'
 function table(id,rows,cols){const body=$(id);body.replaceChildren();for(const values of rows){const tr=document.createElement('tr');for(const value of values){const td=document.createElement('td');td.textContent=value??'—';tr.append(td);}body.append(tr);}if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols;td.textContent='Nenhum registro disponível nesta janela.';tr.append(td);body.append(tr);}}
 async function refresh(){
  const g=++generation;$('status').textContent='Consultando fontes...';
- for(const id of ['meta','arrivals','journey','scroll','cta','radar','hotmart','sources','daily','visits'])$(id).replaceChildren();
+ for(const id of ['meta','arrivals','journey','scroll','cta','radar','hotmart','sources','daily','visits','site-metrics','site-scroll','site-recent'])$(id).replaceChildren();
  $('meta-note').textContent='';
  const selected=catalog?.campaigns.find(c=>c.id===$('campaign').value);
  if(!selected||!catalog){$('status').textContent='Selecione uma campanha vinculada.';return;}
  const portfolio=catalog.portfolio_id,account=catalog.account_id,product=catalog.product_key,campaign=selected.id;
+  $('site-diagnostics').hidden=product!=='trade-em-numeros';
  const params=new URLSearchParams({portfolio,account,product,campaign,days:$('days').value});
  try{
   const response=await fetch('/api/catalog-scope?'+params,{cache:'no-store'});
@@ -28,7 +29,29 @@ async function refresh(){
   if(ar?.available===true){
    for(const [label,key] of [['Requisições totais','total_requests'],['Histórico recuperado','historical_requests'],['Novas requisições','live_requests']])metric($('arrivals'),label,fmt(ar[key]));
   }else unavailable($('arrivals'));
-  const a=r.analytics;
+     const site=r.site_diagnostics;
+   if(site?.available===true&&site.scope==='unattributed_site_only'&&site.independent_of_paid_campaign===true){
+    const ss=site.summary||{};
+    for(const [label,value] of [
+     ['Visitas medidas sem campanha',fmt(ss.visits)],
+     ['CTA Ver oferta',fmt(ss.offer_click)],
+     ['Via barra fixa',fmt(ss.fixed_offer_click)],
+     ['Visitas com checkout',fmt(ss.checkout_click)],
+     ['Profundidade média',Number.isFinite(ss.avg_scroll)?ss.avg_scroll.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—'],
+     ['Profundidade máxima',Number.isFinite(ss.max_scroll)?ss.max_scroll+'%':'—'],
+     ['Barra fixa + rolagem ≥50%',fmt(ss.fixed_reached_50)],
+     ['Último checkout observado',ss.last_checkout_brt||'—']
+    ])metric($('site-metrics'),label,value);
+    for(const n of [5,10,25,30,40,50,75,90,100]){
+     const v=ss['scroll_'+n],line=document.createElement('div'),title=document.createElement('span'),value=document.createElement('span'),bar=document.createElement('div'),fill=document.createElement('div');
+     line.className='row';title.textContent='Rolagem '+n+'%';value.textContent=fmt(v)+' / '+fmt(ss.visits)+' · '+pct(v,ss.visits);line.append(title,value);
+     bar.className='bar';fill.style.width=ss.visits>0&&Number.isFinite(v)?Math.min(100,100*v/ss.visits)+'%':'0%';bar.append(fill);$('site-scroll').append(line,bar);
+    }
+    table('site-recent',(site.recent||[]).map(v=>[v.time_brt||'—',v.channel||'direto',fmt(v.max_scroll)+'%',v.fixed_offer_click?'Sim':'Não',v.checkout_click?'Sim':'Não']),5);
+   }else{
+    unavailable($('site-metrics'));table('site-recent',[],5);
+   }
+const a=r.analytics;
   if(a?.complete_aggregates===true&&a.portfolio_id===portfolio&&a.campaign===campaign){
    const s=a.summary;
    for(const [label,key] of [['Visitas com medição','visits'],['Ativo ≥10s','engaged_10'],['Ativo ≥30s','engaged_30'],['CTA oferta','offer_click'],['Clique checkout','checkout_click'],['Saída observada sem checkout','exit_without_checkout_observed'],['Saída rápida observada','quick_exit_observed'],['Sem clique no checkout','without_checkout_click']])metric($('journey'),label,fmt(s[key]));

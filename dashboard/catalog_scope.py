@@ -40,4 +40,10 @@ def report(portfolio,account,product_key,campaign_id,days,root):
         except Exception:result["errors"].append("Chegadas do servidor indisponíveis")
         finally:
             if conn:conn.close()
+        # Diagnóstico independente: nunca agrega visitas sem UTM à ADS202.
+        try:
+            from site_diagnostics import query as query_site
+            result["site_diagnostics"]=query_site(connect,start,days)
+        except Exception:
+            result["errors"].append("Diagnostico do site sem campanha indisponivel")
     return result
