@@ -22,7 +22,7 @@ async function refresh(){
   if(m?.available===true&&m.campaign_id===campaign&&m.summary){
    const s=m.summary;
    for(const [label,value] of [['Investimento',brl(s.spend)],['Impressões',fmt(s.impressions)],['Alcance',fmt(m.campaign_reach)],['Cliques no link',fmt(s.link_clicks)],['LPV Meta',fmt(s.landing_page_views)],['CTR',pct(s.link_clicks,s.impressions)],['CPC',brl(ratio(s.spend,s.link_clicks))],['CPM',brl(ratio(s.spend,s.impressions,1000))],['Frequência',Number.isFinite(ratio(s.impressions,m.campaign_reach))?ratio(s.impressions,m.campaign_reach).toFixed(2):'—']])metric($('meta'),label,value);
-   $('meta-note').textContent='Meta · '+m.range_text+' · cliques no link (não necessariamente cliques de saída). Janela distinta do Analytics.';
+   $('meta-note').textContent='Meta · '+m.range_text+' · cliques no link (não necessariamente cliques de saída). Janela distinta do Analytics.'+(m.summary_scope==='campaign'&&m.ad_breakdown_complete===false?' Total histórico da campanha, incluindo anúncios excluídos; detalhamento por criativo incompleto.':'');
   }else{unavailable($('meta'));$('meta-note').textContent='Consulta Meta indisponível para esta conta ou campanha.';}
   const ar=r.arrivals;
   if(ar?.available===true){

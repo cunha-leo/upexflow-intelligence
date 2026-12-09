@@ -145,6 +145,46 @@ def enrich_details(result, campaign_doc, daily_doc):
   pass
  return result
 
+def reconcile_trade_campaign_summary(result, campaign_doc):
+ """Use Meta's campaign total when deleted ads disappear from ad-level insights.
+
+ Per-ad rows are preserved as returned, never invented or reassigned. A missing,
+ conflicting, or wrong-campaign total is an error rather than a false zero.
+ """
+ rows=(campaign_doc or {}).get("data")
+ if not isinstance(rows,list) or len(rows)!=1:
+  raise ValueError("Missing campaign aggregate")
+ row=rows[0]
+ if not isinstance(row,dict) or str(row.get("campaign_id",""))!=result["campaign_id"] or row.get("impressions") is None:
+  raise ValueError("Mismatched or incomplete campaign aggregate")
+ impressions=_parse_number(row["impressions"],int)
+ clicks=_parse_number(row.get("inline_link_clicks",0),int)
+ spend=round(_parse_number(row.get("spend",0),float),2)
+ known=result["summary"]
+ if impressions<known["impressions"] or clicks<known["link_clicks"] or spend+0.011<known["spend"]:
+  raise ValueError("Campaign aggregate conflicts with ad report")
+ incomplete=(impressions!=known["impressions"] or clicks!=known["link_clicks"] or abs(spend-known["spend"])>0.011)
+ actions=row.get("actions")
+ lpv=None
+ if isinstance(actions,list):
+  values=[a for a in actions if isinstance(a,dict) and a.get("action_type")=="landing_page_view"]
+  if len(values)>1:raise ValueError("Duplicate campaign LPV action")
+  lpv=_parse_number(values[0].get("value"),int) if values else 0
+ elif impressions==0:lpv=0
+ known.update(impressions=impressions,link_clicks=clicks,spend=spend,landing_page_views=lpv)
+ result["summary_scope"]="campaign"
+ result["ad_breakdown_complete"]=not incomplete
+ try:
+  reach=_parse_number(row["reach"],int)
+  result["campaign_reach"]=reach if reach<=impressions else None
+ except (ValueError,KeyError,TypeError):
+  result["campaign_reach"]=None
+ if result.get("daily_impressions") and sum(x["impressions"] for x in result["daily_impressions"])!=impressions:
+  result["daily_impressions"]=None
+ if incomplete:
+  result["warning"]+=" Totais oficiais da campanha incluem anuncios excluidos ou nao presentes no detalhamento; sem atribuir valores a criativos desconhecidos."
+ return result
+
 def report(fetch=urlopen,clock=time.monotonic,force=False,campaign="mapa_criterio_v2_202612"):
  if campaign not in CAMPAIGNS:return {"available":False,"reason":"unknown_campaign"}
  return _report(fetch,clock,force,campaign,CAMPAIGNS[campaign],"MAPA")
@@ -181,15 +221,26 @@ def _report(fetch,clock,force,campaign,config,prefix):
   by_ad={**common,"level":"ad","fields":"ad_id,impressions,inline_link_clicks,reach,spend","limit":"100"}
   if campaign in ("mapa_criterio_t04_202612","ads202") or campaign.startswith("meta_"):by_ad["fields"]+=",actions"
   unique={**common,"level":"campaign","fields":"campaign_id,impressions,reach","limit":"10"}
+  if prefix=="TRADE":unique["fields"]+=",spend,inline_link_clicks,actions"
   daily={**common,"level":"ad","fields":"ad_id,date_start,impressions","time_increment":"1","limit":"500"}
-  # Optional queries are parallel and bounded; the primary report remains usable
-  # if the additional metrics are unavailable.
+  # For Trade the authoritative campaign aggregate is mandatory. Deleted ads
+  # may disappear from the ad-level response without erasing their historical spend.
+  # MAPA retains its existing ad-first behavior.
   with ThreadPoolExecutor(max_workers=3) as pool:
-   primary=pool.submit(_insights,fetch,token,campaign_id,by_ad,15)
-   reach_future=pool.submit(_optional_insights,fetch,token,campaign_id,unique)
-   daily_future=pool.submit(_optional_insights,fetch,token,campaign_id,daily)
-   result=normalize(primary.result(),now=now,campaign=campaign,scope_config=config)
-   enrich_details(result,reach_future.result(),daily_future.result())
+   if prefix=="TRADE":
+    primary=pool.submit(_insights,fetch,token,campaign_id,unique,15)
+    ads_future=pool.submit(_optional_insights,fetch,token,campaign_id,by_ad)
+    daily_future=pool.submit(_optional_insights,fetch,token,campaign_id,daily)
+    campaign_doc=primary.result()
+    result=normalize(ads_future.result() or {"data":[]},now=now,campaign=campaign,scope_config=config)
+    enrich_details(result,campaign_doc,daily_future.result())
+    reconcile_trade_campaign_summary(result,campaign_doc)
+   else:
+    primary=pool.submit(_insights,fetch,token,campaign_id,by_ad,15)
+    reach_future=pool.submit(_optional_insights,fetch,token,campaign_id,unique)
+    daily_future=pool.submit(_optional_insights,fetch,token,campaign_id,daily)
+    result=normalize(primary.result(),now=now,campaign=campaign,scope_config=config)
+    enrich_details(result,reach_future.result(),daily_future.result())
  except (OSError,ValueError,RuntimeError,HTTPError,URLError,TimeoutError,KeyError) as exc:
   # Never disclose request URLs, credentials, response bodies or buyer details.
   return {"available":False,"source_mode":"meta_api","reason":"read_failed",
