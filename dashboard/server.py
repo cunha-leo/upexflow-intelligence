@@ -357,6 +357,57 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(200,b'{"status":"ready"}',"application/json")
             except Exception:
                 return self.reply(503,b'{"status":"not_ready"}',"application/json")
+        if url.path == "/api/catalog":
+            from campaign_catalog import PRODUCTS, discover
+            q=parse_qs(url.query)
+            portfolio=q.get("portfolio",[""])[0]
+            product=next((p for p in PRODUCTS if p["portfolio_id"]==portfolio),None)
+            if not product:return self.reply(400,b'{"error":"invalid_portfolio"}',"application/json")
+            result=discover(product,DATA/"campaign-catalog")
+            return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+        if url.path == "/api/catalog-scope":
+            from catalog_scope import report
+            q=parse_qs(url.query)
+            try:
+                keys=tuple(q.get(k,[""])[0] for k in ("portfolio","account","product","campaign"))
+                days=int(q.get("days",["3"])[0])
+                result=report(*keys,days,DATA/"campaign-catalog")
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError):
+                return self.reply(400,b'{"error":"invalid_or_unassigned_scope"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"error":"scope_unavailable"}',"application/json")
+        if url.path == "/api/trade-scope":
+            from trade_scope import query, arrival_report
+            from portfolio_scope import resolve, LEONARDO
+            from meta_insights import trade_report
+            q = parse_qs(url.query)
+            try:
+                keys = tuple(q.get(k, [""])[0] for k in ("portfolio","account","product","campaign"))
+                scope = resolve(*keys)
+                if scope.portfolio_id != LEONARDO:
+                    raise ValueError("wrong portfolio")
+                since = q.get("since", ["2026-12-08T00:00:00-03:00"])[0]
+                days = int(q.get("days", ["3"])[0])
+                from datetime import datetime as dt_parse
+                if days not in (1,3,7,14) or dt_parse.fromisoformat(since).tzinfo is None:
+                    raise ValueError("invalid window")
+            except (ValueError, TypeError):
+                return self.reply(400,b'{"error":"invalid_scope"}',"application/json")
+            result = {"portfolio_id":scope.portfolio_id,"campaign":scope.campaign_key,"meta":None,"analytics":None,"arrivals":None,"errors":[]}
+            try:
+                result["meta"] = trade_report()
+            except Exception:
+                result["errors"].append("Meta indisponivel")
+            try:
+                result["analytics"] = query(*keys,since,days)
+            except Exception:
+                result["errors"].append("Analytics indisponivel")
+            try:
+                result["arrivals"] = arrival_report(*keys,since,days)
+            except Exception:
+                result["errors"].append("Contagem do servidor indisponivel")
+            return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
         if url.path == "/api/campaign-scope":
             q=parse_qs(url.query)
             campaign=q.get("campaign",[""])[0]
@@ -472,7 +523,7 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(503,b'{"error":"Relatorio temporariamente indisponivel"}',"application/json")
         if url.path == "/favicon.ico":
             return self.reply(204,b"","image/x-icon")
-        files={"/":"index.html","/app.js":"app.js","/style.css":"style.css","/campaign-lab.js":"campaign-lab.js","/workspace.js":"workspace.js","/creative-library.js":"creative-library.js","/experiment-journal.js":"experiment-journal.js","/ai-agent.js":"ai-agent.js"}
+        files={"/trade.html":"trade.html","/trade.js":"trade.js","/":"index.html","/app.js":"app.js","/style.css":"style.css","/campaign-lab.js":"campaign-lab.js","/workspace.js":"workspace.js","/creative-library.js":"creative-library.js","/experiment-journal.js":"experiment-journal.js","/ai-agent.js":"ai-agent.js"}
         f=files.get(url.path)
         if not f: return self.reply(404,b"Not found","text/plain")
         path=HERE / f

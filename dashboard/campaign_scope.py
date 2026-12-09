@@ -65,31 +65,39 @@ def query_campaign(campaign, since, days):
         raise ValueError("Timezone obrigatório")
 
     xcodes = ["ma" + ad_id for ad_id in CAMPAIGN_ADS[campaign]]
-    conn = _db_connect()
+    return _query_campaign(campaign, dt, days, xcodes, 9097865, _db_connect)
+
+
+def _query_campaign(campaign, dt, days, xcodes, product_id, connect, *, ad_ids=None, aliases=None):
+    conn = connect()
     try:
         conn.set_session(readonly=True, autocommit=False)
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("SET LOCAL statement_timeout = '8500ms'")
+            # Preserve legacy queries; discovered campaigns require both
+            # a verified campaign alias and a verified ad ID in the same product.
+            where = "campaign = %s" if ad_ids is None else "campaign = ANY(%s::text[]) AND creative = ANY(%s::text[])"
+            params = (campaign,dt,days) if ad_ids is None else (list(aliases or [campaign]),list(ad_ids),dt,days)
             cur.execute(
                 """
                 SELECT visit_id::text AS visit_id, event, channel, campaign,
                        creative, slot, device, scroll_percent, active_ms,
                        landing_version, happened_at
                 FROM public.analytics_events
-                WHERE campaign = %s
+                WHERE """ + where + """
                   AND happened_at >= GREATEST(%s::timestamptz,
                                                NOW() - (%s::int * interval '1 day'))
                 ORDER BY happened_at ASC, id ASC
                 LIMIT 20001
                 """,
-                (campaign, dt, days),
+                params,
             )
             events = cur.fetchall()
             cur.execute(
                 """
                 SELECT event_type, xcod AS origin_code, COUNT(*)::int AS events
                 FROM public.analytics_hotmart_events
-                WHERE product_id = 9097865
+                WHERE product_id = %s
                   AND xcod = ANY(%s::text[])
                   AND occurred_at >= GREATEST(%s::timestamptz,
                                                NOW() - (%s::int * interval '1 day'))
@@ -97,9 +105,58 @@ def query_campaign(campaign, since, days):
                 ORDER BY events DESC
                 LIMIT 100
                 """,
-                (xcodes, dt, days),
+                (product_id, xcodes, dt, days),
             )
             hotmart = cur.fetchall()
+            unattributed_context, unattributed_by_variant = {}, []
+            if product_id == 9097865:
+                # Separate diagnostics: never merge unattributed traffic into this campaign.
+                cur.execute(
+                    """
+                    SELECT
+                      COUNT(DISTINCT visit_id) FILTER (WHERE event='page_view')::int AS visits,
+                      COUNT(DISTINCT visit_id) FILTER (WHERE event='checkout_click')::int AS checkout_visits,
+                      COUNT(DISTINCT visit_id) FILTER (WHERE event='scroll_start')::int AS scroll_started
+                    FROM public.analytics_events
+                    WHERE campaign = ''
+                      AND happened_at >= GREATEST(%s::timestamptz,
+                                                   NOW() - (%s::int * interval '1 day'))
+                    """,
+                    (dt, days),
+                )
+                unattributed_context = dict(cur.fetchone())
+                # These measurements are explicitly excluded from the selected ad campaign.
+                cur.execute(
+                    """
+                    SELECT
+                      CASE
+                        WHEN landing_version LIKE 'mapa-lp-appfirst-%%' THEN 'previsualizacao'
+                        WHEN landing_version LIKE 'mapa-appfirst-%%' THEN 'oficial_compacta'
+                        ELSE 'outras_versoes'
+                      END AS page_group,
+                      COUNT(DISTINCT visit_id) FILTER (WHERE event='page_view')::int AS visits,
+                      COUNT(DISTINCT visit_id) FILTER (WHERE event='checkout_click')::int AS checkout_visits,
+                      COUNT(*) FILTER (WHERE event='checkout_click')::int AS checkout_events,
+                      COUNT(*) FILTER (WHERE event='checkout_click'
+                                       AND happened_at >= NOW()-interval '1 hour')::int AS checkout_last_hour,
+                      COUNT(DISTINCT visit_id) FILTER (WHERE event='scroll_start')::int AS scroll_started,
+                      COUNT(DISTINCT visit_id) FILTER (WHERE event='scroll_25')::int AS scroll_25,
+                      COUNT(DISTINCT visit_id) FILTER (WHERE event='scroll_50')::int AS scroll_50,
+                      COUNT(DISTINCT visit_id) FILTER (WHERE event='scroll_75')::int AS scroll_75,
+                      COUNT(DISTINCT visit_id) FILTER (WHERE event='scroll_100')::int AS scroll_100,
+                      TO_CHAR(MAX(happened_at) FILTER (WHERE event='checkout_click')
+                              AT TIME ZONE 'America/Sao_Paulo','DD/MM HH24:MI:SS') AS last_checkout_brt
+                    FROM public.analytics_events
+                    WHERE campaign = ''
+                      AND happened_at >= GREATEST(%s::timestamptz,
+                                                   NOW() - (%s::int * interval '1 day'))
+                    GROUP BY page_group
+                    ORDER BY checkout_events DESC, visits DESC
+                    LIMIT 5
+                    """,
+                    (dt, days),
+                )
+                unattributed_by_variant = [dict(row) for row in cur.fetchall()]
         conn.commit()
     except Exception:
         conn.rollback()
@@ -127,12 +184,16 @@ def query_campaign(campaign, since, days):
                 "landing_version": event.get("landing_version") or "",
                 "app_interest_click": 0,
                 "scroll_100": 0,
+                "offer_click": 0,
                 "max_scroll": 0,
                 "max_active_ms": 0,
                 "checkout_click": 0,
                 "exit_seen": 0,
                 "engaged_10": 0,
                 "engaged_30": 0,
+                "scroll_start": 0,
+                "scroll_5": 0,
+                "scroll_10": 0,
                 "scroll_25": 0,
                 "scroll_50": 0,
                 "scroll_75": 0,
@@ -149,8 +210,9 @@ def query_campaign(campaign, since, days):
             row["arrived"] = 1
         if event_name in (
             "checkout_click", "page_exit", "engaged_10", "engaged_30",
+            "scroll_start", "scroll_5", "scroll_10",
             "scroll_25", "scroll_50", "scroll_75", "scroll_90",
-            "scroll_100", "app_interest_click",
+            "scroll_100", "app_interest_click", "offer_click",
         ):
             row[{"page_exit": "exit_seen"}.get(event_name, event_name)] = 1
         row["max_scroll"] = max(row["max_scroll"], int(event.get("scroll_percent") or 0))
@@ -173,6 +235,7 @@ def query_campaign(campaign, since, days):
                 and visit["max_scroll"] < 25
                 and not visit["checkout_click"]
                 and not visit["app_interest_click"]
+                and not visit["offer_click"]
             )
         )
 
@@ -181,10 +244,17 @@ def query_campaign(campaign, since, days):
         "quick_exit_observed": sum(visit["quick_exit"] for visit in good),
     }
     for key in (
-        "engaged_10", "engaged_30", "scroll_25", "scroll_50", "scroll_75",
+        "engaged_10", "engaged_30", "scroll_start", "scroll_5", "scroll_10", "scroll_25", "scroll_50", "scroll_75",
         "scroll_90", "scroll_100", "app_interest_click", "checkout_click", "exit_seen",
     ):
         summary[key] = sum(visit[key] for visit in good)
+
+    if product_id == 4083679 or ad_ids is not None:
+        for threshold in (5, 10, 25, 30, 40, 50, 75, 90, 100):
+            summary["scroll_" + str(threshold)] = sum(v["max_scroll"] >= threshold for v in good)
+        summary["offer_click"] = sum(v["offer_click"] for v in good)
+        summary["without_checkout_click"] = sum(not v["checkout_click"] for v in good)
+        summary["exit_without_checkout_observed"] = sum(bool(v["exit_seen"] and not v["checkout_click"]) for v in good)
 
     by_source = defaultdict(lambda: {"visits": 0, "checkout_click": 0, "scroll_50": 0})
     daily = defaultdict(lambda: {"visits": 0, "checkout_click": 0})
@@ -226,6 +296,7 @@ def query_campaign(campaign, since, days):
     versions = defaultdict(
         lambda: {
             "visits": 0, "app_interest_click": 0, "checkout_click": 0,
+            "scroll_start": 0, "scroll_5": 0, "scroll_10": 0,
             "scroll_25": 0, "scroll_50": 0, "scroll_75": 0,
             "scroll_90": 0, "scroll_100": 0,
         }
@@ -234,7 +305,7 @@ def query_campaign(campaign, since, days):
         version = versions[visit["landing_version"] or "unknown"]
         version["visits"] += 1
         for key in (
-            "app_interest_click", "checkout_click", "scroll_25", "scroll_50",
+            "app_interest_click", "checkout_click", "scroll_start", "scroll_5", "scroll_10", "scroll_25", "scroll_50",
             "scroll_75", "scroll_90", "scroll_100",
         ):
             version[key] += visit[key]
@@ -244,7 +315,7 @@ def query_campaign(campaign, since, days):
     counts = Counter()
     for event in events:
         if event["visit_id"] in accepted and event["event"] in (
-            "section_view", "checkout_click", "app_interest_click", "theme_view",
+            "section_view", "checkout_click", "app_interest_click", "theme_view", "offer_click", "cta_click",
         ):
             key = (
                 event["event"], event.get("slot") or "",
@@ -269,6 +340,8 @@ def query_campaign(campaign, since, days):
     now = datetime.now(timezone.utc).isoformat()
     return {
         "conversion_radar": radar,
+        "unattributed_context": unattributed_context,
+        "unattributed_by_variant": unattributed_by_variant,
         "by_version": [
             {"landing_version": key, **value} for key, value in versions.items()
         ],
