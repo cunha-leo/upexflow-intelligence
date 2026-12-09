@@ -38,3 +38,6 @@ QA real da imagem R3 em container temporário, removido após teste: catálogo M
 - deploy/catalog-r3-qa.sh (QA read-only, sem publicar)
 - Backups privados /root/deploy/backups/analytics-before-dynamic-r2-20261208.json e trade-proxy-before-dynamic-r2-20261208.json.
 - main = produção, develop = homologação. Preservar as branches e imagens anteriores até a homologação final. Histórico de campanhas no catálogo não equivale à retenção indefinida de eventos brutos.
+
+## Prévia isolada Trade Natal — 08/12/2026
+- Existe prévia local (não publicada) na branch feature/trade-natal-2026. Consulte docs/TRADE-NATAL-20261208-PREVIA.md para escopo, QA, checkout e bloqueios de preço/EasyPanel. Esta referência não altera o status de produção nem libera deploy.
