@@ -13,6 +13,7 @@ async function refresh(){
  if(!selected||!catalog){$('status').textContent='Selecione uma campanha vinculada.';return;}
  const portfolio=catalog.portfolio_id,account=catalog.account_id,product=catalog.product_key,campaign=selected.id;
   $('site-diagnostics').hidden=product!=='trade-em-numeros';
+  $('campaign-journey').hidden=product==='trade-em-numeros';
  const params=new URLSearchParams({portfolio,account,product,campaign,days:$('days').value});
  try{
   const response=await fetch('/api/catalog-scope?'+params,{cache:'no-store'});
