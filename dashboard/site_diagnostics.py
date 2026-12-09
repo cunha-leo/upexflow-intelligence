@@ -72,3 +72,40 @@ ORDER BY started_at DESC LIMIT 8
         }
     finally:
         conn.close()
+
+def query_campaign_coverage(connect, since, days, aliases):
+    """Read-only, campaign-only count of client event IDs with incomplete page_view."""
+    if days not in (1, 3, 7, 14) or since.tzinfo is None or not aliases:
+        raise ValueError("Invalid campaign diagnostics scope")
+    safe = [x for x in aliases if isinstance(x, str) and x and len(x) <= 128]
+    if len(safe) != len(aliases):
+        raise ValueError("Invalid campaign alias")
+    conn = connect()
+    try:
+        conn.set_session(readonly=True, autocommit=False)
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute("SET LOCAL statement_timeout = '3500ms'")
+            cur.execute("""
+                WITH observed AS (
+                    SELECT visit_id,
+                           MAX((event='page_view')::int) AS entered,
+                           MAX((event='page_exit')::int) AS exited,
+                           MAX((event='checkout_click')::int) AS checkout
+                    FROM public.analytics_events
+                    WHERE campaign = ANY(%s::text[])
+                      AND happened_at >= GREATEST(%s::timestamptz, NOW()-(%s::int*interval '1 day'))
+                    GROUP BY visit_id
+                )
+                SELECT
+                    COUNT(*)::int AS event_ids,
+                    COALESCE(SUM(entered),0)::int AS page_views,
+                    COALESCE(SUM((exited=1 AND entered=0)::int),0)::int AS orphan_exits,
+                    COALESCE(SUM((checkout=1)::int),0)::int AS checkout_ids
+                FROM observed
+            """, (safe, since, days))
+            result = dict(cur.fetchone())
+        conn.commit()
+        return {"available": True, "scope": "selected_campaign", "event_counts_not_people": True,
+                "window_days": days, "summary": result}
+    finally:
+        conn.close()

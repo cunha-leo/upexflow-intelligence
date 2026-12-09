@@ -3,17 +3,24 @@ const $=id=>document.getElementById(id), fmt=x=>Number.isFinite(x)?x.toLocaleStr
 const ratio=(a,b,k=1)=>Number.isFinite(a)&&Number.isFinite(b)&&b>0?k*a/b:null;
 let generation=0,catalogGeneration=0, catalog=null;
 function metric(root,label,value){const b=document.createElement('div');b.className='metric';const s=document.createElement('span'),v=document.createElement('strong');s.textContent=label;v.textContent=value;b.append(s,v);root.append(b);}
+function updateJourneyView(){
+ const trade=catalog?.product_key==='trade-em-numeros';
+ $('journey-view-controls').hidden=!trade;
+ const showDirect=trade&&$('journey-view').value==='unattributed';
+ $('site-diagnostics').hidden=!showDirect;
+ $('campaign-journey').hidden=showDirect;
+}
 function unavailable(el){el.replaceChildren();const p=document.createElement('p');p.className='warn';p.textContent='Fonte indisponível ou não conectada.';el.append(p);}
 function table(id,rows,cols){const body=$(id);body.replaceChildren();for(const values of rows){const tr=document.createElement('tr');for(const value of values){const td=document.createElement('td');td.textContent=value??'—';tr.append(td);}body.append(tr);}if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols;td.textContent='Nenhum registro disponível nesta janela.';tr.append(td);body.append(tr);}}
 async function refresh(){
  const g=++generation;$('status').textContent='Consultando fontes...';
- for(const id of ['meta','arrivals','journey','scroll','cta','radar','hotmart','sources','daily','visits','site-metrics','site-scroll','site-recent'])$(id).replaceChildren();
+ for(const id of ['meta','arrivals','journey','scroll','cta','radar','hotmart','sources','daily','visits','site-metrics','site-scroll','site-recent','campaign-coverage'])$(id).replaceChildren();
  $('meta-note').textContent='';
+ $('campaign-coverage-note').textContent='';
  const selected=catalog?.campaigns.find(c=>c.id===$('campaign').value);
  if(!selected||!catalog){$('status').textContent='Selecione uma campanha vinculada.';return;}
  const portfolio=catalog.portfolio_id,account=catalog.account_id,product=catalog.product_key,campaign=selected.id;
-  $('site-diagnostics').hidden=product!=='trade-em-numeros';
-  $('campaign-journey').hidden=product==='trade-em-numeros';
+  updateJourneyView();
  const params=new URLSearchParams({portfolio,account,product,campaign,days:$('days').value});
  try{
   const response=await fetch('/api/catalog-scope?'+params,{cache:'no-store'});
@@ -52,7 +59,15 @@ async function refresh(){
    }else{
     unavailable($('site-metrics'));table('site-recent',[],5);
    }
-const a=r.analytics;
+const cover=r.ads_coverage;
+ if(cover?.available===true&&cover.scope==='selected_campaign'&&cover.event_counts_not_people===true){
+  const cs=cover.summary||{};
+  for(const [label,value] of [['Identificadores com eventos da campanha',fmt(cs.event_ids)],['Com entrada (page_view)',fmt(cs.page_views)],['Saída sem entrada correspondente',fmt(cs.orphan_exits)],['Com clique checkout',fmt(cs.checkout_ids)]])metric($('campaign-coverage'),label,value);
+  $('campaign-coverage-note').textContent='Eventos de saída sem entrada indicam medição incompleta. Identificadores não equivalem a pessoas; não é possível reconstruir rolagem ou cliques que não foram registrados.';
+ }else{
+  $('campaign-coverage-note').textContent='Cobertura detalhada dos eventos da campanha indisponível nesta janela.';
+ }
+ const a=r.analytics;
   if(a?.complete_aggregates===true&&a.portfolio_id===portfolio&&a.campaign===campaign){
    const s=a.summary;
    for(const [label,key] of [['Visitas com medição','visits'],['Ativo ≥10s','engaged_10'],['Ativo ≥30s','engaged_30'],['CTA oferta','offer_click'],['Clique checkout','checkout_click'],['Saída observada sem checkout','exit_without_checkout_observed'],['Saída rápida observada','quick_exit_observed'],['Sem clique no checkout','without_checkout_click']])metric($('journey'),label,fmt(s[key]));
@@ -104,6 +119,7 @@ async function syncCatalog({keep=true}={}){
 }
 $('portfolio').addEventListener('change',()=>{catalog=null;++generation;$('campaign').replaceChildren();$('campaign').disabled=true;refresh();syncCatalog({keep:false});});
 $('campaign').addEventListener('change',()=>{const chosen=catalog?.campaigns.find(c=>c.id===$('campaign').value);$('campaign-stamp').textContent=chosen?.name||'Sem campanha';refresh();});
+$('journey-view').addEventListener('change',updateJourneyView);
 $('days').addEventListener('change',refresh);$('refresh').addEventListener('click',()=>syncCatalog());$('catalog-refresh').addEventListener('click',()=>syncCatalog());
 const initial=new URLSearchParams(location.search).get('portfolio');if(initial==='1626300369207995')$('portfolio').value=initial;
 syncCatalog();setInterval(()=>{if(document.visibilityState==='visible'&&!$('catalog-refresh').disabled)syncCatalog();},120000);

@@ -46,4 +46,9 @@ def report(portfolio,account,product_key,campaign_id,days,root):
             result["site_diagnostics"]=query_site(connect,start,days)
         except Exception:
             result["errors"].append("Diagnostico do site sem campanha indisponivel")
+        try:
+            from site_diagnostics import query_campaign_coverage
+            result["ads_coverage"] = query_campaign_coverage(connect, start, days, aliases)
+        except Exception:
+            result["errors"].append("Cobertura de eventos da campanha indisponivel")
     return result
