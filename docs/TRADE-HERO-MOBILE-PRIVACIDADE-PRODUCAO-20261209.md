@@ -29,3 +29,13 @@
 - O relatório original Intelligence tinha 25 cliques no link na Meta, 17 requisições HTTP atribuídas e 1 visita com medição de comportamento, com 2% de rolagem e nenhum checkout nessa visita. Isso NÃO prova que ninguém clicou no checkout; apenas 1 sessão estava mensurável.
 - Eventos anteriores não são retroativos. Validar métricas com novas visitas reais após a publicação.
 - Se a comparação de referência R$ 49,90 não puder ser comprovada, remover essa afirmação, preservando o valor promocional real de R$ 19,90.
+
+## Ajuste adicional homologado e publicado — compactação do hero mobile (09/12/2026)
+- Pedido: reduzir suavemente espaços do primeiro bloco para antecipar o mockup sem perder leitura, urgência de Natal, preço e CTA.
+- CSS exclusivamente mobile, `trade-mobile-first-fold-compact-v2`: espaçamento vertical de navegação e título, padding inicial do hero, margens de card promocional e seus elementos; mantém imagens, mensagem, links, scripts e desktop anteriores.
+- Prévia Chrome 360 px: mockup passou de **y=441** para **y=388** (-53 px); 390 px: **y=388** para **y=349** (-39 px). Na primeira tela permanece íntegro e chama para continuação da página.
+- Produção alterada no serviço existente `projects_upexflow_external-trade-landing` (EasyPanel/Swarm), atualizando **apenas HTML** via imagem derivada da anterior: `easypanel/projects_upexflow/external-trade-landing:trade-mobile-hero-compact-20261209-r2`; versão de rollback: `easypanel/projects_upexflow/external-trade-landing:trade-mobile-hero-footer-20261209-r1`.
+- SHA256 verificado do HTML na imagem e na URL pública: `7686e5374f6ed350100ee102c80f614d9b18e0a8952aeb64d736b56849297996`. HTTP 200 e /healthz saudável, config/Env/Secrets/Volumes/Replicas preservados, rollout start-first com rollback.
+- Testes **após publicação** em https://trade.pressopen.digital/ com Chrome 360/390/1440: mockup y=388/349, sem overflow nem popup; `checkout_click` emitido e navegação Hotmart identificada, `scroll_100` observado, Pixel não iniciado sem autorização, opt-out persistido após recarga, sem erros JS. Interceptação de eventos e checkout em QA: nenhum evento de teste persistido, nenhuma compra iniciada.
+- A captura antiga apresentada pelo proprietário ainda mostrava o HTML anterior. Nova versão pública confirmada por SHA em requisição HTTP; para visualização sem cache usar `https://trade.pressopen.digital/?v=compact-r2`.
+- Atenção comercial preservada: preço de referência R$ 49,90 foi fornecido pelo proprietário e ainda requer comprovação da prática anterior; o lançamento atual da Hotmart permanece R$ 19,90.
