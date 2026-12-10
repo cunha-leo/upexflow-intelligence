@@ -23,7 +23,12 @@ T03_ADS = [
 ]
 CAMPAIGN_T04 = "mapa_criterio_t04_202612"
 T04_ADS = ["120253025799700503", "120253025774020503"]
-CAMPAIGN_ADS = {CAMPAIGN_T02: T02_ADS, CAMPAIGN_T03: T03_ADS, CAMPAIGN_T04: T04_ADS}
+CAMPAIGN_T05_BR = "mapa_criterio_t05_br_202612"
+T05_BR_ADS = ["120253103353010503", "120253103343250503"]
+CAMPAIGN_T05_ES = "mapa_criterio_t05_latam_202612"
+T05_ES_ADS = ["120253103368230503", "120253103375560503"]
+CAMPAIGN_ADS = {CAMPAIGN_T02: T02_ADS, CAMPAIGN_T03: T03_ADS, CAMPAIGN_T04: T04_ADS,
+                CAMPAIGN_T05_BR: T05_BR_ADS, CAMPAIGN_T05_ES: T05_ES_ADS}
 VALID = re.compile(r"^[A-Za-z0-9_.-]{2,100}$")
 
 
@@ -64,8 +69,9 @@ def query_campaign(campaign, since, days):
     if dt.tzinfo is None:
         raise ValueError("Timezone obrigatório")
 
-    xcodes = ["ma" + ad_id for ad_id in CAMPAIGN_ADS[campaign]]
-    return _query_campaign(campaign, dt, days, xcodes, 9097865, _db_connect)
+    xcodes = [("ml" if campaign == CAMPAIGN_T05_ES else "ma") + ad_id for ad_id in CAMPAIGN_ADS[campaign]]
+    product_id = 9205660 if campaign == CAMPAIGN_T05_ES else 9097865
+    return _query_campaign(campaign, dt, days, xcodes, product_id, _db_connect)
 
 
 def _query_campaign(campaign, dt, days, xcodes, product_id, connect, *, ad_ids=None, aliases=None):

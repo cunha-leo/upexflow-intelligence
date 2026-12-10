@@ -4,20 +4,23 @@ const $ = id => document.getElementById(id);
 const T02_START='2026-12-03T08:10';
 const T04_START='2026-12-07T00:00';
 const T04='mapa_criterio_t04_202612';
+const T05_START='2026-12-10T17:40';
+const T05_BR='mapa_criterio_t05_br_202612';
+const T05_ES='mapa_criterio_t05_latam_202612';
 const T03_START='2026-12-04T19:30';
 const T03='mapa_criterio_t03_202612';
 const T02='mapa_criterio_v2_202612';
-const campaignAds={ [T02]:['120252960922250503','120252961125870503','120252961225530503','120252961190100503'],[T03]:['120252999997120503','120253000388110503'],[T04]:['120253025799700503','120253025774020503']};
-const campaignStart=key=>key===T04?T04_START:key===T03?T03_START:T02_START;
+const campaignAds={ [T02]:['120252960922250503','120252961125870503','120252961225530503','120252961190100503'],[T03]:['120252999997120503','120253000388110503'],[T04]:['120253025799700503','120253025774020503'],[T05_BR]:['120253103353010503','120253103343250503'],[T05_ES]:['120253103368230503','120253103375560503']};
+const campaignStart=key=>key===T05_BR||key===T05_ES?T05_START:key===T04?T04_START:key===T03?T03_START:T02_START;
 const CAMPAIGN_PREFERENCE_KEY='upexflow.intelligence.mapa.campaign.v1';
-const persistedCampaigns=new Set([T02,T03,T04]);
+const persistedCampaigns=new Set([T02,T03,T04,T05_BR,T05_ES]);
 // Store only a valid campaign key, never a cached metrics snapshot or arbitrary URL input.
 function preferredCampaign(){
   try {
     const saved=localStorage.getItem(CAMPAIGN_PREFERENCE_KEY);
     if(persistedCampaigns.has(saved))return saved;
   } catch (_) { /* Private browsing/storage blocked: use deterministic default. */ }
-  return T04;
+  return T05_BR;
 }
 function rememberCampaign(campaign){
   if(!persistedCampaigns.has(campaign))return;
@@ -26,6 +29,8 @@ function rememberCampaign(campaign){
 const state = { data:null, scopeData:null, campaign:'mapa_criterio_v2_202612', since:'2026-12-03T08:10', group:'all', query:'', busy:false, loadedKey:null, scopeStale:false, scopeAsOf:null, metaAuthorization:null, retryPending:false };
 const knownCampaigns = {
  'mapa_criterio_t04_202612':'T04 · Tráfego LPV · C12 / C13',
+ [T05_BR]:'T05 · Brasil · LPV · Clayton / Apresentadora',
+ [T05_ES]:'T05 · LATAM · Purchase · Clayton ES / Presentadora ES',
  '120252914026030503':'MAPA | Brasil | Vendas | C10+C10-B | T01',
  'mapa_criterio_v2_202612':'T02 · Vendas · V2-C / G / H / I',
  'mapa_criterio_t03_202612':'T03 · Alcance · Sofia / Skyo'
@@ -33,6 +38,10 @@ const knownCampaigns = {
 const knownAds = {
  '120253025799700503':'C12 · Carrossel MAPA V2',
  '120253025774020503':'C13 · Clayton',
+ '120253103353010503':'T05 BR · Clayton',
+ '120253103343250503':'T05 BR · Apresentadora',
+ '120253103368230503':'T05 LATAM · Clayton ES',
+ '120253103375560503':'T05 LATAM · Presentadora ES',
  '120252914026040503':'C10 — Escolha sua IA com critério',
  '120252960922250503':'V2-C · Mesmo Pedido',
  '120252961125870503':'V2-G · Clayton',
@@ -142,7 +151,7 @@ function renderMeta(){
   if(meta.source_mode==='meta_api')return meta.campaign===state.campaign && (campaignAds[state.campaign]||[]).includes(String(item.ad_id));
   if(state.campaign===T02)return /(?:\bT02\b|\bV2-[CGHI]\b)/i.test(n) && !/\bT03\b/i.test(n);
   if(state.campaign===T03)return /\bT03\b/i.test(n);
-  if(state.campaign===T04)return false;
+  if(state.campaign===T04||state.campaign===T05_BR||state.campaign===T05_ES)return false;
   return n.includes(state.campaign);
  }):allRows;
  const summary=scoped()?{
@@ -190,7 +199,7 @@ function renderMeta(){
   const best=meta.granularity!=='campaigns' && numeric(item.ctr)>=3 && item.group!=='Alcance';
   const group=item.group==='Alcance'?'Alcance':item.group;
   return '<tr>'+
-   '<td><div class="name-main">'+esc(item.name)+'</div><div class="name-sub"><span class="tag">'+esc(group)+'</span>'+(state.campaign===T04?' <span class="tag">LPV: '+(Number.isFinite(item.landing_page_views)?fmt(item.landing_page_views):'N/D')+'</span>':'')+'</div></td>'+
+   '<td><div class="name-main">'+esc(item.name)+'</div><div class="name-sub"><span class="tag">'+esc(group)+'</span>'+([T04,T05_BR,T05_ES].includes(state.campaign)?' <span class="tag">LPV: '+(Number.isFinite(item.landing_page_views)?fmt(item.landing_page_views):'N/D')+'</span>':'')+'</div></td>'+
    '<td><span class="tag '+(item.status==='active'?'green':'')+'">'+esc(({active:'Ativo',paused:'Pausado',pending:'Preparando'}[item.status]||'Não consultada'))+'</span></td>'+
    '<td class="number">'+fmt(item.impressions)+'</td>'+
    '<td class="number">'+fmt(item.link_clicks)+'</td>'+
@@ -449,7 +458,7 @@ function renderAcquisition(){
  const s=getSummary(),ready=Boolean(state.scopeData?.complete_aggregates),rows=valid?meta.rows||[]:[];
  const impressions=valid?rows.reduce((a,r)=>a+numeric(r.impressions),0):null,clicks=valid?rows.reduce((a,r)=>a+numeric(r.link_clicks),0):null;
  const lpv=valid&&Number.isFinite(meta.summary?.landing_page_views)?meta.summary.landing_page_views:null;
- const stages=[['Impressões',impressions],['Cliques no link',clicks],...(state.campaign===T04?[['Visualizações da landing (Meta LPV)',lpv]]:[]),['Chegadas à landing',ready?numeric(s.visits):null],['Visitas com clique no checkout',ready?numeric(s.checkout_click):null]];
+ const stages=[['Impressões',impressions],['Cliques no link',clicks],...([T04,T05_BR,T05_ES].includes(state.campaign)?[['Visualizações da landing (Meta LPV)',lpv]]:[]),['Chegadas à landing',ready?numeric(s.visits):null],['Visitas com clique no checkout',ready?numeric(s.checkout_click):null]];
  renderOutsideCampaign();
  renderCampaignVersionMonitor();
  setHTML('acquisition-funnel',stages.map(([label,v])=>'<div class="acq-row"><span>'+esc(label)+'</span><strong>'+(v===null?'—':fmt(v))+'</strong><div class="acq-track"><i style="width:'+(v!==null&&impressions>0?Math.min(100,v/impressions*100):0)+'%"></i></div></div>').join('')+'<div class="footnote">Compras atribuídas: consulte os eventos Hotmart vinculados. Notificações não equivalem automaticamente a transações únicas.</div>');

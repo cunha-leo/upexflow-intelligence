@@ -22,5 +22,5 @@ class ContextTests(unittest.TestCase):
             self.assertNotIn("do-not-share",json.dumps(radar))
             self.assertNotIn("private",json.dumps(radar))
             self.assertNotIn("visit_id",json.dumps(d["analytics"]))
-            self.assertEqual({r["campaign"] for r in d["campaign_history"]},{"mapa_criterio_v2_202612","mapa_criterio_t03_202612","mapa_criterio_t04_202612"})
+            self.assertEqual({r["campaign"] for r in d["campaign_history"]},{"mapa_criterio_v2_202612","mapa_criterio_t03_202612","mapa_criterio_t04_202612","mapa_criterio_t05_br_202612","mapa_criterio_t05_latam_202612"})
             with self.assertRaises(ValueError):context(root,"other",c,s,7,lambda k:{},lambda k:(a,0))

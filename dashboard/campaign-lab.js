@@ -69,7 +69,7 @@ let busy=false;
 $("lab-cross").addEventListener("click",async()=>{
  if(busy)return;busy=true;lockFilters(true);crossData=null;$("lab-cross-chart").innerHTML="";$("lab-cross-state").textContent="Consultando os três recortes…";
  const days=$("lab-days").value,dimension=$("lab-dimension").value,dimensionLabel=$("lab-dimension").selectedOptions[0].textContent;
- const entries=[{key:"mapa_criterio_v2_202612",label:"T02"},{key:"mapa_criterio_t03_202612",label:"T03"},{key:"mapa_criterio_t04_202612",label:"T04"}];
+ const entries=[{key:"mapa_criterio_v2_202612",label:"T02"},{key:"mapa_criterio_t03_202612",label:"T03"},{key:"mapa_criterio_t04_202612",label:"T04"},{key:"mapa_criterio_t05_br_202612",label:"T05 Brasil"},{key:"mapa_criterio_t05_latam_202612",label:"T05 LATAM"}];
  try{
   for(const e of entries){
    try{
