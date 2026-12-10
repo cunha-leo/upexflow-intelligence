@@ -250,6 +250,12 @@ def _query_campaign(campaign, dt, days, xcodes, product_id, connect, *, ad_ids=N
         summary[key] = sum(visit[key] for visit in good)
 
     if product_id == 4083679 or ad_ids is not None:
+        # Observed depth, including movements below the first 5% bucket.
+        # Only page_view-backed visits are eligible; orphan exits stay excluded.
+        summary["max_scroll_percent"] = max((v["max_scroll"] for v in good), default=0)
+        summary["avg_scroll_percent"] = round(
+            sum(v["max_scroll"] for v in good) / len(good), 1
+        ) if good else 0.0
         for threshold in (5, 10, 25, 30, 40, 50, 75, 90, 100):
             summary["scroll_" + str(threshold)] = sum(v["max_scroll"] >= threshold for v in good)
         summary["offer_click"] = sum(v["offer_click"] for v in good)

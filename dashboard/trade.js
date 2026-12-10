@@ -72,6 +72,11 @@ const cover=r.ads_coverage;
    const s=a.summary;
    for(const [label,key] of [['Visitas com medição','visits'],['Ativo ≥10s','engaged_10'],['Ativo ≥30s','engaged_30'],['CTA oferta','offer_click'],['Clique checkout','checkout_click'],['Saída observada sem checkout','exit_without_checkout_observed'],['Saída rápida observada','quick_exit_observed'],['Sem clique no checkout','without_checkout_click']])metric($('journey'),label,fmt(s[key]));
    metric($('journey'),'Taxa de clique no checkout',pct(s.checkout_click,s.visits));
+   if(product==='trade-em-numeros'){
+    metric($('journey'),'Iniciaram a rolagem',fmt(s.scroll_start)+' / '+fmt(s.visits));
+    metric($('journey'),'Maior profundidade observada',s.visits>0&&Number.isFinite(s.max_scroll_percent)?s.max_scroll_percent+'%':'—');
+    metric($('journey'),'Profundidade média observada',s.visits>0&&Number.isFinite(s.avg_scroll_percent)?s.avg_scroll_percent.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—');
+   }
    for(const n of [5,10,25,30,40,50,75,90,100]){
     const v=s['scroll_'+n],r=document.createElement('div'),l=document.createElement('span'),q=document.createElement('span'),b=document.createElement('div'),fill=document.createElement('div');
     r.className='row';l.textContent='Rolagem '+n+'%';q.textContent=fmt(v)+' / '+fmt(s.visits)+' · '+pct(v,s.visits);r.append(l,q);b.className='bar';fill.style.width=(s.visits>0&&Number.isFinite(v)?Math.min(100,100*v/s.visits):0)+'%';b.append(fill);$('scroll').append(r,b);
