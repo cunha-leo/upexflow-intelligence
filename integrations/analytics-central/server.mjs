@@ -252,7 +252,7 @@ async function handle(req,res,u){
         'PURCHASE_OUT_OF_SHOPPING_CART']);
       const event=String(payload?.event||'');
       const productId=Number(payload?.data?.product?.id);
-      if(productId!==config.hotmartProductId || !allowed.has(event))return send(res,200,'{"ignored":true}','application/json');
+      if(!([config.hotmartProductId,...(config.productKey==='trade-em-numeros'?[9217099,9217282]:[])].includes(productId)) || !allowed.has(event))return send(res,200,'{"ignored":true}','application/json');
       const eid=String(payload?.id||'');
       if(!/^[a-zA-Z0-9-]{12,100}$/.test(eid))return send(res,422,'Invalid event ID');
       const millis=Number(payload?.creation_date);

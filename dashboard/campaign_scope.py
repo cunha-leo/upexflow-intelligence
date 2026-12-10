@@ -103,7 +103,7 @@ def _query_campaign(campaign, dt, days, xcodes, product_id, connect, *, ad_ids=N
                 """
                 SELECT event_type, xcod AS origin_code, COUNT(*)::int AS events
                 FROM public.analytics_hotmart_events
-                WHERE product_id = %s
+                WHERE product_id = ANY(%s::bigint[])
                   AND xcod = ANY(%s::text[])
                   AND occurred_at >= GREATEST(%s::timestamptz,
                                                NOW() - (%s::int * interval '1 day'))
@@ -111,7 +111,7 @@ def _query_campaign(campaign, dt, days, xcodes, product_id, connect, *, ad_ids=N
                 ORDER BY events DESC
                 LIMIT 100
                 """,
-                (product_id, xcodes, dt, days),
+                ([4083679,9217099,9217282] if product_id == 4083679 else [product_id], xcodes, dt, days),
             )
             hotmart = cur.fetchall()
             unattributed_context, unattributed_by_variant = {}, []

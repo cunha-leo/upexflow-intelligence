@@ -78,9 +78,9 @@ def query(connect, since, days):
                 TO_CHAR(MAX(occurred_at) FILTER (WHERE event_type='PURCHASE_APPROVED')
                   AT TIME ZONE 'America/Sao_Paulo','DD/MM HH24:MI') AS last_approved_brt
             FROM public.analytics_hotmart_events
-            WHERE product_id=%s
+            WHERE product_id=ANY(%s::bigint[])
               AND occurred_at>=GREATEST(%s::timestamptz,NOW()-(%s::int * INTERVAL '1 day'))
-            """, (PRODUCT_ID, since, days))
+            """, ([4083679,9217099,9217282], since, days))
             commerce = dict(cur.fetchone())
         conn.commit()
         return {
