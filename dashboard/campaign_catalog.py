@@ -94,10 +94,16 @@ def belongs(url,product):
         prefix=product["path"]
         return prefix=="/" or u.path==prefix.rstrip("/") or u.path.startswith(prefix)
     except ValueError:return False
-def aliases_for(ad,campaign_id):
-    tags=(ad.get("creative") or {}).get("url_tags") or ""
-    if not isinstance(tags,str):return []
-    values=parse_qs(tags.lstrip("?")).get("utm_campaign",[])
+def aliases_for(ad,campaign_id,product=None):
+    creative=ad.get("creative") or {}
+    tags=creative.get("url_tags") or ""
+    values=parse_qs(tags.lstrip("?")).get("utm_campaign",[]) if isinstance(tags,str) else []
+    # Trade ADS203 uses UTM parameters in each verified destination URL,
+    # rather than a separate Meta URL tags field. Other products unchanged.
+    if product and product.get("product_key")=="trade-em-numeros":
+        for url in destinations(creative):
+            if belongs(url,product):
+                values.extend(parse_qs(urlsplit(url).query).get("utm_campaign",[]))
     return [v for v in values if TAG.fullmatch(v) and v not in ("{{campaign.name}}","{{campaign.id}}")]
 def merge(product,previous,campaigns,ads):
     account=product["account_id"]; prior={r["id"]:r for r in previous}; grouped={}
@@ -122,7 +128,7 @@ def merge(product,previous,campaigns,ads):
             known[str(a["id"])]=dict(id=str(a["id"]),name=str(a.get("name") or a["id"])[:200],status=str(a.get("effective_status") or "UNKNOWN"),
                 adset_id=str(a.get("adset_id") or ""),creative_id=str((a.get("creative") or {}).get("id") or ""))
         aliases=set(old.get("aliases",[]));aliases.add(cid)
-        for a in current:aliases.update(aliases_for(a,cid))
+        for a in current:aliases.update(aliases_for(a,cid,product))
         result[cid]=dict(id=cid,account_id=account,product_key=product["product_key"] if matched else None,
             name=str(c.get("name") or cid)[:200],status=str(c.get("effective_status") or c.get("status") or "UNKNOWN"),
             start=str(c.get("start_time") or old.get("start") or c.get("created_time") or "")[:10],
