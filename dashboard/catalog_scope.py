@@ -40,6 +40,12 @@ def report(portfolio,account,product_key,campaign_id,days,root):
         except Exception:result["errors"].append("Chegadas do servidor indisponíveis")
         finally:
             if conn:conn.close()
+        # Product-level organic and Hotmart events remain outside paid campaign attribution.
+        try:
+            from trade_product_overview import query as query_trade_product
+            result["trade_product_overview"] = query_trade_product(connect, start, days)
+        except Exception:
+            result["errors"].append("Visão comercial do produto indisponível")
         # Diagnóstico independente: nunca agrega visitas sem UTM à ADS202.
         try:
             from site_diagnostics import query as query_site

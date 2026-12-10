@@ -6,16 +6,17 @@ function metric(root,label,value){const b=document.createElement('div');b.classN
 function updateJourneyView(){
  const trade=catalog?.product_key==='trade-em-numeros';
  $('journey-view-controls').hidden=!trade;
- const showDirect=trade&&$('journey-view').value==='unattributed';
- $('site-diagnostics').hidden=!showDirect;
- $('campaign-journey').hidden=showDirect;
+ const showOutside=trade&&$('journey-view').value!=='campaign';
+ $('site-diagnostics').hidden=!showOutside;
+ $('campaign-journey').hidden=showOutside;
 }
 function unavailable(el){el.replaceChildren();const p=document.createElement('p');p.className='warn';p.textContent='Fonte indisponível ou não conectada.';el.append(p);}
 function table(id,rows,cols){const body=$(id);body.replaceChildren();for(const values of rows){const tr=document.createElement('tr');for(const value of values){const td=document.createElement('td');td.textContent=value??'—';tr.append(td);}body.append(tr);}if(!rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols;td.textContent='Nenhum registro disponível nesta janela.';tr.append(td);body.append(tr);}}
 async function refresh(){
  const g=++generation;$('status').textContent='Consultando fontes...';
- for(const id of ['meta','arrivals','journey','scroll','cta','radar','hotmart','sources','daily','visits','site-metrics','site-scroll','site-recent','campaign-coverage'])$(id).replaceChildren();
+ for(const id of ['meta','arrivals','journey','scroll','cta','radar','hotmart','hotmart-product','sources','daily','visits','site-metrics','site-scroll','site-recent','campaign-coverage'])$(id).replaceChildren();
  $('meta-note').textContent='';
+ $('hotmart-product-note').textContent='';
  $('campaign-coverage-note').textContent='';
  const selected=catalog?.campaigns.find(c=>c.id===$('campaign').value);
  if(!selected||!catalog){$('status').textContent='Selecione uma campanha vinculada.';return;}
@@ -37,11 +38,25 @@ async function refresh(){
   if(ar?.available===true){
    for(const [label,key] of [['Requisições totais','total_requests'],['Histórico recuperado','historical_requests'],['Novas requisições','live_requests']])metric($('arrivals'),label,fmt(ar[key]));
   }else unavailable($('arrivals'));
-     const site=r.site_diagnostics;
-   if(site?.available===true&&site.scope==='unattributed_site_only'&&site.independent_of_paid_campaign===true){
+     const productOverview=r.trade_product_overview;
+     if(product==='trade-em-numeros'&&productOverview?.available===true&&productOverview.scope==='trade_product_all_origins'&&productOverview.independent_of_paid_campaign===true){
+       const hm=productOverview.hotmart||{};
+       for(const [label,value] of [['Compras aprovadas recebidas',fmt(hm.approved_transactions)],['Aprovações sem xcod',fmt(hm.approved_without_xcod)],['Última aprovação BRT',hm.last_approved_brt||'—']])metric($('hotmart-product'),label,value);
+       $('hotmart-product-note').textContent='Todas as origens do Trade. Notificações da Hotmart; não comprovam acesso do comprador nem permitem atribuir uma venda sem xcod ao anúncio selecionado.';
+     }else{
+       unavailable($('hotmart-product'));
+       $('hotmart-product-note').textContent='Sem confirmação comercial independente nesta janela.';
+     }
+     const showOrganic=product==='trade-em-numeros'&&$('journey-view').value==='organic';
+     const site=showOrganic?productOverview?.organic:r.site_diagnostics;
+     $('site-diagnostics-note').textContent=showOrganic?
+       'Vitrine orgânica tn_vitrine: visitas com essa UTM, independentes dos anúncios pagos. O percurso não comprova quem concluiu a compra.':
+       'Visitas com medição própria e sem UTM de campanha, incluindo acessos diretos e testes. Fora das métricas dos anúncios.';
+     $('site-recent-heading').textContent=showOrganic?'Últimas visitas da vitrine orgânica':'Últimas visitas sem campanha';
+   if(site?.available===true&&site.scope===(showOrganic?'organic_vitrine_only':'unattributed_site_only')&&site.independent_of_paid_campaign===true){
     const ss=site.summary||{};
     for(const [label,value] of [
-     ['Visitas medidas sem campanha',fmt(ss.visits)],
+     [showOrganic?'Visitas medidas da vitrine':'Visitas medidas sem campanha',fmt(ss.visits)],
      ['CTA Ver oferta',fmt(ss.offer_click)],
      ['Via barra fixa',fmt(ss.fixed_offer_click)],
      ['Visitas com checkout',fmt(ss.checkout_click)],
@@ -124,7 +139,7 @@ async function syncCatalog({keep=true}={}){
 }
 $('portfolio').addEventListener('change',()=>{catalog=null;++generation;$('campaign').replaceChildren();$('campaign').disabled=true;refresh();syncCatalog({keep:false});});
 $('campaign').addEventListener('change',()=>{const chosen=catalog?.campaigns.find(c=>c.id===$('campaign').value);$('campaign-stamp').textContent=chosen?.name||'Sem campanha';refresh();});
-$('journey-view').addEventListener('change',updateJourneyView);
+$('journey-view').addEventListener('change',()=>{updateJourneyView();refresh();});
 $('days').addEventListener('change',refresh);$('refresh').addEventListener('click',()=>syncCatalog());$('catalog-refresh').addEventListener('click',()=>syncCatalog());
 const initial=new URLSearchParams(location.search).get('portfolio');if(initial==='1626300369207995')$('portfolio').value=initial;
 syncCatalog();setInterval(()=>{if(document.visibilityState==='visible'&&!$('catalog-refresh').disabled)syncCatalog();},120000);
