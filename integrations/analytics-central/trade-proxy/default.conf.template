@@ -5,11 +5,13 @@ map $request_uri $trade_root_request {
  default 0;
  "~^/([?]|$)" 1;
 }
-# Resolve only verified ADS202 creative short tags; never misattribute another campaign.
+# Resolve only verified ADS202/ADS203 creative tags, each scoped to its campaign.
 map "$arg_utm_campaign:$arg_utm_content" $trade_ad_from_verified_tag {
  default "";
  "ads202:c02" "120252908021240548";
  "ads202:c03" "120252908022580548";
+ "ads203:c01" "120252934841990548";
+ "ads203:c02" "120252934843270548";
 }
 # Preserve the original numeric ad_id contract for older/future tracked links.
 map $arg_ad_id $trade_resolved_ad_id {

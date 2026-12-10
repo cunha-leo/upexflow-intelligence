@@ -7,9 +7,11 @@ const clean=(v,n=100)=>String(v||'').replace(/[^a-zA-Z0-9_.-]/g,'').slice(0,n);
 const campaign=clean(p.get('utm_campaign')), ad=clean(p.get('ad_id')||p.get('utm_content'));
 const channel=clean(p.get('utm_source'),40)||(p.has('fbclid')?'meta':'direct');
 const currentTradeAds=Object.freeze({c02:'120252908021240548',c03:'120252908022580548'});
-// Short utm_content values were verified against Meta creative destination URLs on 09/12/2026.
+const christmasBroadTradeAds=Object.freeze({c01:'120252934841990548',c02:'120252934843270548'});
+// Both maps are bound to verified ads in the same authorized Meta account.
+const activeAdMap=campaign==='ads202'?currentTradeAds:campaign==='ads203'?christmasBroadTradeAds:null;
 const creative=/^\d{10,24}$/.test(ad)?ad:
-  (campaign==='ads202'&&channel==='facebook'&&!p.has('ad_id')?(currentTradeAds[ad.toLowerCase()]||''):'');
+  (channel==='facebook'&&!p.has('ad_id')&&activeAdMap?(activeAdMap[ad.toLowerCase()]||''):'');
 const device=/iPad|Tablet/i.test(navigator.userAgent)?'tablet':/Android|iPhone|Mobile/i.test(navigator.userAgent)?'mobile':'desktop';
 let active=false,id='',visibleFrom=null,visibleMs=0,maxScroll=0,timer=null;
 const seen=new Set(),sections=new Set();
