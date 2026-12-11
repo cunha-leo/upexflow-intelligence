@@ -1,4 +1,4 @@
-﻿"""Immutable portfolio/product/campaign scope registry (Issue #12)."""
+"""Immutable portfolio/product/campaign scope registry (Issue #12)."""
 from dataclasses import dataclass
 from types import MappingProxyType
 
@@ -23,6 +23,8 @@ SCOPES = MappingProxyType({
     "mapa_criterio_v2_202612": CampaignScope(UPEXFLOW, "1778865116534003", "mapa", 9097865, "mapa_criterio_v2_202612", "120252956562240503", ("120252960922250503", "120252961125870503", "120252961225530503", "120252961190100503"), "ma"),
     "mapa_criterio_t03_202612": CampaignScope(UPEXFLOW, "1778865116534003", "mapa", 9097865, "mapa_criterio_t03_202612", "120252999997100503", ("120252999997120503", "120253000388110503"), "ma"),
     "mapa_criterio_t04_202612": CampaignScope(UPEXFLOW, "1778865116534003", "mapa", 9097865, "mapa_criterio_t04_202612", "120253025750210503", ("120253025799700503", "120253025774020503"), "ma"),
+    "mapa_criterio_t05_br_202612": CampaignScope(UPEXFLOW, "1778865116534003", "mapa", 9097865, "mapa_criterio_t05_br_202612", "120253102636340503", ("120253103353010503", "120253103343250503"), "ma"),
+    "mapa_criterio_t05_latam_202612": CampaignScope(UPEXFLOW, "1778865116534003", "mapa", 9205660, "mapa_criterio_t05_latam_202612", "120253102958080503", ("120253103368230503", "120253103375560503"), "ml"),
     "ads202": CampaignScope(LEONARDO, "1664444068796205", "trade-em-numeros", 4083679, "ads202", "120252891242400548", ("120252891242410548",), "tn"),
 })
 

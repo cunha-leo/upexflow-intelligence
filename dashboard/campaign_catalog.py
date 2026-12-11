@@ -29,7 +29,8 @@ def seed(product):
     for s in SCOPES.values():
         if s.account_id!=product["account_id"]:continue
         names=CAMPAIGNS.get(s.campaign_key)
-        rows.append(dict(id=s.campaign_id,account_id=s.account_id,product_key=s.product_key,
+        market=("latam" if s.hotmart_product_id==9205660 else "br") if s.product_key=="mapa" else "trade"
+        rows.append(dict(id=s.campaign_id,account_id=s.account_id,product_key=s.product_key,market=market,
             name=(names[3] if names else "ADS202 · Vendas"),status="UNKNOWN",start=(names[2] if names else "2026-12-08"),
             aliases=[s.campaign_key,s.campaign_id],ads=[dict(id=a,name=(names[1].get(a,a) if names else "C01 · Controle do trade")) for a in s.ad_ids],association="legacy_verified",observed_at=None))
     return rows
@@ -87,13 +88,28 @@ def destinations(creative):
             for x in v:walk(x)
     walk(creative)
     return urls
-def belongs(url,product):
+def destination_market(url, product):
+    """A campaign is attributable only to ONE verified landing market."""
     try:
         u=urlsplit(url)
-        if u.scheme not in ("http","https") or u.hostname!=product["host"]:return False
+        if u.scheme not in ("http","https") or u.hostname!=product["host"]:
+            return None
+        if product["product_key"]=="mapa":
+            # Check ES independently; /mapa-es/ is NOT a subpath of /mapa/.
+            for market,prefix in (("br","/mapa/"),("latam","/mapa-es/")):
+                if u.path==prefix.rstrip("/") or u.path.startswith(prefix):
+                    return market
+            return None
         prefix=product["path"]
-        return prefix=="/" or u.path==prefix.rstrip("/") or u.path.startswith(prefix)
-    except ValueError:return False
+        if prefix=="/" or u.path==prefix.rstrip("/") or u.path.startswith(prefix):
+            return "trade"
+    except ValueError:
+        pass
+    return None
+
+
+def belongs(url,product):
+    return destination_market(url,product) is not None
 def aliases_for(ad,campaign_id,product=None):
     creative=ad.get("creative") or {}
     tags=creative.get("url_tags") or ""
@@ -117,19 +133,32 @@ def merge(product,previous,campaigns,ads):
         if str(c.get("account_id",""))!=account or not ID.fullmatch(cid):continue
         old=prior.get(cid,{}); current=grouped.get(cid,[])
         links=[u for a in current for u in destinations(a.get("creative") or {})]
-        # Uncertain or conflicting destinations remain explicitly unassigned.
-        proven=bool(current) and all((ds:=destinations(a.get("creative") or {})) and all(belongs(u,product) for u in ds) for a in current)
-        conflict=any(not belongs(u,product) for u in links)
+        # Both MAPA landings share one Meta account and product selector, but
+        # they have different Hotmart IDs and xcod namespaces. Never blend them.
+        markets={destination_market(u,product) for u in links}
+        proven=bool(current) and markets and len(markets)==1 and None not in markets and all(
+            bool(destinations(a.get("creative") or {})) for a in current)
+        verified_market=next(iter(markets)) if proven else None
+        # If a previously verified campaign redirects to the other market,
+        # quarantine it rather than silently reassigning commercial attribution.
+        from portfolio_scope import SCOPES
+        scoped=next((s for s in SCOPES.values() if s.campaign_id==cid and s.account_id==account),None)
+        scope_market=(("latam" if scoped.hotmart_product_id==9205660 else "br")
+                      if scoped and scoped.product_key=="mapa" else "trade" if scoped else None)
+        old_market=old.get("market") or scope_market
+        conflict=bool(links) and (None in markets or len(markets)!=1 or
+                                  bool(proven and old_market and verified_market!=old_market))
         known_ids={str(a["id"]) for a in old.get("ads",[])}
         unknown_new=any(str(a["id"]) not in known_ids and not destinations(a.get("creative") or {}) for a in current)
         matched=(proven or old.get("association") in ("legacy_verified","destination_verified")) and not conflict and not unknown_new
+        market=(verified_market if proven else old_market or ("br" if product["product_key"]=="mapa" else "trade")) if matched else None
         known={a["id"]:a for a in old.get("ads",[])}
         for a in current:
             known[str(a["id"])]=dict(id=str(a["id"]),name=str(a.get("name") or a["id"])[:200],status=str(a.get("effective_status") or "UNKNOWN"),
                 adset_id=str(a.get("adset_id") or ""),creative_id=str((a.get("creative") or {}).get("id") or ""))
         aliases=set(old.get("aliases",[]));aliases.add(cid)
         for a in current:aliases.update(aliases_for(a,cid,product))
-        result[cid]=dict(id=cid,account_id=account,product_key=product["product_key"] if matched else None,
+        result[cid]=dict(id=cid,account_id=account,product_key=product["product_key"] if matched else None,market=market,
             name=str(c.get("name") or cid)[:200],status=str(c.get("effective_status") or c.get("status") or "UNKNOWN"),
             start=str(c.get("start_time") or old.get("start") or c.get("created_time") or "")[:10],
             aliases=sorted(aliases),ads=list(known.values()),association=("destination_verified" if proven else old.get("association","unassigned")) if matched else "unassigned",
