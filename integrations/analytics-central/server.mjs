@@ -6,7 +6,7 @@ import pg from 'pg';
 const { Pool } = pg;
 const RETENTION_DAYS = Math.max(1, Math.min(30, Number(process.env.RETENTION_DAYS || 14)));
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const BASE_EVENTS = Object.freeze(['page_view','engaged_10','engaged_30','scroll_25','scroll_50','scroll_75','scroll_90','section_view','checkout_click','page_exit','app_interest_click','scroll_100','theme_view','scroll_start','scroll_5','scroll_10']);
+const BASE_EVENTS = Object.freeze(['offer_click','cta_click','page_view','engaged_10','engaged_30','scroll_25','scroll_50','scroll_75','scroll_90','section_view','checkout_click','page_exit','app_interest_click','scroll_100','theme_view','scroll_start','scroll_5','scroll_10']);
 export const PRODUCTS=Object.freeze([
  Object.freeze({portfolioId:'1626300369207995',productKey:'mapa',hotmartProductId:9097865,prefix:'MAPA_ANALYTICS',db:'mapa_analytics',role:'mapa_analytics_app',ingestHeader:'x-mapa-collector-key',legacyName:'mapa-analytics'}),
  Object.freeze({portfolioId:'350666871461151',productKey:'trade-em-numeros',hotmartProductId:4083679,prefix:'TRADE_ANALYTICS',db:'trade_analytics',role:'trade_analytics_app',ingestHeader:'x-trade-collector-key',legacyName:'trade-analytics'})
@@ -61,7 +61,8 @@ function validEvent(v,config) {
     ['mobile','desktop','tablet'].includes(v.device)?v.device:'other',
     Number.isFinite(scroll)?Math.max(0,Math.min(100,Math.floor(scroll))):0,
     Number.isFinite(active)?Math.max(0,Math.min(900000,Math.floor(active))):0,
-    clean(v.landing_version,35)
+    clean(v.landing_version,35),
+    config.productKey==='mapa' && String(v.landing_version||'').startsWith('mapa-latam-') ? 'LATAM' : 'BR'
   ];
 }
 function send(res,status,body='',type='text/plain; charset=utf-8') {
@@ -119,10 +120,12 @@ const createSQL = [
   "channel VARCHAR(40) NOT NULL DEFAULT '', campaign VARCHAR(100) NOT NULL DEFAULT '',",
   "creative VARCHAR(100) NOT NULL DEFAULT '', slot VARCHAR(60) NOT NULL DEFAULT '',",
   "device VARCHAR(12) NOT NULL DEFAULT 'other', scroll_percent SMALLINT NOT NULL DEFAULT 0,",
-  "active_ms INTEGER NOT NULL DEFAULT 0, landing_version VARCHAR(35) NOT NULL DEFAULT '')"
+  "active_ms INTEGER NOT NULL DEFAULT 0, landing_version VARCHAR(35) NOT NULL DEFAULT '', market VARCHAR(8) NOT NULL DEFAULT 'BR')"
 ].join(' ');
 async function init() {
   await pool.query(createSQL);
+  await pool.query("ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS market VARCHAR(8) NOT NULL DEFAULT 'BR'");
+  await pool.query('CREATE INDEX IF NOT EXISTS analytics_events_market_time_idx ON analytics_events(market,happened_at)');
   if(config.productKey==='trade-em-numeros')await pool.query("CREATE TABLE IF NOT EXISTS analytics_arrival_hourly (hour TIMESTAMPTZ NOT NULL, campaign TEXT NOT NULL, ad_id TEXT NOT NULL, source TEXT NOT NULL, requests INTEGER NOT NULL CHECK(requests>=0), PRIMARY KEY(hour,campaign,ad_id,source))");
   await pool.query('CREATE INDEX IF NOT EXISTS analytics_events_time_idx ON analytics_events (happened_at)');
   await pool.query('CREATE INDEX IF NOT EXISTS analytics_events_visit_idx ON analytics_events (visit_id,happened_at)');
@@ -156,10 +159,10 @@ const perVisit = [
   "MAX(CASE WHEN event='page_exit' THEN happened_at END) AS exited_at,",
   'MIN(happened_at) AS started_at',
   'FROM analytics_events',
-  "WHERE happened_at >= NOW() - ($1::int * interval '1 day')",
+  "WHERE happened_at >= NOW() - ($1::int * interval '1 day') AND market=$2",
   'GROUP BY visit_id'
 ].join(' ');
-async function report(days) {
+async function report(days,market='BR') {
   const cte = 'WITH visits AS (' + perVisit + ')';
   const sumSQL = [
     cte,'SELECT',
@@ -192,8 +195,8 @@ async function report(days) {
     'COUNT(*)::int AS visits, SUM(checkout_click)::int AS checkout_click',
     'FROM visits WHERE arrived=1 GROUP BY day ORDER BY day DESC'
   ].join(' ');
-  const bySectionSQL = "SELECT slot,COUNT(DISTINCT visit_id)::int AS visits FROM analytics_events WHERE event='section_view' AND slot<>'' AND happened_at >= NOW() - ($1::int * interval '1 day') GROUP BY slot ORDER BY visits DESC LIMIT 30";
-  const byCTASQL = "SELECT slot,COUNT(DISTINCT visit_id)::int AS visits FROM analytics_events WHERE event='checkout_click' AND happened_at >= NOW() - ($1::int * interval '1 day') GROUP BY slot ORDER BY visits DESC LIMIT 20";
+  const bySectionSQL = "SELECT slot,COUNT(DISTINCT visit_id)::int AS visits FROM analytics_events WHERE event='section_view' AND slot<>'' AND happened_at >= NOW() - ($1::int * interval '1 day') AND market=$2 GROUP BY slot ORDER BY visits DESC LIMIT 30";
+  const byCTASQL = "SELECT slot,COUNT(DISTINCT visit_id)::int AS visits FROM analytics_events WHERE event='checkout_click' AND happened_at >= NOW() - ($1::int * interval '1 day') AND market=$2 GROUP BY slot ORDER BY visits DESC LIMIT 20";
   const recentSQL = [
     cte, 'SELECT visit_id::text AS visit_id, started_at, channel, campaign, creative, landing_version, app_interest_click, scroll_100,',
     'max_scroll, max_active_ms, checkout_click, exit_seen, engaged_10, engaged_30,',
@@ -203,8 +206,8 @@ async function report(days) {
     'FROM visits WHERE arrived=1 ORDER BY started_at DESC LIMIT 100'
   ].join(' ');
   const [summary,sources,daysResult,sections,ctas,recent] = await Promise.all([
-    pool.query(sumSQL,[days]),pool.query(bySourceSQL,[days]),pool.query(byDaySQL,[days]),
-    pool.query(bySectionSQL,[days]),pool.query(byCTASQL,[days]),pool.query(recentSQL,[days])
+    pool.query(sumSQL,[days,market]),pool.query(bySourceSQL,[days,market]),pool.query(byDaySQL,[days,market]),
+    pool.query(bySectionSQL,[days,market]),pool.query(byCTASQL,[days,market]),pool.query(recentSQL,[days,market])
   ]);
   const ids=recent.rows.map(r=>r.visit_id);
   const timeline=ids.length ? await pool.query(
@@ -212,11 +215,11 @@ async function report(days) {
     [ids]
   ) : {rows:[]};
   const hotmart=await pool.query(
-    "SELECT event_type, COALESCE(NULLIF(xcod,''),'unattributed') AS origin_code, COUNT(*)::int AS events FROM analytics_hotmart_events WHERE occurred_at >= NOW() - ($1::int * interval '1 day') GROUP BY 1,2 ORDER BY events DESC LIMIT 40",
-    [days]
+    "SELECT event_type, COALESCE(NULLIF(xcod,''),'unattributed') AS origin_code, COUNT(*)::int AS events FROM analytics_hotmart_events WHERE occurred_at >= NOW() - ($1::int * interval '1 day') AND product_id=ANY($2::bigint[]) GROUP BY 1,2 ORDER BY events DESC LIMIT 40",
+    [days,market==='LATAM'?[9205660]:(config.productKey==='trade-em-numeros'?[4083679,9217099,9217282]:[config.hotmartProductId])]
   );
   return {
-    generated_at:new Date().toISOString(),window_days:days,retention_days:RETENTION_DAYS,
+    generated_at:new Date().toISOString(),window_days:days,retention_days:RETENTION_DAYS,market,product_id:market==='LATAM'?9205660:config.hotmartProductId,
     summary:summary.rows[0],by_source:sources.rows,by_day:daysResult.rows,
     by_section:sections.rows,by_cta:ctas.rows,
     recent_visits:recent.rows,visit_events:timeline.rows,
@@ -237,7 +240,7 @@ async function handle(req,res,u){
       try {raw=await readJSON(req);} catch {return send(res,400,'Invalid JSON');}
       const e=validEvent(raw,config);
       if(!e) return send(res,400,'Invalid event');
-      await pool.query('INSERT INTO analytics_events (visit_id,event,channel,campaign,creative,slot,device,scroll_percent,active_ms,landing_version) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',e);
+      await pool.query('INSERT INTO analytics_events (visit_id,event,channel,campaign,creative,slot,device,scroll_percent,active_ms,landing_version,market) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',e);
       return send(res,204);
     }
     if(u.pathname === '/hotmart' && req.method === 'POST') {
@@ -252,7 +255,7 @@ async function handle(req,res,u){
         'PURCHASE_OUT_OF_SHOPPING_CART']);
       const event=String(payload?.event||'');
       const productId=Number(payload?.data?.product?.id);
-      if(!([config.hotmartProductId,...(config.productKey==='trade-em-numeros'?[9217099,9217282]:[])].includes(productId)) || !allowed.has(event))return send(res,200,'{"ignored":true}','application/json');
+      if(!([config.hotmartProductId,...(config.productKey==='mapa'?[9205660]:[]),...(config.productKey==='trade-em-numeros'?[9217099,9217282]:[])].includes(productId)) || !allowed.has(event))return send(res,200,'{"ignored":true}','application/json');
       const eid=String(payload?.id||'');
       if(!/^[a-zA-Z0-9-]{12,100}$/.test(eid))return send(res,422,'Invalid event ID');
       const millis=Number(payload?.creation_date);
@@ -272,7 +275,8 @@ async function handle(req,res,u){
       const got=String(req.headers.authorization||'').replace(/^Bearer /,'');
       if(!tokenOK(got,reportKey)) return send(res,403,'Forbidden');
       const days=Math.max(1,Math.min(14,Number(u.searchParams.get('days'))||3));
-      return send(res,200,JSON.stringify(await report(Math.floor(days))),'application/json');
+      const market=config.productKey==='mapa'&&u.searchParams.get('market')==='LATAM'?'LATAM':'BR';
+      return send(res,200,JSON.stringify(await report(Math.floor(days),market)),'application/json');
     }
     return send(res,404,'Not found');
   } catch(e) {

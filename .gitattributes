@@ -1,0 +1,3 @@
+# Exact live production assets: no automatic CRLF normalization
+integrations/analytics-central/trade-proxy/index.html -text
+integrations/analytics-central/server.mjs -text
