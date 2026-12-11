@@ -5,15 +5,20 @@
 const marks=[5,10,25,30,40,50,75,90,100], p=new URLSearchParams(location.search);
 const clean=(v,n=100)=>String(v||'').replace(/[^a-zA-Z0-9_.-]/g,'').slice(0,n);
 const campaign=clean(p.get('utm_campaign')), ad=clean(p.get('ad_id')||p.get('utm_content'));
-const creative=/^\d{10,24}$/.test(ad)?ad:'';
 const channel=clean(p.get('utm_source'),40)||(p.has('fbclid')?'meta':'direct');
+const currentTradeAds=Object.freeze({c02:'120252908021240548',c03:'120252908022580548'});
+const christmasBroadTradeAds=Object.freeze({c01:'120252934841990548',c02:'120252934843270548'});
+// Both maps are bound to verified ads in the same authorized Meta account.
+const activeAdMap=campaign==='ads202'?currentTradeAds:campaign==='ads203'?christmasBroadTradeAds:null;
+const creative=/^\d{10,24}$/.test(ad)?ad:
+  (channel==='facebook'&&!p.has('ad_id')&&activeAdMap?(activeAdMap[ad.toLowerCase()]||''):'');
 const device=/iPad|Tablet/i.test(navigator.userAgent)?'tablet':/Android|iPhone|Mobile/i.test(navigator.userAgent)?'mobile':'desktop';
 let active=false,id='',visibleFrom=null,visibleMs=0,maxScroll=0,timer=null;
 const seen=new Set(),sections=new Set();
 const elapsed=()=>Math.round(visibleMs+(visibleFrom===null?0:performance.now()-visibleFrom));
 function emit(event,slot=''){
  if(!active)return;
- const body=JSON.stringify({visit_id:id,event,channel,campaign,creative,slot:clean(slot,60),device,scroll_percent:maxScroll,active_ms:elapsed(),landing_version:'trade-analytics-r2'});
+ const body=JSON.stringify({visit_id:id,event,channel,campaign,creative,slot:clean(slot,60),device,scroll_percent:maxScroll,active_ms:elapsed(),landing_version:'trade-analytics-r3'});
  try{if(navigator.sendBeacon?.('/__analytics',new Blob([body],{type:'application/json'})))return;
  fetch('/__analytics',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true,credentials:'omit'}).catch(()=>{});}catch(_){}
 }

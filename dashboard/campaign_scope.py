@@ -27,8 +27,7 @@ CAMPAIGN_T05_BR = "mapa_criterio_t05_br_202612"
 T05_BR_ADS = ["120253103353010503", "120253103343250503"]
 CAMPAIGN_T05_ES = "mapa_criterio_t05_latam_202612"
 T05_ES_ADS = ["120253103368230503", "120253103375560503"]
-CAMPAIGN_ADS = {CAMPAIGN_T02: T02_ADS, CAMPAIGN_T03: T03_ADS, CAMPAIGN_T04: T04_ADS,
-                CAMPAIGN_T05_BR: T05_BR_ADS, CAMPAIGN_T05_ES: T05_ES_ADS}
+CAMPAIGN_ADS = {CAMPAIGN_T02: T02_ADS, CAMPAIGN_T03: T03_ADS, CAMPAIGN_T04: T04_ADS, CAMPAIGN_T05_BR: T05_BR_ADS, CAMPAIGN_T05_ES: T05_ES_ADS}
 VALID = re.compile(r"^[A-Za-z0-9_.-]{2,100}$")
 
 
@@ -82,8 +81,15 @@ def _query_campaign(campaign, dt, days, xcodes, product_id, connect, *, ad_ids=N
             cur.execute("SET LOCAL statement_timeout = '8500ms'")
             # Preserve legacy queries; discovered campaigns require both
             # a verified campaign alias and a verified ad ID in the same product.
-            where = "campaign = %s" if ad_ids is None else "campaign = ANY(%s::text[]) AND creative = ANY(%s::text[])"
-            params = (campaign,dt,days) if ad_ids is None else (list(aliases or [campaign]),list(ad_ids),dt,days)
+            # Trade-only product-wide scope: the database contains only Trade landing events.
+            # Crucially, this option is NOT available to MAPA or to campaigns.
+            all_trade = product_id == 4083679 and campaign == "__trade_all__" and ad_ids is None
+            where = ("TRUE" if all_trade else
+                     "campaign = %s" if ad_ids is None else
+                     "campaign = ANY(%s::text[]) AND creative = ANY(%s::text[])")
+            params = ((dt,days) if all_trade else
+                      (campaign,dt,days) if ad_ids is None else
+                      (list(aliases or [campaign]),list(ad_ids),dt,days))
             cur.execute(
                 """
                 SELECT visit_id::text AS visit_id, event, channel, campaign,
@@ -184,7 +190,7 @@ def _query_campaign(campaign, dt, days, xcodes, product_id, connect, *, ad_ids=N
                 "visit_id": visit_id,
                 "started_at": event["happened_at"],
                 "channel": event.get("channel") or "",
-                "campaign": campaign,
+                "campaign": (event.get("campaign") or "(sem UTM)") if all_trade else campaign,
                 "creative": event.get("creative") or "",
                 "device": event.get("device") or "other",
                 "landing_version": event.get("landing_version") or "",
@@ -273,7 +279,7 @@ def _query_campaign(campaign, dt, days, xcodes, product_id, connect, *, ad_ids=N
     for visit in good:
         source_key = (
             visit["channel"] or "direct_or_unknown",
-            campaign,
+            visit["campaign"] if all_trade else campaign,
             visit["creative"] or "unattributed",
         )
         aggregate = by_source[source_key]

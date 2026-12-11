@@ -1,5 +1,6 @@
 """Read-only Trade product-level view. Never attributes organic journeys to paid ads."""
 from psycopg2.extras import RealDictCursor
+from campaign_scope import _query_campaign
 
 ORIGIN = "tn_vitrine"
 PRODUCT_ID = 4083679
@@ -83,10 +84,36 @@ def query(connect, since, days):
             """, ([4083679,9217099,9217282], since, days))
             commerce = dict(cur.fetchone())
         conn.commit()
+        # Reuse the established, chronologically ordered conversion radar and
+        # page_view-backed visit aggregation for these TWO verified non-paid scopes.
+        # Empty xcodes block transactional attribution (approved orders stay
+        # separately in hotmart product totals).
+        def scoped_journey(campaign):
+            data = _query_campaign(
+                campaign, since, days, [], PRODUCT_ID, connect
+            )
+            data.pop("visit_events", None)
+            data["recent_visits"] = [
+                {k: v for k, v in row.items() if k != "visit_id"}
+                for row in data["recent_visits"]
+            ]
+            data["independent_of_paid_campaign"] = True
+            data["source_scope"] = (
+                "trade_product_all_measured" if campaign == "__trade_all__"
+                else "organic_vitrine_only" if campaign == ORIGIN
+                else "unattributed_site_only"
+            )
+            return data
+        all_journey = scoped_journey("__trade_all__")
+        organic_journey = scoped_journey(ORIGIN)
+        direct_journey = scoped_journey("")
         return {
             "available": True,
             "scope": "trade_product_all_origins",
             "independent_of_paid_campaign": True,
+            "all_analytics": all_journey,
+            "organic_analytics": organic_journey,
+            "direct_analytics": direct_journey,
             "organic": {
                 "available": True,
                 "scope": "organic_vitrine_only",

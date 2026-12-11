@@ -1,3 +1,16 @@
+# Estado vigente de produção — 10/12/2026 (MAPA + Trade)
+
+**ATENÇÃO:** as seções históricas deste documento descrevem fases anteriores, NÃO o estado vigente.
+
+- Intelligence ai-hub_upexflow-intelligence: imagem mapa-t05-br-latam-20261210-r9, saudável, MAPA Brasil e LATAM + Trade.
+- Trade landing projects_upexflow_external-trade-landing: trade-hotmart-new-20261210-r5, 1/1.
+- Coletor projects_upexflow_mapa-analytics: central-hotmart-trade-new-20261210-r4, 1/1.
+- Fonte versionada da landing e do coletor corresponde aos arquivos efetivamente servidos (SHA256 confirmado).
+- Antes do próximo deploy: comparar runtime, pasta EasyPanel e commit; confirmar credenciais/volume, executar testes, publicar imagem identificada, validar health/readback e rollback.
+- Manifesto detalhado: [PRODUCTION-MAPA-TRADE-RECONCILIATION-20261210.md](PRODUCTION-MAPA-TRADE-RECONCILIATION-20261210.md).
+
+---
+
 # Deploy — UpexFlow Intelligence
 
 ## Projeto e serviço
