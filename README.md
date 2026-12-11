@@ -1,5 +1,8 @@
 # UpexFlow Intelligence
 
+> **Release mais recente: R10 (10/12 BRT)** — O painel unificado agora inclui T05 Brasil e T05 LATAM no mesmo portfólio UpexFlow, preservando mercado/Hotmart separados. Intelligence mapa-t05-latam-catalog-20261210-r10; Trade landing r5 e coletor r4 inalterados. Veja [QA e rollout LATAM](docs/MAPA-T05-LATAM-DYNAMIC-CATALOG-20261210.md).
+
+
 > **Inteligência de negócio para conectar aquisição, comportamento, checkout e conversão.**
 
 **Python · JavaScript · PostgreSQL · Meta Marketing API · Hotmart · Docker · EasyPanel**

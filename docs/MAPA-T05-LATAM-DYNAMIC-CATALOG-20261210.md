@@ -23,3 +23,15 @@ O catálogo compartilhado (`dashboard/campaign_catalog.py`) aceitava somente a U
 - Atualizar main/develop, documentação de deploy, `deploy/verify-production-sources.py`, Recovery e START somente após validação em produção.
 
 **Status:** correção de código preparada e testes específicos aprovados; produção r9 preservada enquanto se executam QA, publicação controlada e readback.
+
+## Resultado de homologação em produção — concluído
+
+- Nova imagem: easypanel/ai-hub/upexflow-intelligence:mapa-t05-latam-catalog-20261210-r10.
+- Docker Swarm: serviço ai-hub_upexflow-intelligence convergiu; container r10 healthy. /healthz, /readyz, /trade.html HTTP 200.
+- API real Meta: /api/catalog?portfolio=1626300369207995 devolveu T05 BR e LATAM ativas, com association destination_verified, mercados br e latam.
+- API comercial real: /api/catalog-scope HTTP 200 para ambas, errors:[], Meta disponível e Analytics disponível. Eventos Hotmart atribuídos no instante de readback: zero; não inventar vendas.
+- QA Linux: 73 testes passaram. Canary independente simulou ausência de credenciais, confirmou ambas as campanhas e escopo ES HTTP 200. Nenhum outro serviço foi alterado.
+- Origem EasyPanel: /etc/easypanel/projects/ai-hub/upexflow-intelligence/code/dashboard (portfolio_scope.py, campaign_catalog.py, catalog_scope.py) sincronizada por hashes após backup em /root/deploy/mapa-t05-latam-catalog-r10-build/HOST-SOURCE-BACKUP-BEFORE-R10.
+- Rollback: imagem anterior r9 preservada, especificação do Swarm anterior em /root/deploy/mapa-t05-latam-catalog-r10-build/BEFORE-R10-SERVICE-INSPECT.json.
+
+**A seção anterior marcada como código preparado/pending é histórica e foi superada por este readback.**

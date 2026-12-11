@@ -1,3 +1,15 @@
+# Atualização canônica — MAPA LATAM no catálogo unificado (R10, 10/12 BRT)
+
+**Status confirmado em produção:** ai-hub_upexflow-intelligence executa mapa-t05-latam-catalog-20261210-r10, health saudável. /api/catalog retornou T05 BR (market=br) e T05 LATAM (market=latam), ambas ACTIVE e destination_verified, e as consultas /api/catalog-scope de cada campanha responderam HTTP 200, Meta disponível e Analytics disponível, sem erros.
+
+**Causa corrigida:** o catálogo dinâmico excluía a LATAM porque aceitava apenas a rota da landing BR; o destino upexflow.com/mapa-es/ agora é vinculado ao mesmo produto de apresentação MAPA, mas mantém sua identidade comercial própria: Hotmart 9205660, xcod ml + anúncio. Brasil segue Hotmart 9097865, xcod ma + anúncio. Campanhas com mistura de rotas ou destinos não verificados permanecem em quarentena. Backups e r9 para rollback preservados.
+
+**Governança:** as imagens de landing Trade r5 e coletor central r4 não foram tocadas; o serviço Intelligence mudou somente três módulos da imagem r9 para r10. Fontes EasyPanel sincronizadas com o container e backup em /root/deploy/mapa-t05-latam-catalog-r10-build/HOST-SOURCE-BACKUP-BEFORE-R10. O gate atualizado em deploy/verify-production-sources.py deve passar antes de qualquer reconstrução.
+
+Detalhes: [MAPA-T05-LATAM-DYNAMIC-CATALOG-20261210.md](MAPA-T05-LATAM-DYNAMIC-CATALOG-20261210.md).
+
+---
+
 # Estado vigente de produção — 10/12/2026 (MAPA + Trade)
 
 **ATENÇÃO:** as seções históricas deste documento descrevem fases anteriores, NÃO o estado vigente.
