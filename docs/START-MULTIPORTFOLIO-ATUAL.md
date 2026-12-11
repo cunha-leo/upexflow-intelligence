@@ -1,3 +1,7 @@
+## DELTA vigente R10 — catálogo MAPA espanhol integrado
+
+A versão Intelligence ativa agora é mapa-t05-latam-catalog-20261210-r10; o catálogo dinâmico multiportfólio reconhece /mapa/ como BR, Hotmart 9097865, xcod ma, e /mapa-es/ como LATAM, Hotmart 9205660, xcod ml. Ambas T05 apareceram em /api/catalog com status ACTIVE/destination_verified. Leia docs/MAPA-T05-LATAM-DYNAMIC-CATALOG-20261210.md. Relatos anteriores de ausência da LATAM, ou r9 como versão corrente, são históricos. Trade permanece r5/r4 e não foi alterado.
+
 # START — Intelligence multiportfólio | 08/12/2026
 Referência única de continuidade desta implantação. Não reconstruir nem duplicar serviços.
 > **Atualização de produção — 08/12/2026, 17:46 BRT:** o dashboard multiportfólio foi implantado pelo EasyPanel e validado com leitura real. Registro de QA em `docs/INTELLIGENCE-PUBLICACAO-CATALOGO-20261208.md`. Os gates anteriores a essa publicação estão superados; permanecem as integrações Trade/Hotmart.`

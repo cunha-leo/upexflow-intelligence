@@ -1,3 +1,7 @@
+# Release vigente R10 — catálogo MAPA BR + LATAM (10/12 BRT)
+
+**Não sobrescrever a r10 com documentação ou fontes r9.** O serviço Intelligence agora usa mapa-t05-latam-catalog-20261210-r10; a landing Trade permanece r5 e o coletor compartilhado r4. Leia docs/MAPA-T05-LATAM-DYNAMIC-CATALOG-20261210.md e docs/PRODUCTION-MAPA-TRADE-RECONCILIATION-20261210.md. O guard de release é deploy/verify-production-sources.py; as três fontes EasyPanel possuem backup e hashes de produção. Meta, Hotmart e n8n não foram modificados pelo patch.
+
 ﻿# AGENTS — UpexFlow Intelligence
 
 ## Papel

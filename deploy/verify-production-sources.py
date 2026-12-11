@@ -9,7 +9,7 @@ from pathlib import Path
 SERVICES = [
     {
         "name": "ai-hub_upexflow-intelligence",
-        "image": "easypanel/ai-hub/upexflow-intelligence:mapa-t05-br-latam-20261210-r9",
+        "image": "easypanel/ai-hub/upexflow-intelligence:mapa-t05-latam-catalog-20261210-r10",
         "host": "/etc/easypanel/projects/ai-hub/upexflow-intelligence/code/dashboard",
         "runtime": "/app",
         "files": {
@@ -17,6 +17,9 @@ SERVICES = [
             "campaign_scope.py": "eb21f7a6582468bcfd9c461c2605bd52f7aae63660a73986e518780c877f5650",
             "meta_insights.py": "9014b4a9bab3619cafaaec788f71d0226307906d39614e1cf9b62d7c8e7a45c7",
             "trade.js": "2ad756a267a5016f041295067c79fe866eea9af98dca948805af95e7c71c9184",
+            "portfolio_scope.py": "53afec5e0e94de5cf746325f13715be3dd2c0c09f8c3ecd10998839c1e8789c8",
+            "campaign_catalog.py": "9761acdee486a65722b89e45d8da17276886e82cf6917ea734e1fb6f049faefd",
+            "catalog_scope.py": "6daf4d94a340fb55c92789523fdf30d402d8eb26e16a5f09912f05f965e79a36",
         },
     },
     {

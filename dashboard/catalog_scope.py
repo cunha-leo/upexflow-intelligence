@@ -18,8 +18,17 @@ def report(portfolio,account,product_key,campaign_id,days,root):
     try:result["meta"]=catalog_report(product,row)
     except Exception:result["errors"].append("Meta indisponível")
     connect=_db_connect if product_key=="mapa" else trade_connect
+    # Market comes from the verified landing route, NOT from the portfolio
+    # default. Never attribute /mapa-es/ sales to the BR Hotmart product.
+    if product_key=="mapa":
+        market=row.get("market") or "br"
+        products={"br":(9097865,"ma"),"latam":(9205660,"ml")}
+        if market not in products:raise ValueError("invalid MAPA market")
+        hotmart_product_id,xcod_prefix=products[market]
+    else:
+        hotmart_product_id,xcod_prefix=product["hotmart_product_id"],product["xcod_prefix"]
     try:
-        a=_query_campaign(campaign_id,start,days,[product["xcod_prefix"]+i for i in ids],product["hotmart_product_id"],connect,ad_ids=ids,aliases=aliases)
+        a=_query_campaign(campaign_id,start,days,[xcod_prefix+i for i in ids],hotmart_product_id,connect,ad_ids=ids,aliases=aliases)
         a.update(portfolio_id=portfolio,account_id=account,product_key=product_key,campaign_id=campaign_id)
         result["analytics"]=a
     except Exception:result["errors"].append("Analytics indisponível")

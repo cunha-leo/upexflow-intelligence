@@ -57,3 +57,7 @@ Este checkpoint reduz o risco de rebuild a partir de fontes antigas. Não elimin
 - Sintaxe JS verificada para dashboard, Trade, coletor e telemetria da landing.
 - Imagens de teste de landing e coletor construídas sem alterar serviço; hashes dos arquivos ativos iguais aos candidatos.
 - Verificação independente de fonte EasyPanel vs runtime: **SOURCE_RUNTIME_PARITY_OK**, 3 serviços, em leitura ao vivo.
+
+## Delta posterior — R10 MAPA LATAM (10/12 BRT)
+
+Este documento registra o checkpoint R9 original. A imagem de produção da Intelligence foi atualizada posteriormente, com QA e readback, para mapa-t05-latam-catalog-20261210-r10 exclusivamente para corrigir a ausência do espanhol no catálogo dinâmico do painel unificado. R10 prevalece sobre R9 para o serviço Intelligence. Trade landing r5 e coletor r4 continuam idênticos; o Git deve ser considerado canônico no commit de merge posterior do PR #16. Leia MAPA-T05-LATAM-DYNAMIC-CATALOG-20261210.md para escopos, testes e rollback.
