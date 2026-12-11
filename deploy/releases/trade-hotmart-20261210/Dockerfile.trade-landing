@@ -1,0 +1,2 @@
+FROM easypanel/projects_upexflow/external-trade-landing:trade-ads203-tracking-20261210-r4
+COPY integrations/analytics-central/trade-proxy/index.html /usr/share/nginx/html/index.html

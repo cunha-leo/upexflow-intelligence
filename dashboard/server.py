@@ -1,10 +1,13 @@
-"""MAPA Intelligence local read-only dashboard.
-Runs on 127.0.0.1 only. SSH is used solely to read authorized service reports.
-No PII, advertising credentials, or Hotmart tokens are exposed to the browser.
+"""UpexFlow Intelligence — read-only dashboard backend.
+Production mode is served behind Traefik + Authelia. Browser code never receives API or database credentials.
 """
 from campaign_scope import query_campaign
 from meta_insights import report as meta_live_report
-from concurrent.futures import ThreadPoolExecutor
+from campaign_lab import compare as campaign_lab_compare, breakdown as campaign_lab_breakdown, start_collector
+from creative_library import library as creative_library, preview as creative_preview, thumbnail as creative_thumbnail
+from experiment_journal import read as journal_read, append as journal_append
+from product_context import context as product_context
+from ai_providers import status as ai_status, catalog as ai_catalog, save_key as ai_save_key, ask as ai_ask
 from datetime import datetime, timezone
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
@@ -14,7 +17,6 @@ import json
 import hashlib
 import os
 import re
-import subprocess
 import threading
 import time
 import xml.etree.ElementTree as ET
@@ -23,7 +25,7 @@ import zipfile
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
 DATA.mkdir(exist_ok=True)
-# Immutable last-verified reports are stored LOCALLY, never on the production VPS.
+# Last-verified campaign snapshots live in the mounted runtime volume, never in Git.
 SNAPSHOT_DIR = DATA / "last-good-v32"
 SNAPSHOT_DIR.mkdir(exist_ok=True)
 def snapshot_file(kind, key):
@@ -55,6 +57,9 @@ def snapshot_load(kind,key):
     except (OSError, ValueError, TypeError):
         return None
 PORT = int(os.environ.get("MAPA_DASHBOARD_PORT", "18765"))
+BIND_HOST = os.environ.get("MAPA_DASHBOARD_HOST", "127.0.0.1")
+ALLOWED_HOSTS = {value.strip().lower() for value in os.environ.get("MAPA_ALLOWED_HOSTS", "127.0.0.1,localhost,intelligence.upexflow.com").split(",") if value.strip()}
+ALLOWED_ORIGINS = {value.strip().lower() for value in os.environ.get("MAPA_ALLOWED_ORIGINS", "http://127.0.0.1:18765,http://localhost:18765,https://intelligence.upexflow.com").split(",") if value.strip()}
 WINDOWS_EXPORT = Path(r"C:\Temp\MAPA-META-ANUNCIOS-2026-12-01.xlsx")
 SOURCE_EXPORT = DATA / "meta-ads-latest.xlsx"
 CAMPAIGN_EXPORT = DATA / "meta-campaigns-2026-12-02-0030.xlsx"
@@ -62,8 +67,7 @@ CAMPAIGN_LATEST = DATA / "meta-campaigns-latest.xlsx"
 ALLOWED_DAYS = {"1", "3", "7", "14"}
 CACHE = {}
 LOCK = threading.Lock()
-# One remote campaign read in flight at a time. Prevent UI refreshes from
-# multiplying SSH banner negotiations during outages.
+# One read-only campaign query in flight at a time to avoid multiplying DB load.
 SCOPE_RUN_LOCK = threading.Lock()
 SCOPE_STATE_LOCK = threading.Lock()
 SCOPE_RUN_BUSY = False
@@ -115,7 +119,7 @@ def schedule_scope_refresh(key,campaign,since,days):
                 SCOPE_FAILED[scope_id]=False
                 SCOPE_NEXT_RETRY[scope_id]=time.monotonic()+35
         except Exception as exc:
-            print("[CAMPAIGN-SCOPE] remote refresh failed:",type(exc).__name__,flush=True)
+            print("[CAMPAIGN-SCOPE] read-only PostgreSQL query failed:",type(exc).__name__,flush=True)
             with SCOPE_STATE_LOCK:
                 SCOPE_FAILED[scope_id]=True
                 SCOPE_NEXT_RETRY[scope_id]=time.monotonic()+50
@@ -124,18 +128,6 @@ def schedule_scope_refresh(key,campaign,since,days):
                 SCOPE_RUN_BUSY=False
     threading.Thread(target=worker,daemon=True,name="mapa-scope-read").start()
 
-
-def remote_report(path, days):
-    argv = ["ssh", "-o", "ConnectTimeout=6", "-o", "BatchMode=yes",
-            "upexflow-vps", "sh " + path + " " + str(days)]
-    p = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace", timeout=18)
-    if p.returncode:
-        raise RuntimeError("Conexao privada indisponivel (SSH status " + str(p.returncode) + ")")
-    body = p.stdout.strip()
-    if not body.startswith("{"):
-        raise RuntimeError("O servidor privado nao retornou JSON valido")
-    return json.loads(body)
 
 def excel_rows(path):
     ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
@@ -296,46 +288,45 @@ def overview(days,campaign_only=False):
     with LOCK:
         if key in CACHE and time.monotonic() - CACHE[key][0] < 28:
             return CACHE[key][1]
+    errors = []
     if campaign_only:
-        # The exact-campaign endpoint is the single source for T02 analytics.
-        # Historical reports are intentionally NOT requested over SSH in this view.
-        payload={"generated_at":datetime.now(timezone.utc).isoformat(),
-                 "analytics":{"by_source":[],"summary":{},"recent_visits":[],"visit_events":[]},
-                 "hotmart":{"scope":"not_requested_for_campaign"},
-                 "landing":cached_landing(),"meta":cached_meta(),"errors":[],
-                 "limits":{"same_window":False,"hotmart_external_verified":False,
-                           "meta_automated":False,"notes":"Exact campaign metrics use /api/campaign-scope."}}
-        with LOCK:CACHE[key]=(time.monotonic(),payload)
-        return payload
-    with ThreadPoolExecutor(max_workers=3) as exe:
-        fa = exe.submit(remote_report, "/root/deploy/mapa-analytics-report.sh",days)
-        fh = exe.submit(remote_report, "/root/deploy/mapa-hotmart-aggregate.sh",days)
-        fc = exe.submit(check_landing)
-        errors=[]
-        try: analytics = fa.result()
-        except Exception as err:
-            analytics={"summary":{},"by_source":[],"recent_visits":[],"visit_events":[],"by_day":[],"hotmart_analytics_events":[]}
-            errors.append("Analytics: "+str(err))
-        try: hotmart=fh.result()
-        except Exception as err:
-            hotmart={}
-            errors.append("Hotmart: "+str(err))
-        try: health=fc.result()
-        except Exception:
-            health={"ok":False}
+        # Exact campaign scope is queried separately through the read-only PostgreSQL connection.
+        analytics={"by_source":[],"summary":{},"recent_visits":[],"visit_events":[]}
+        hotmart={"scope":"not_requested_for_campaign"}
+        notes="Métricas exatas por campanha usam /api/campaign-scope."
+    else:
+        # Do not fall back to SSH, old local snapshots, or unscoped data on the hosted service.
+        analytics={"summary":{},"by_source":[],"recent_visits":[],"visit_events":[],"by_day":[],"hotmart_analytics_events":[]}
+        hotmart={}
+        errors.append("O histórico geral está temporariamente indisponível neste ambiente. Selecione T02, T03, T04 ou uma das T05 para consultar dados isolados.")
+        notes="Histórico geral desabilitado no primeiro deploy; consultas T02/T03/T04/T05 BR/T05 LATAM permanecem isoladas."
     payload={
         "generated_at":datetime.now(timezone.utc).isoformat(),
-        "analytics":analytics, "hotmart":hotmart, "landing":health,
-        "meta":read_meta(), "errors":errors,
+        "analytics":analytics,
+        "hotmart":hotmart,
+        "landing":cached_landing(),
+        "meta":cached_meta(),
+        "errors":errors,
         "limits":{
             "same_window":False,
             "hotmart_external_verified":False,
-            "meta_automated":False,
-            "notes":"As vendas historicas nao sao atribuidas a anuncios. Impressions e clicks da Meta sao snapshots."
+            "meta_automated":True,
+            "notes":notes
         },
     }
-    with LOCK: CACHE[key]=(time.monotonic(),payload)
+    with LOCK:
+        CACHE[key]=(time.monotonic(),payload)
     return payload
+
+def request_host_allowed(handler):
+    host = handler.headers.get("Host", "").split(":", 1)[0].strip().lower().rstrip(".")
+    return host in ALLOWED_HOSTS
+
+
+def request_origin_allowed(handler):
+    origin = handler.headers.get("Origin", "").strip().lower().rstrip("/")
+    return origin in ALLOWED_ORIGINS
+
 
 class Server(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
@@ -353,9 +344,70 @@ class Server(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.headers.get('Host','').lower() not in ('127.0.0.1:'+str(PORT),'localhost:'+str(PORT)):
+        if not request_host_allowed(self):
             return self.reply(403,b'Forbidden','text/plain')
         url=urlsplit(self.path)
+        if url.path == "/healthz":
+            return self.reply(200,b'{"status":"ok"}',"application/json")
+        if url.path == "/readyz":
+            try:
+                from campaign_scope import _db_connect
+                conn = _db_connect()
+                conn.close()
+                return self.reply(200,b'{"status":"ready"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"status":"not_ready"}',"application/json")
+        if url.path == "/api/catalog":
+            from campaign_catalog import PRODUCTS, discover
+            q=parse_qs(url.query)
+            portfolio=q.get("portfolio",[""])[0]
+            product=next((p for p in PRODUCTS if p["portfolio_id"]==portfolio),None)
+            if not product:return self.reply(400,b'{"error":"invalid_portfolio"}',"application/json")
+            result=discover(product,DATA/"campaign-catalog")
+            return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+        if url.path == "/api/catalog-scope":
+            from catalog_scope import report
+            q=parse_qs(url.query)
+            try:
+                keys=tuple(q.get(k,[""])[0] for k in ("portfolio","account","product","campaign"))
+                days=int(q.get("days",["3"])[0])
+                result=report(*keys,days,DATA/"campaign-catalog")
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError):
+                return self.reply(400,b'{"error":"invalid_or_unassigned_scope"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"error":"scope_unavailable"}',"application/json")
+        if url.path == "/api/trade-scope":
+            from trade_scope import query, arrival_report
+            from portfolio_scope import resolve, LEONARDO
+            from meta_insights import trade_report
+            q = parse_qs(url.query)
+            try:
+                keys = tuple(q.get(k, [""])[0] for k in ("portfolio","account","product","campaign"))
+                scope = resolve(*keys)
+                if scope.portfolio_id != LEONARDO:
+                    raise ValueError("wrong portfolio")
+                since = q.get("since", ["2026-12-08T00:00:00-03:00"])[0]
+                days = int(q.get("days", ["3"])[0])
+                from datetime import datetime as dt_parse
+                if days not in (1,3,7,14) or dt_parse.fromisoformat(since).tzinfo is None:
+                    raise ValueError("invalid window")
+            except (ValueError, TypeError):
+                return self.reply(400,b'{"error":"invalid_scope"}',"application/json")
+            result = {"portfolio_id":scope.portfolio_id,"campaign":scope.campaign_key,"meta":None,"analytics":None,"arrivals":None,"errors":[]}
+            try:
+                result["meta"] = trade_report()
+            except Exception:
+                result["errors"].append("Meta indisponivel")
+            try:
+                result["analytics"] = query(*keys,since,days)
+            except Exception:
+                result["errors"].append("Analytics indisponivel")
+            try:
+                result["arrivals"] = arrival_report(*keys,since,days)
+            except Exception:
+                result["errors"].append("Contagem do servidor indisponivel")
+            return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
         if url.path == "/api/campaign-scope":
             q=parse_qs(url.query)
             campaign=q.get("campaign",[""])[0]
@@ -394,6 +446,63 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(200,body,"application/json; charset=utf-8")
             except (ValueError,TypeError):
                 return self.reply(400,b'{"error":"Filtros de campanha invalidos"}',"application/json")
+        if url.path in ("/api/campaign-lab","/api/campaign-lab-breakdown"):
+            q=parse_qs(url.query)
+            try:
+                days=int(q.get("days",["1"])[0])
+                if url.path=="/api/campaign-lab":
+                    result=campaign_lab_compare(DATA,days)
+                else:
+                    result=campaign_lab_breakdown(q.get("campaign",[""])[0],days,q.get("dimension",[""])[0])
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError):
+                return self.reply(400,b'{"error":"Invalid campaign lab filters"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
+        if url.path in ("/api/ai-status","/api/ai-models"):
+            try:
+                q=parse_qs(url.query)
+                result=ai_status() if url.path=="/api/ai-status" else ai_catalog(q.get("provider",[""])[0],force=q.get("refresh",[""])[0]=="1")
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError):
+                return self.reply(400,b'{"state":"invalid_provider"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
+        if url.path == "/api/product-context":
+            try:
+                q=parse_qs(url.query)
+                def context_snapshot(key):
+                    doc=snapshot_load("scope",key)
+                    age=max(0.0,time.time()-snapshot_file("scope",key).stat().st_mtime) if doc else 999999.0
+                    return doc,age
+                result=product_context(DATA,q.get("product",[""])[0],q.get("campaign",[""])[0],q.get("since",[""])[0],int(q.get("days",["7"])[0]),lambda c:meta_live_report(campaign=c),context_snapshot)
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError):
+                return self.reply(400,b'{"state":"invalid_scope"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
+        if url.path == "/api/experiment-journal":
+            try:
+                result=journal_read(DATA,parse_qs(url.query).get("campaign",[""])[0])
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError):
+                return self.reply(400,b'{"state":"invalid_filter_or_journal"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
+        if url.path in ("/api/creative-library","/api/creative-preview","/api/creative-thumbnail"):
+            q=parse_qs(url.query)
+            try:
+                campaign=q.get("campaign",[""])[0]
+                ad_id=q.get("ad",[""])[0]
+                if url.path=="/api/creative-thumbnail":
+                    result=creative_thumbnail(campaign,ad_id)
+                    return self.reply(200,result[0],result[1]) if result else self.reply(404,b"Unavailable","text/plain")
+                result=creative_library(campaign) if url.path=="/api/creative-library" else creative_preview(campaign,ad_id,q.get("placement",[""])[0])
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError):
+                return self.reply(400,b'{"state":"invalid_filter"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
         if url.path == "/api/meta-live":
             try:
                 campaign=parse_qs(url.query).get("campaign",["mapa_criterio_v2_202612"])[0]
@@ -414,7 +523,7 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(503,b'{"error":"Relatorio temporariamente indisponivel"}',"application/json")
         if url.path == "/favicon.ico":
             return self.reply(204,b"","image/x-icon")
-        files={"/":"index.html","/app.js":"app.js","/style.css":"style.css"}
+        files={"/trade.html":"trade.html","/trade.js":"trade.js","/":"index.html","/app.js":"app.js","/style.css":"style.css","/campaign-lab.js":"campaign-lab.js","/workspace.js":"workspace.js","/creative-library.js":"creative-library.js","/experiment-journal.js":"experiment-journal.js","/ai-agent.js":"ai-agent.js"}
         f=files.get(url.path)
         if not f: return self.reply(404,b"Not found","text/plain")
         path=HERE / f
@@ -424,10 +533,39 @@ class Server(BaseHTTPRequestHandler):
         return self.reply(200,path.read_bytes(),typ)
 
     def do_POST(self):
-        if self.headers.get('Host','').lower() not in ('127.0.0.1:'+str(PORT),'localhost:'+str(PORT)):
+        if not request_host_allowed(self):
             return self.reply(403,b'Forbidden','text/plain')
-        if self.headers.get('Origin','') not in ('http://127.0.0.1:18765','http://localhost:18765'):
+        if not request_origin_allowed(self):
             return self.reply(403,b'Forbidden','text/plain')
+        if self.path in ("/api/ai-credential","/api/ai-ask"):
+            try:
+                if self.headers.get("Content-Type","").split(";")[0].strip().lower()!="application/json":
+                    return self.reply(415,b'{"state":"invalid_content_type"}',"application/json")
+                length=int(self.headers.get("Content-Length","0"))
+                if not 1<=length<=(6000 if self.path=="/api/ai-credential" else 130000):
+                    return self.reply(413,b'{"state":"invalid_length"}',"application/json")
+                data=json.loads(self.rfile.read(length))
+                if not isinstance(data,dict):raise ValueError("invalid_body")
+                result=ai_save_key(data.get("provider"),data.get("key")) if self.path=="/api/ai-credential" else ai_ask(data)
+                return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError,UnicodeError):
+                return self.reply(400,b'{"state":"invalid_request"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
+        if self.path == "/api/experiment-journal":
+            try:
+                if self.headers.get("Content-Type","").split(";")[0].strip().lower()!="application/json":
+                    return self.reply(415,b'{"state":"invalid_content_type"}',"application/json")
+                length=int(self.headers.get("Content-Length","0"))
+                if not 1<=length<=16000:
+                    return self.reply(413,b'{"state":"invalid_length"}',"application/json")
+                body=json.loads(self.rfile.read(length))
+                item=journal_append(DATA,body)
+                return self.reply(201,json.dumps({"state":"saved","entry":item},ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
+            except (ValueError,TypeError,UnicodeError):
+                return self.reply(400,b'{"state":"invalid_entry"}',"application/json")
+            except Exception:
+                return self.reply(503,b'{"state":"unavailable"}',"application/json")
         if self.path != "/api/import-meta":
             return self.reply(404,b"Not found","text/plain")
         length=int(self.headers.get("Content-Length","0") or "0")
@@ -454,6 +592,7 @@ class Server(BaseHTTPRequestHandler):
             return self.reply(400,b'{"error":"XLSX de anuncios invalido"}',"application/json")
 
 if __name__ == "__main__":
-    httpd=ThreadingHTTPServer(("127.0.0.1",PORT),Server)
-    print("MAPA Intelligence: http://127.0.0.1:%d/"%PORT,flush=True)
+    httpd=ThreadingHTTPServer((BIND_HOST,PORT),Server)
+    print("UpexFlow Intelligence listening on %s:%d"%(BIND_HOST,PORT),flush=True)
+    start_collector(DATA)
     httpd.serve_forever()

@@ -3,6 +3,10 @@
 ## Papel
 Este repositório é a fonte versionada do produto interno UpexFlow Intelligence. O repositório é independente do monorepo cunha-leo/upexflow e do ai-hub/LIFE MCP.
 
+## Fonte canônica MAPA+Trade — 10/12/2026
+
+Antes de qualquer atualização, leia docs/PRODUCTION-MAPA-TRADE-RECONCILIATION-20261210.md. O serviço Intelligence ativo usa mapa-t05-br-latam-20261210-r9. A reconciliação preserva Trade (4083679, 9217099, 9217282) e MAPA (9097865, 9205660) em escopos distintos. Não reconstruir a imagem ativa a partir de commit antigo; verificar a origem do EasyPanel e os hashes das três imagens. PR histórico #14 não deve ser mergeado diretamente.
+
 ## Regras
 - Preservar o baseline importado; não reconstruir o dashboard do zero.
 - Separar aplicação, integrações, configuração de deploy e documentação.
@@ -16,7 +20,8 @@ Este repositório é a fonte versionada do produto interno UpexFlow Intelligence
 - main representa produção; develop representa homologação. Não fazer commit direto na main após a importação inicial.
 
 ## Publicação
-- Projeto EasyPanel independente.
+- Serviço App independente dentro do projeto EasyPanel existente `ai-hub`.
+- Nome do serviço: `upexflow-intelligence`.
 - Serviço da aplicação visível no EasyPanel.
 - Roteamento HTTPS pelo Traefik e autenticação Authelia.
 - Segredos provisionados fora do Git.

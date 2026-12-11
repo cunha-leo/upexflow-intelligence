@@ -8,6 +8,10 @@
 
 Uma plataforma interna de análise do funil comercial, criada para transformar fontes fragmentadas em uma visão integrada de marketing e comportamento. O primeiro caso de aplicação é o MAPA; a evolução para múltiplos portfólios exige segregação de dados e validação própria.
 
+## Estado de produção — 10/12/2026 (MAPA + Trade)
+
+O Git foi reconciliado com o código que efetivamente executa MAPA T05 BR/LATAM e Trade. Não publicar a partir de branches antigas sem conferir os hashes e o estado canônico. Consulte [Reconciliation MAPA+Trade](docs/PRODUCTION-MAPA-TRADE-RECONCILIATION-20261210.md).
+
 ## Qual problema resolve?
 
 Investimento, cliques, visitas, engajamento e vendas podem estar em sistemas diferentes. Compará-los sem respeitar campanhas, janelas e identificadores pode produzir conclusões incorretas. A Intelligence centraliza a leitura e evidencia limites de atribuição, preservando os sistemas comerciais de origem.
@@ -78,7 +82,7 @@ O funil representa sinais distintos, não uma garantia de conversão. O sistema 
 - **06/12/2026:** escopo T04 implantado; 36 testes Linux aprovados e interface autenticada verificada. A evidência não comprova ingestão real posterior.
 - A extensão para múltiplos portfólios e as frentes de copiloto, MCP e voz têm estados próprios de desenvolvimento/homologação; não são anunciadas como entregas completas.
 
-> **Sobre as branches:** a `main` preserva a baseline local; a implantação documentada de 06/12/2026 veio da linha `develop`. A atualização deste README é exclusivamente documental e não promove código para produção.
+> **Sobre as branches:** os estados antigos de main/develop foram superados pela reconciliação operacional de 10/12/2026. A imagem implantada e os hashes em produção prevalecem sobre inferências a partir de um commit. Um merge Git não faz deploy automaticamente.
 
 ## Explore o repositório
 

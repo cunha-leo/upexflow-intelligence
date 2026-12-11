@@ -3,76 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light">
-<title>MAPA Intelligence — Central de Conversão</title>
-<link rel="stylesheet" href="/style.css">
-<script src="/app.js?v=20261204-t03-linked-r1" defer></script>
+<meta name="color-scheme" content="dark">
+<title>UpexFlow Intelligence — MAPA Marketing</title>
+<meta name="theme-color" content="#111310">
+<link rel="stylesheet" href="/style.css?v=20261208-reconciliation-r3">
+<script src="/app.js?v=20261208-reconciliation-r3" defer></script>
+<script src="/campaign-lab.js?v=20261205-r5b" defer></script>
+<script src="/workspace.js?v=20261205-r4-conversion-radar" defer></script>
+<script src="/creative-library.js?v=20261205-r5b" defer></script>
+<script src="/experiment-journal.js?v=20261205-r5b" defer></script>
+<script src="/ai-agent.js?v=20261205-r5b" defer></script>
 </head>
 <body>
 <div class="shell">
 <aside class="sidebar" aria-label="Navegação do painel">
-  <div class="brand"><div class="brand-symbol">M<span>.</span></div><div><strong>MAPA</strong><small>INTELLIGENCE</small></div></div>
+  <div class="brand"><div><strong class="wordmark">UpexFlow</strong><small>INTELLIGENCE</small></div></div>
   <div class="side-label">ESPAÇO DE ANÁLISE</div>
   <nav class="side-nav">
-    <a href="#overview" class="active"><span class="nav-icon">◈</span>Visão geral</a>
-    <a href="#campaigns"><span class="nav-icon">▣</span>Anúncios & copy</a>
-    <a href="#landings"><span class="nav-icon">≋</span>Landing & jornada</a>
-    <a href="#commerce"><span class="nav-icon">◇</span>Checkout & vendas</a>
-    <a href="#method"><span class="nav-icon">◎</span>Leitura estratégica</a>
+    <a href="#overview" class="active" aria-current="location"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Visão geral</a>
+    <a href="#campaigns"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V4m0 16h18M7 16v-4m5 4V7m5 9v-6"/></svg>Campanhas e anúncios</a>
+    <a href="#campaign-lab"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4h7v16H3zM14 4h7v16h-7zM5 8h3M16 8h3M5 12h3M16 12h3"/></svg>Campaign Lab</a>
+    <a href="#creatives"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg>Biblioteca de criativos</a>
+    <a href="#landings"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8m-8 3h5"/></svg>Landing & jornada</a>
+    <a href="#conversion"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18M4 8h16M5 12h14M7 16h10M9 20h6"/><circle cx="18" cy="17" r="2"/></svg>Radar de conversão</a>
+    <a href="#commerce"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2l3 10h11l2-7H6m4 11h.01m7 0h.01"/></svg>Checkout & vendas</a>
+    <a href="#method"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4 4-2z"/></svg>Leitura estratégica</a>
+    <a href="#journal"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>Diário de experimentos</a>
+    <a href="#agent"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/></svg>Marketing Agent</a>
   </nav>
-  <div class="side-foot"><div class="side-divider"></div><span class="side-dot"></span><strong>MAPA · Ambiente privado</strong><p>Dados coletados diretamente, sem acesso externo ao painel.</p></div>
+  <div class="side-foot"><div class="side-divider"></div><span class="side-dot"></span><strong>MAPA · Ambiente privado</strong><p>Ambiente de inteligência corporativa · acesso autenticado.</p></div>
 </aside>
 <main class="main">
-<div class="topline"><div class="breadcrumb">UPEXFLOW <span>/</span> MARKETING <span>/</span> MAPA</div><div class="top-controls"><span id="connection" class="connection">Conectando...</span><label class="period-label" for="period">Janela do Analytics</label><select id="period"><option value="1">1 dia</option><option value="3" selected>3 dias</option><option value="7">7 dias</option><option value="14">14 dias</option></select><button id="refresh" class="refresh" title="Recarregar Analytics/Hotmart e última planilha Meta local; não consulta a Meta Ads" aria-label="Recarregar fontes locais">↻</button></div></div>
+<div class="topline"><div class="breadcrumb"><a href="#overview">INTELLIGENCE</a> <span>/</span> MAPA <span>/</span> <b id="workspace-crumb">Visão geral</b></div><div class="top-controls"><a class="outline-button" href="/trade.html?portfolio=1626300369207995">Catálogo de campanhas</a><label for="portfolio-select">Portfólio</label><select id="portfolio-select" aria-label="Portfólio" onchange="if(this.value==='trade') location.href='/trade.html'"><option value="mapa">UpexFlow · MAPA</option><option value="trade">Leonardo Cunha · Trade</option></select><span id="connection" class="connection" role="status">Conectando...</span><label class="period-label" for="period">Janela do Analytics</label><select id="period"><option value="1">1 dia</option><option value="3" selected>3 dias</option><option value="7">7 dias</option><option value="14">14 dias</option></select><button id="refresh" class="refresh" title="Recarregar Meta Marketing API e eventos first-party do MAPA" aria-label="Recarregar métricas e eventos">↻</button></div></div>
+<section class="intro" id="overview" data-module="overview">
+<div><div class="eyebrow"><span class="small-line"></span>MARKETING INTELLIGENCE / MAPA</div><h1>Central de comando</h1><p>Aquisição, jornada e conversão · dados por campanha, sem misturar históricos.</p></div>
+<div class="hero-stamp"><span>UPEXFLOW INTELLIGENCE</span><small>Ambiente privado · leitura operacional</small></div>
+</section>
 <section class="scope-panel" aria-label="Isolamento das campanhas" id="scope-panel">
  <div class="scope-left"><span class="scope-eyebrow">BASE DE ANÁLISE</span><strong>Campanha selecionada</strong><p id="scope-message">Os indicadores abaixo pertencem somente à campanha selecionada.</p></div>
  <div class="scope-controls">
-  <label for="campaign-scope">Campanha<select id="campaign-scope"><option value="mapa_criterio_v2_202612" selected>T02 · Vendas · V2-C / G / H / I (atual)</option><option value="mapa_criterio_t03_202612">T03 · Alcance · Sofia / Skyo</option><option value="all">Histórico geral — todas as campanhas</option></select></label>
-  <label for="scope-since" id="since-wrap">Início da medição (BRT)<input id="scope-since" type="datetime-local" value="2026-12-03T08:10" step="60"></label>
-  <button id="scope-reset" type="button" class="refresh" style="width:auto;padding:0 12px">Desde o início da campanha</button><span id="scope-state" class="scope-state">Aguardando dados da campanha</span>
+  <label for="campaign-scope">Campanha<select id="campaign-scope"><option value="mapa_criterio_v2_202612">T02 · Vendas · V2-C / G / H / I</option><option value="mapa_criterio_t03_202612">T03 · Alcance · Sofia / Skyo</option><option value="mapa_criterio_t04_202612">T04 · Tráfego LPV · C12 / C13</option><option value="mapa_criterio_t05_br_202612" selected>T05 · Brasil · Tráfego LPV</option><option value="mapa_criterio_t05_latam_202612">T05 · LATAM · Vendas Purchase</option><option value="all" disabled>Histórico geral — em implantação</option></select></label>
+  <label for="scope-since" id="since-wrap">Início da medição (BRT)<input id="scope-since" type="datetime-local" value="2026-12-10T17:40" step="60"></label>
+  <button id="scope-reset" type="button" class="refresh" style="width:auto;padding:0 12px">Desde o início da campanha</button><span id="scope-state" class="scope-state" role="status">Aguardando dados da campanha</span>
  </div>
 </section>
-<section class="intro" id="overview">
-  <div><div class="eyebrow"><span class="small-line"></span>INTELIGÊNCIA DE AQUISIÇÃO</div><h1>Da impressão à <em>decisão.</em></h1><p>Entenda o que está acontecendo em cada etapa da venda do MAPA — e onde devemos melhorar o anúncio, a oferta ou a experiência de compra.</p></div>
-  <div class="hero-stamp"><span>MAPA / ANALYTICS</span><b>01—04</b><small>Mapear · Avaliar · Provar · Adotar</small></div>
-</section>
+
 <div id="system-alert" class="system-alert hidden" role="status"></div>
-<section class="campaign-pulse" aria-label="Resumo prioritário da campanha">
+
+<section class="section" data-module="overview">
+  <div class="section-head"><div><div class="section-number">01 / AQUISIÇÃO</div><h2>Desempenho da campanha</h2><p>Consulta oficial da Meta Marketing API. Pode haver atraso no processamento dos dados.</p></div><span id="meta-timestamp" class="source-tag">Meta Marketing API · carregando</span></div>
+  <div class="metric-grid four acquisition-grid">
+    <div class="metric-card accent"><div class="metric-label">Impressões <span>◫</span></div><div class="metric-number" id="ad-impressions">—</div><div class="metric-note">Exibições, não pessoas únicas</div></div>
+    <div class="metric-card"><div class="metric-label">Alcance <span>◎</span></div><div class="metric-number" id="ad-reach">—</div><div class="metric-note">Pessoas únicas alcançadas · Meta</div></div>
+    <div class="metric-card"><div class="metric-label">Cliques no link <span>↗</span></div><div class="metric-number" id="ad-clicks">—</div><div class="metric-note">Cliques que saem em direção à landing</div></div>
+    <div class="metric-card"><div class="metric-label">CTR do link <span>◉</span></div><div class="metric-number" id="ad-ctr">—</div><div class="metric-note">Cliques no link ÷ impressões</div></div>
+    <div class="metric-card accent"><div class="metric-label">Investimento <span>R$</span></div><div class="metric-number" id="ad-spend">—</div><div class="metric-note">Valor reportado pela Meta</div></div>
+      <div class="metric-card"><div class="metric-label">CPC do link <span>↗</span></div><div class="metric-number" id="ad-cpc">—</div><div class="metric-note">Investimento ÷ cliques no link</div></div>
+    <div class="metric-card"><div class="metric-label">CPM <span>◫</span></div><div class="metric-number" id="ad-cpm">—</div><div class="metric-note">Custo por mil impressões</div></div>
+    <div class="metric-card"><div class="metric-label">Frequência <span>◎</span></div><div class="metric-number" id="ad-frequency">—</div><div class="metric-note">Impressões ÷ alcance da campanha</div></div>
+  </div>
+  <div class="section-foot"><div id="meta-notice" class="source-notice">Aguardando consulta da Meta Marketing API.</div><div class="file-tools"><label class="file-picker" for="meta-file">Importar Excel (alternativo)</label><input id="meta-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><span id="upload-status" class="micro-status"></span></div></div>
+  <div class="surface outside-measurement" id="unattributed-telemetry" role="region" aria-label="Rastreamento próprio fora da campanha"><p class="footnote">Aguardando consulta dos eventos first-party sem campanha.</p></div>
+  <div class="split acquisition-detail"><article class="surface funnel-surface"><div class="subheader"><h3>Evolução das impressões</h3><span id="daily-caption">Aguardando Meta</span></div><div id="daily-chart" class="daily-chart"><p class="footnote">Aguardando série diária da Meta.</p></div></article><article class="surface funnel-surface"><div class="subheader"><h3>Funil de aquisição</h3><span>Fontes distintas</span></div><div id="acquisition-funnel" class="acquisition-funnel"></div><p class="footnote">Contagens de fontes distintas, não uma coorte de pessoas. Cliques no checkout não comprovam abertura ou compra.</p></article></div>
+</section>
+<section class="campaign-pulse" data-module="overview" aria-label="Resumo prioritário da campanha">
  <div class="campaign-pulse-heading">
-  <div><div class="section-number">CAMPANHA · LEITURA PRIORITÁRIA</div><h2>Resultado da campanha até agora</h2>
+  <div><div class="section-number">CAMPANHA · LEITURA PRIORITÁRIA</div><h2>Jornada após o clique</h2>
   <p>Eventos próprios da landing. Atribuição publicitária e vendas são fontes separadas.</p></div>
   <div class="pulse-status"><span id="pulse-read-state">Aguardando leitura</span><small id="pulse-read-time">Última atualização: —</small></div>
  </div>
  <div class="metric-grid four">
   <div class="metric-card"><div class="metric-label">Chegadas à landing <span>◎</span></div><div class="metric-number" id="pulse-visits">—</div><div class="metric-note">Carregamentos, não pessoas únicas</div></div>
   <div class="metric-card"><div class="metric-label">Atenção ≥10 segundos <span>◷</span></div><div class="metric-number" id="pulse-engaged">—</div><div class="metric-note">Aba visível pelo menos 10 segundos</div></div>
-  <div class="metric-card accent"><div class="metric-label">Visitas com clique no checkout <span>↗</span></div><div class="metric-number" id="pulse-checkout">—</div><div class="metric-note">Intenção registrada, não venda</div></div>
+  <div class="metric-card accent"><div class="metric-label">Visitas com clique no checkout <span>↗</span></div><div class="metric-number" id="pulse-checkout">—</div><div class="metric-note">Clique observado, não venda</div></div>
   <div class="metric-card"><div class="metric-label">Scroll ≥50% <span>↡</span></div><div class="metric-number" id="pulse-scroll">—</div><div class="metric-note">Avanço até metade da página</div></div>
  </div>
  <div class="pulse-availability">
   <span><strong>Landing:</strong> <span id="pulse-landing-availability">Aguardando consulta</span></span>
-  <span><strong>Meta Ads:</strong> <span id="pulse-meta-availability">Depende de consulta Meta ou Excel correspondente</span></span>
+  <span><strong>Meta Ads:</strong> <span id="pulse-meta-availability">Aguardando fonte Meta</span></span>
   <span><strong>Hotmart:</strong> <span id="pulse-hotmart-availability">Conversões exigem atribuição validada</span></span>
  </div>
 </section>
-<section class="section">
-  <div class="section-head"><div><div class="section-number">01 / AQUISIÇÃO</div><h2>Como os anúncios estão performando?</h2><p>Snapshot exportado da Meta Ads. Não representa dados em tempo real.</p></div><span id="meta-timestamp" class="source-tag">Importação Meta · carregando</span></div>
-  <div class="metric-grid four">
-    <div class="metric-card"><div class="metric-label">Impressões registradas <span>◫</span></div><div class="metric-number" id="ad-impressions">—</div><div class="metric-note">Exibições, não pessoas únicas</div></div>
-    <div class="metric-card"><div class="metric-label">Cliques no link <span>↗</span></div><div class="metric-number" id="ad-clicks">—</div><div class="metric-note">Cliques que saem em direção à landing</div></div>
-    <div class="metric-card"><div class="metric-label">CTR do link <span>◉</span></div><div class="metric-number" id="ad-ctr">—</div><div class="metric-note">Cliques / impressões do snapshot</div></div>
-    <div class="metric-card"><div class="metric-label">Investimento <span>R$</span></div><div class="metric-number" id="ad-spend">—</div><div class="metric-note">Gasto registrado na exportação</div></div>
+<section class="section" data-module="overview" id="checkout-reconciliation">
+  <div class="section-head"><div><div class="section-number">RECONCILIAÇÃO DE FONTES</div><h2>Landing, CTAs e checkout Hotmart</h2><p>Fontes independentes. Não somamos visualizações da Hotmart aos cliques atribuídos na landing.</p></div><span class="source-tag">Auditoria cruzada</span></div>
+  <div class="cross-source-grid">
+    <article class="surface cross-source-card">
+      <div class="subheader"><h3>Versões dentro da campanha</h3><span>API first-party · atualizável</span></div>
+      <div id="campaign-version-monitor"><p class="footnote">Consultando versões da campanha selecionada…</p></div>
+    </article>
+    <article class="surface cross-source-card" aria-label="Verificação manual de Hotmart Analytics">
+      <div class="subheader"><h3>Checkout MAPA na Hotmart</h3><span>Conferência externa · não automática</span></div>
+      <div class="hotmart-audit-grid"><div><strong>213</strong><span>pageviews em 7 dias</span></div><div><strong>40</strong><span>usuários únicos em 7 dias</span></div><div><strong>76,47%</strong><span>taxa de abandono informada</span></div><div><strong>1</strong><span>pageview entre 7 e 8/12</span></div></div>
+      <p class="footnote">Captura verificada no Hotmart Analytics em 08/12/2026, dados consolidados até 00h59min54s BRT. Checkout /J108707334E. Estas estatísticas são do produto e <strong>não</strong> exclusivamente da T04. As visitas podem incluir testes e não correspondem necessariamente a pessoas distintas.</p>
+      <p class="footnote">Sem sincronização automática de pageviews do checkout: clique no CTA é evento nosso; a visualização do checkout pertence à Hotmart. O webhook de abandono requer dados preenchidos pelo potencial comprador, não notifica toda abertura.</p>
+      <a class="reconciliation-link" href="https://analytics.hotmart.com/my-pages/details/105046529" target="_blank" rel="noopener noreferrer">Consultar métricas atualizadas na Hotmart ↗</a>
+    </article>
   </div>
-  <div class="section-foot"><div id="meta-notice" class="source-notice">Os números da Meta serão exibidos a partir da exportação.</div><div class="file-tools"><label class="file-picker" for="meta-file">Importar Excel atualizado</label><input id="meta-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><span id="upload-status" class="micro-status"></span></div></div>
 </section>
-<section class="section" id="campaigns">
+<section class="section" data-module="overview" id="module-shelf"><div class="section-head"><div><div class="section-number">ESPAÇOS DE ANÁLISE</div><h2>Explore sua operação</h2><p>Entre em um módulo para aprofundar a análise sem perder o contexto.</p></div></div><div class="workspace-grid"><a class="workspace-tile" href="#campaigns"><span class="workspace-tile-number">01</span><strong>Campanhas e anúncios</strong><span>Entrega, custos e desempenho por anúncio.</span><i aria-hidden="true">↗</i></a><a class="workspace-tile" href="#campaign-lab"><span class="workspace-tile-number">02</span><strong>Campaign Lab</strong><span>Experimentos, configurações e públicos.</span><i aria-hidden="true">↗</i></a><a class="workspace-tile" href="#creatives"><span class="workspace-tile-number">02B</span><strong>Creative Intelligence</strong><span>Miniaturas reais, prévias e indicadores por criativo.</span><i aria-hidden="true">↗</i></a><a class="workspace-tile" href="#landings"><span class="workspace-tile-number">03</span><strong>Landing & jornada</strong><span>Engajamento, versões e atribuição.</span><i aria-hidden="true">↗</i></a><a class="workspace-tile" href="#commerce"><span class="workspace-tile-number">04</span><strong>Checkout & vendas</strong><span>Eventos comerciais e limites de atribuição.</span><i aria-hidden="true">↗</i></a><a class="workspace-tile" href="#method"><span class="workspace-tile-number">05</span><strong>Leitura estratégica</strong><span>Critérios de análise e pontos de atenção.</span><i aria-hidden="true">↗</i></a><a class="workspace-tile" href="#journal"><span class="workspace-tile-number">05B</span><strong>Diário de experimentos</strong><span>Mudanças, hipóteses, decisões e revisão.</span><i aria-hidden="true">↗</i></a><a class="workspace-tile" href="#agent"><span class="workspace-tile-number">06</span><strong>Marketing Agent</strong><span>Contexto da análise · IA ainda não conectada.</span><i aria-hidden="true">↗</i></a></div></section>
+<section class="section" id="campaigns" data-module="campaigns" hidden>
   <div class="section-head"><div><div class="section-number">02 / CRIATIVOS</div><h2 id="creative-section-title">Qual mensagem está atraindo cliques?</h2><p>Compare criativos dentro de cada objetivo antes de decidir mudar copy ou arte.</p></div><div class="view-tabs" role="group" aria-label="Filtro de anúncios"><button data-group="all" class="selected">Todos</button><button data-group="sales">Vendas</button><button data-group="reach">Alcance</button></div></div>
   <div class="campaign-layout">
-    <div class="surface campaign-surface"><div class="table-scroll"><table class="data-table"><thead><tr><th id="meta-name-header">ANÚNCIO</th><th>IMPRESSÕES</th><th>CLIQUES</th><th>CTR LINK</th><th>CPC</th><th>GASTO</th></tr></thead><tbody id="campaign-table"><tr><td colspan="6" class="empty-cell">Carregando campanhas...</td></tr></tbody></table></div></div>
+    <div class="surface campaign-surface"><div class="table-scroll" tabindex="0" aria-label="Tabela com rolagem horizontal"><table class="data-table"><thead><tr><th id="meta-name-header">ANÚNCIO</th><th>ESTADO DO ANÚNCIO</th><th>IMPRESSÕES</th><th>CLIQUES</th><th>CTR LINK</th><th>CPC</th><th>GASTO</th></tr></thead><tbody id="campaign-table"><tr><td colspan="7" class="empty-cell">Carregando campanhas...</td></tr></tbody></table></div></div>
     <aside class="surface insight-surface"><span class="mini-eyebrow">SINAL EM DESTAQUE</span><div class="insight-icon">↗</div><h3 id="creative-insight-title">Avaliando criativos...</h3><p id="creative-insight-text">Os resultados de clique ajudam a decidir que hipótese testar primeiro.</p><div id="creative-insight-extra" class="insight-footnote"></div></aside>
   </div>
 </section>
-<section class="section" id="landings">
+<section class="section" id="campaign-lab" data-module="campaign-lab" hidden>
+<div class="section-head"><div><div class="section-number">02B / CAMPAIGN LAB</div><h2>Experimentos e comparação · MAPA</h2><p>Configurações observadas, resultados em janelas equivalentes e histórico de mudanças. T02, T03, T04 e as duas T05 continuam isoladas no restante do painel.</p></div><span class="source-tag">Meta · somente leitura</span></div>
+<div class="surface lab-surface">
+ <div class="lab-controls"><label for="lab-days">Primeiros dias de calendário<select id="lab-days"><option value="1">1 dia</option><option value="3">3 dias</option><option value="7">7 dias</option><option value="14">14 dias</option></select></label><button class="outline-button" id="lab-refresh" type="button">Comparar campanhas MAPA</button><span id="lab-state" role="status">Consulta sob demanda</span></div>
+ <p class="footnote">Datas desde o marco de campanha registrado. Primeiro dia pode ser parcial. Janelas ainda não encerradas ficam indisponíveis. Configuração atual não prova a configuração original.</p>
+ <div id="lab-visuals" class="lab-chart-grid" aria-live="polite"></div><div id="lab-comparison"></div><div id="lab-configs" class="lab-grid"></div>
+ <div class="subheader lab-sub"><h3>Entrega observada · público real</h3><span>Não equivale à segmentação selecionada</span></div>
+ <div class="lab-controls"><label for="lab-campaign">Campanha<select id="lab-campaign"><option value="mapa_criterio_v2_202612">T02 · Vendas</option><option value="mapa_criterio_t03_202612" selected>T03 · Alcance</option><option value="mapa_criterio_t04_202612">T04 · Tráfego LPV</option><option value="mapa_criterio_t05_br_202612">T05 · Brasil · LPV</option><option value="mapa_criterio_t05_latam_202612">T05 · LATAM · Purchase</option></select></label><label for="lab-dimension">Detalhamento<select id="lab-dimension"><option value="age_gender">Idade e gênero</option><option value="region">Região</option><option value="placement">Plataforma / posição</option><option value="device">Dispositivo</option><option value="creative_format">Formato de criativo (Meta)</option></select></label><button id="lab-breakdown" class="outline-button" type="button">Consultar entrega</button><button id="lab-cross" class="outline-button" type="button">Cruzar campanhas MAPA</button><span id="lab-breakdown-state" role="status"></span></div>
+ <div id="lab-segments"></div><div class="lab-controls"><label for="lab-metric">Indicador do cruzamento<select id="lab-metric"><option value="impressions">Impressões</option><option value="ctr">CTR do link</option><option value="cpc">CPC do link</option><option value="cpm">CPM</option><option value="spend">Investimento</option><option value="clicks">Cliques</option><option value="reach">Alcance</option></select></label></div><div id="lab-cross-state" role="status" class="footnote"></div><div id="lab-cross-chart"></div><p class="footnote">Alcance de segmentos pode se sobrepor. Não somar como alcance único. Nenhum perfil individual é coletado.</p>
+</div></section>
+<section class="section" id="creatives" data-module="creatives" hidden><div class="section-head"><div><div class="section-number">02C / CREATIVE INTELLIGENCE</div><h2>Biblioteca de criativos</h2><p>Material visual oficial da Meta e indicadores dos anúncios da campanha selecionada.</p></div><span class="source-tag">Meta · leitura privada</span></div><div class="lab-controls"><button id="creative-refresh" class="outline-button" type="button">Atualizar biblioteca</button><span id="creative-state" role="status">Selecione uma campanha e consulte.</span></div><div id="creative-gallery" class="creative-gallery"></div><p class="footnote">Miniaturas temporárias e prévias geradas sob demanda. A prévia depende do posicionamento e pode exigir sessão Meta. Formato não confirmado permanece N/D.</p><div id="creative-preview-panel" class="surface creative-preview-panel" hidden><div class="subheader"><h3 id="creative-preview-title">Prévia oficial Meta</h3><button id="creative-preview-close" class="outline-button" type="button">Fechar</button></div><p id="creative-preview-state" role="status"></p><iframe id="creative-preview-frame" title="Prévia oficial do anúncio" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe><p><a id="creative-preview-link" target="_blank" rel="noopener noreferrer" hidden>Se a prévia não carregar, abrir na Meta em outra aba ↗</a></p></div></section>
+<section class="section" id="landings" data-module="landings" hidden>
   <div class="section-head"><div><div class="section-number">03 / LANDING PAGE</div><h2>E depois do clique?</h2><p>Eventos próprios medidos a partir da ativação do Analytics. Essa janela é diferente do snapshot da Meta.</p></div><span id="analytics-timestamp" class="source-tag green">Coleta independente · verificando</span></div>
   <div class="metric-grid four">
     <div class="metric-card"><div class="metric-label">Chegadas à landing <span>◎</span></div><div class="metric-number" id="lp-visits">—</div><div class="metric-note">Carregamentos, não visitantes únicos</div></div>
@@ -87,23 +134,58 @@
   </div>
 <div class="surface" style="margin-top:16px;padding:18px"><div class="subheader"><h3>Versões da landing · eventos e rolagem</h3><span>Campanha selecionada</span></div><p class="footnote">Percentuais de rolagem são relativos à altura de cada versão; não equivalem a leitura de uma seção. Eventos novos não são retroativos.</p><div id="version-breakdown"></div><div id="event-breakdown"></div></div>
 </section>
-<section class="section">
+<section class="section" data-module="landings" hidden>
   <div class="section-head"><div><div class="section-number">04 / ATRIBUIÇÃO</div><h2>De onde vieram as visitas?</h2><p>Os parâmetros da URL identificam a origem declarada; não comprovam, sozinhos, um clique pago.</p></div></div>
-  <div class="surface"><div class="table-scroll"><table class="data-table"><thead><tr><th>CANAL</th><th>CAMPANHA / ID</th><th>CRIATIVO / ID</th><th>CHEGADAS</th><th>ROLARAM 50%</th><th>COMPRAR</th></tr></thead><tbody id="source-table"></tbody></table></div></div>
+  <div class="surface"><div class="table-scroll" tabindex="0" aria-label="Tabela com rolagem horizontal"><table class="data-table"><thead><tr><th>CANAL</th><th>CAMPANHA / ID</th><th>CRIATIVO / ID</th><th>CHEGADAS</th><th>ROLARAM 50%</th><th>COMPRAR</th></tr></thead><tbody id="source-table"></tbody></table></div></div>
   <div class="caption-row"><span class="caption-dot"></span>IDs validados na Meta recebem nome; IDs ainda não verificados permanecem explícitos, sem nomes inventados.</div>
 </section>
-<section class="section">
+<section class="section" data-module="landings" hidden>
   <div class="section-head"><div><div class="section-number">05 / JORNADAS</div><h2>O que aconteceu em cada visita?</h2><p>Abra uma sessão para ver chegada, tempo, scroll, seções e intenção de compra em sequência cronológica.</p></div><span class="source-tag">Sem gravação de tela ou identidade nominal</span></div>
-  <div class="surface"><div class="table-toolbar"><input id="visit-search" placeholder="Buscar anúncio, campanha, canal ou ID..." aria-label="Buscar visitas"><span id="visit-count">— sessões</span><button id="export-visits" class="outline-button">Exportar CSV</button></div><div class="table-scroll"><table class="data-table"><thead><tr><th>HORÁRIO (BRT)</th><th>ORIGEM / ANÚNCIO</th><th>DISPOSITIVO</th><th>TEMPO VISÍVEL</th><th>PROFUNDIDADE</th><th>MARCO</th><th></th></tr></thead><tbody id="session-table"></tbody></table></div></div>
+  <div class="surface"><div class="table-toolbar"><input id="visit-search" placeholder="Buscar anúncio, campanha, canal ou ID..." aria-label="Buscar visitas"><span id="visit-count">— sessões</span><button id="export-visits" class="outline-button">Exportar CSV</button></div><div class="table-scroll" tabindex="0" aria-label="Tabela com rolagem horizontal"><table class="data-table"><thead><tr><th>HORÁRIO (BRT)</th><th>ORIGEM / ANÚNCIO</th><th>DISPOSITIVO</th><th>TEMPO VISÍVEL</th><th>PROFUNDIDADE</th><th>MARCO</th><th></th></tr></thead><tbody id="session-table"></tbody></table></div></div>
 </section>
-<section class="section" id="commerce">
-  <div class="section-head"><div><div class="section-number">06 / CHECKOUT E VENDAS</div><h2>O que chegou até a Hotmart?</h2><p>API comercial e Webhook de marketing cumprem funções diferentes e são preservados separadamente.</p></div><span class="source-tag">Webhook novo ativo · 10 testes HTTP 200 verificados em 01/12</span></div>
+
+<section class="section" id="conversion" data-module="conversion" hidden>
+  <div class="section-head"><div><div class="section-number">04 / RADAR DE CONVERSÃO</div><h2>O caminho até a decisão</h2><p>Em que momento as visitas clicam no checkout? Separe interação observada, curiosidade e notificações de pagamento sem interpretar cliques como compras.</p></div><span id="radar-state" class="source-tag">Aguardando Analytics da campanha</span></div>
+  <div class="metric-grid four">
+    <div class="metric-card"><div class="metric-label">Visitas da campanha <span>◎</span></div><div class="metric-number" id="radar-visits">—</div><div class="metric-note">Com evento page_view na janela selecionada</div></div>
+    <div class="metric-card"><div class="metric-label">Interesse no aplicativo <span>◇</span></div><div class="metric-number" id="radar-app">—</div><div class="metric-note">Visitas com clique para conhecer o app</div></div>
+    <div class="metric-card accent"><div class="metric-label">Checkout após exploração <span>↗</span></div><div class="metric-number" id="radar-after">—</div><div class="metric-note">Evento de interação anterior ao primeiro clique</div></div>
+    <div class="metric-card"><div class="metric-label">Checkout sem sinal anterior <span>↗</span></div><div class="metric-number" id="radar-early">—</div><div class="metric-note">Sem evento de exploração prévio registrado</div></div>
+  </div>
+  <div class="split" style="margin-top:18px">
+    <article class="surface funnel-surface">
+      <div class="subheader"><h3>Distribuição observada dos cliques</h3><span>Visitas, não pessoas únicas</span></div>
+      <div id="radar-funnel" class="funnel-rows"><p class="footnote">Aguardando dados validados.</p></div>
+      <p id="radar-uncertain" class="footnote">Sem consulta para os filtros selecionados.</p>
+      <p class="footnote">"Sem sinal anterior" não significa que a pessoa deixou de ler. Eventos ausentes, bloqueadores e instrumentação antiga podem alterar a classificação. Nenhuma categoria mede intenção de compra.</p>
+    </article>
+    <article class="surface commerce-surface">
+      <div class="subheader"><h3>Confirmação comercial</h3><span>Hotmart · xcod exclusivo do anúncio</span></div>
+      <div class="commerce-metrics">
+        <div><small>Notificações Hotmart vinculadas</small><strong id="radar-hotmart-events">—</strong></div>
+        <div><small>Notificações de aprovação</small><strong id="radar-hotmart-approved">—</strong></div>
+        <div><small>Compras únicas comprovadas</small><strong id="radar-purchases">—</strong></div>
+      </div>
+      <p class="footnote">Uma notificação PURCHASE_APPROVED pode não equivaler a uma transação única. Sem deduplicação por compra e conciliação com a fonte comercial, o Radar não apresentará número de vendas atribuídas.</p>
+      <p id="radar-hotmart-note" class="footnote">Aguardando consulta à fonte Hotmart.</p>
+      <p><a class="outline-button" href="#commerce">Ver eventos atribuídos no checkout</a></p>
+    </article>
+  </div>
+  <div class="surface" style="margin-top:18px;padding:18px">
+    <div class="subheader"><h3>Qual versão gera exploração antes do checkout?</h3><span>Versões instrumentadas</span></div>
+    <p class="footnote">Comparação descritiva, não teste A/B. Mudanças de layout, campanha e instrumentação impedem atribuir causalidade às diferenças.</p>
+    <div id="radar-versions"><p class="footnote">Aguardando leitura por versão.</p></div>
+  </div>
+  <p class="footnote">Frequências por visita da campanha/horário selecionados, com retenção de no máximo 14 dias. Fonte: MAPA Analytics próprio; notificações Hotmart ligadas apenas a xcod exclusivo. Snapshot desatualizado será identificado, nunca exibido como tempo real.</p>
+</section>
+<section class="section" id="commerce" data-module="commerce" hidden>
+  <div class="section-head"><div><div class="section-number">06 / CHECKOUT E VENDAS</div><h2>O que chegou até a Hotmart?</h2><p>Eventos de compra e totais comerciais são fontes distintas. A campanha só recebe atribuição com origem validada.</p></div><span class="source-tag">Hotmart · eventos atribuídos via xcod</span></div>
   <div class="commerce-grid">
     <div class="surface commerce-surface"><div class="subheader"><h3>Fonte oficial comercial</h3><span>API MAPA / somente leitura</span></div><div class="commerce-metrics"><div><small>Aprovações no período</small><strong id="sales-window">—</strong></div><div><small>Aprovações históricas</small><strong id="sales-all">—</strong></div><div><small>Eventos Webhook históricos</small><strong id="sales-webhooks">—</strong></div></div><p class="footnote">Podem incluir homologações ou compras anteriores. Não atribuir automaticamente às campanhas.</p></div>
     <div class="surface commerce-surface"><div class="subheader"><h3>Fonte adicional de conversão</h3><span>MAPA Analytics</span></div><div class="new-webhook"><div class="webhook-symbol">✓</div><div><strong>Webhook de marketing configurado</strong><p>Produto 9097865 · 10 eventos selecionados · endpoint testado pela Hotmart.</p></div></div><div id="commercial-events"></div><p id="scope-commercial-note" class="footnote"></p><p class="footnote">Teste de transporte ≠ venda. Dados de produto fictício são descartados pelo receptor.</p></div>
   </div>
 </section>
-<section class="section" id="method">
+<section class="section" id="method" data-module="method" hidden>
   <div class="section-head"><div><div class="section-number">07 / INTERPRETAÇÃO</div><h2>Uma decisão melhor a cada etapa</h2><p>A análise mostra onde investigar; não modifica automaticamente campanhas ou checkout.</p></div></div>
   <div class="decision-grid">
     <div class="decision-card"><span>01</span><strong>Poucos cliques no anúncio?</strong><p>Revisar gancho, headline, visual e segmentação. Comparar CTR entre anúncios de objetivo equivalente.</p></div>
@@ -111,9 +193,11 @@
     <div class="decision-card"><span>03</span><strong>Chega e não avança?</strong><p>Examinar promessa acima da dobra, clareza, confiança e sequência da landing. Evitar conclusões com amostra pequena.</p></div>
     <div class="decision-card"><span>04</span><strong>Clica e não compra?</strong><p>Verificar checkout da Hotmart, meios de pagamento, abandono elegível e transações realmente notificadas.</p></div>
   </div>
-  <div class="method-note"><strong>Limites de atribuição</strong><p>As campanhas T02 e T03 usam parâmetros UTM; consultas históricas e relatórios Meta devem ser filtrados por campanha e janela. Origens podem vir da URL compartilhada. O Pixel Meta depende do consentimento, e o analytics próprio não identifica pessoas nem comprova abertura do checkout. Somente um evento genuíno Hotmart com código de origem validado permite atribuir uma conversão.</p></div>
+  <div class="method-note"><strong>Limites de atribuição</strong><p>As campanhas T02, T03, T04 e as T05 Brasil/LATAM usam parâmetros UTM; consultas históricas e relatórios Meta devem ser filtrados por campanha e janela. Origens podem vir da URL compartilhada. O Pixel Meta depende do consentimento, e o analytics próprio não identifica pessoas nem comprova abertura do checkout. Somente um evento genuíno Hotmart com código de origem validado permite atribuir uma conversão.</p></div>
 </section>
-<footer class="footer"><div>MAPA Intelligence <span>·</span> UpexFlow Marketing</div><div>Local • Sem credenciais da Meta ou Hotmart no navegador <span>·</span> <span id="last-update">Aguardando atualização</span></div></footer>
+<section class="section" id="journal" data-module="journal" hidden><div class="section-head"><div><div class="section-number">05B / MEMÓRIA OPERACIONAL</div><h2>Diário de experimentos · MAPA</h2><p>Registre o que mudou, quando e por quê. Estes registros não alteram campanhas, landing ou checkout.</p></div><span class="source-tag">Registro manual · persistente</span></div><details class="surface journal-form-box" id="journal-form-box"><summary>+ Registrar mudança ou hipótese</summary><form id="journal-form" class="journal-form"><label>Tipo<select id="journal-category" required><option value="decision">Decisão</option><option value="hypothesis">Hipótese</option><option value="campaign">Campanha</option><option value="targeting">Segmentação</option><option value="budget">Orçamento</option><option value="creative">Criativo</option><option value="landing">Landing page</option><option value="checkout">Checkout</option><option value="correction">Correção de registro</option></select></label><label>Campanha<select id="journal-campaign"><option value="">Produto MAPA · geral</option><option value="mapa_criterio_v2_202612">T02 · Vendas</option><option value="mapa_criterio_t03_202612">T03 · Alcance</option><option value="mapa_criterio_t04_202612">T04 · Tráfego LPV</option><option value="mapa_criterio_t05_br_202612">T05 · Brasil · LPV</option><option value="mapa_criterio_t05_latam_202612">T05 · LATAM · Purchase</option></select></label><label>Quando ocorreu (BRT)<input id="journal-occurred" type="datetime-local" required></label><label>Reavaliar em (BRT · opcional)<input id="journal-review" type="datetime-local"></label><label class="journal-wide">Título<input id="journal-title" maxlength="160" required></label><label class="journal-wide">Antes<textarea id="journal-before" maxlength="1200" rows="2"></textarea></label><label class="journal-wide">Mudança, decisão ou hipótese<textarea id="journal-after" maxlength="1200" rows="3" required></textarea></label><label class="journal-wide">Por quê / hipótese<textarea id="journal-hypothesis" maxlength="1200" rows="2"></textarea></label><label class="journal-wide">Critério de avaliação / limite de orçamento<textarea id="journal-criterion" maxlength="800" rows="2"></textarea></label><label class="journal-wide">Referência (versão, commit ou documento)<input id="journal-source" maxlength="300"></label><label class="journal-wide">ID de registro relacionado (opcional)<input id="journal-related" maxlength="40"></label><p class="footnote journal-wide">Não registre senhas, tokens, informações pessoais de clientes ou outros dados sensíveis. Correções são novas entradas vinculadas; o histórico original é preservado.</p><button id="journal-submit" class="outline-button journal-wide" type="submit">Salvar registro</button><span id="journal-save-state" role="status" class="journal-wide"></span></form></details><div class="lab-controls"><label>Filtrar histórico<select id="journal-filter"><option value="">Todo o MAPA</option><option value="mapa_criterio_v2_202612">T02 + registros gerais</option><option value="mapa_criterio_t03_202612">T03 + registros gerais</option><option value="mapa_criterio_t04_202612">T04 + registros gerais</option><option value="mapa_criterio_t05_br_202612">T05 Brasil + gerais</option><option value="mapa_criterio_t05_latam_202612">T05 LATAM + gerais</option></select></label><button id="journal-refresh" class="outline-button" type="button">Atualizar diário</button><span id="journal-state" role="status"></span></div><div id="journal-list"></div></section>
+<section class="section" id="agent" data-module="agent" hidden><div class="section-head"><div><div class="section-number">06 / COPILOTO</div><h2>AI Marketing Agent</h2><p>Contexto compartilhado do MAPA, da campanha selecionada e dos gráficos.</p></div><span class="source-tag">IA sob demanda · configuração privada</span></div><div class="surface agent-intro"><h3>Seu espaço de análise contextual</h3><p>Selecione uma IA e consulte o catálogo da sua conta. As chaves ficam em um cofre dedicado na VPS; nunca retornam ao navegador. Consultas de geração são iniciadas apenas por você.</p><button class="outline-button" type="button" data-open-agent>Abrir copiloto</button></div><div class="surface ai-settings"><h3>Provedores e credenciais</h3><p id="ai-vault-state" role="status" class="footnote">Consultando cofre...</p><div id="ai-provider-status" class="ai-provider-status"></div><label for="ai-settings-provider">Provedor</label><select id="ai-settings-provider"><option value="openai">OpenAI</option><option value="anthropic">Anthropic / Claude</option><option value="gemini" selected>Google Gemini</option><option value="deepseek">DeepSeek</option><option value="xai">xAI / Grok</option><optgroup label="Voz e áudio"><option value="elevenlabs">ElevenLabs · Voz</option><option value="deepgram">Deepgram · Áudio</option></optgroup></select><p id="ai-settings-modality" class="footnote">Modelos de texto · análise contextual.</p><form id="ai-key-form" autocomplete="off"><label for="ai-key">Chave de API (não será exibida novamente)</label><input id="ai-key" type="password" maxlength="4096" autocomplete="new-password" spellcheck="false" required><button id="ai-key-save" class="outline-button" type="submit">Validar e salvar no cofre</button></form><button id="ai-catalog-test" class="outline-button" type="button">Consultar catálogo de modelos</button><p id="ai-settings-feedback" role="status" class="footnote"></p><div id="ai-model-list" class="ai-model-list"></div><p class="footnote">Não compartilhe chaves no chat. O catálogo confirma acesso de leitura, não saldo nem compatibilidade integral de geração. ElevenLabs e Deepgram: cadastro e validação de credenciais; reprodução, transcrição e voz ao vivo ainda não implementadas. Cada chamada de IA pode gerar cobrança conforme o provedor. Sem geração automática.</p></div></section>
+<footer class="footer"><div>UpexFlow Intelligence <span>·</span> MAPA Marketing</div><div>R5-B · VPS · credenciais mantidas no servidor <span>·</span> <span id="last-update">Aguardando atualização</span></div></footer>
 </main>
 </div>
 <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
@@ -121,5 +205,7 @@
   <div class="drawer-head"><div><small>JORNADA DA VISITA</small><h2 id="drawer-title">—</h2></div><button id="drawer-close" aria-label="Fechar detalhes">×</button></div>
   <div class="drawer-body"><div id="drawer-summary" class="drawer-summary"></div><div id="drawer-timeline" class="timeline"></div></div>
 </aside>
+<button id="copilot-launch" type="button" class="copilot-launch" aria-label="Abrir copiloto contextual" aria-controls="copilot-panel" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h16v12H9l-5 4zM8 8h8M8 12h5"/></svg><span>Copiloto</span></button>
+<aside id="copilot-panel" class="copilot-panel" aria-label="Copiloto contextual" hidden><div class="copilot-head"><div><span class="mini-eyebrow">UPEXFLOW INTELLIGENCE</span><h2>Marketing Agent</h2></div><button id="copilot-close" type="button" class="outline-button" aria-label="Fechar copiloto">×</button></div><div class="copilot-body"><p class="copilot-status" id="ai-copilot-status">Selecione um provedor configurado</p><div class="ai-selectors"><label for="ai-provider">Provedor</label><select id="ai-provider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic / Claude</option><option value="deepseek">DeepSeek</option><option value="xai">xAI / Grok</option></select><label for="ai-model">Modelo</label><select id="ai-model" disabled><option value="">Carregue o catálogo</option></select><button id="ai-load-models" class="outline-button" type="button">Carregar modelos</button><a href="#agent">Configurar credenciais</a></div><label for="copilot-mode">Escopo da consulta</label><select id="copilot-mode"><option value="page">Esta página</option><option value="chart">Este gráfico</option><option value="product">Produto MAPA</option></select><div id="copilot-context" aria-live="polite"></div><button id="copilot-load-product" type="button" class="outline-button" hidden>Carregar contexto do produto</button><p id="copilot-product-state" class="footnote" role="status" hidden></p><p class="footnote">O recorte é atualizado ao navegar. Dados são enviados apenas ao provedor selecionado quando você solicita uma análise.</p><label for="copilot-question">Preparar uma pergunta</label><textarea id="copilot-question" rows="3" placeholder="O que você quer investigar?"></textarea><div id="ai-conversation" class="ai-conversation" aria-live="polite"></div><button id="ai-clear" class="outline-button" type="button">Limpar conversa local</button><label class="ai-consent"><input id="ai-consent" type="checkbox"> Autorizo enviar a pergunta e o contexto selecionado ao provedor; pode haver cobrança de API.</label><button id="ai-send" class="outline-button" type="button" disabled>Perguntar à IA</button><button id="copilot-copy" type="button" class="outline-button">Copiar pergunta e contexto</button><p id="copilot-feedback" role="status" class="footnote"></p><p class="footnote">A resposta é uma análise, não uma alteração de campanha. A conversa fica apenas nesta aba até que você a limpe ou recarregue.</p></div></aside>
 </body>
 </html>

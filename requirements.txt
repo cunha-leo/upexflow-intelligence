@@ -1,2 +1,2 @@
-﻿# Python runtime requirements
-# Initial baseline does not use PostgreSQL directly; dependency will be added in the VPS migration branch.
+psycopg2-binary==2.9.11
+tzdata==2025.2

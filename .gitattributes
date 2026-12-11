@@ -1,0 +1,5 @@
+# Exact live production assets: no automatic CRLF normalization
+integrations/analytics-central/trade-proxy/index.html -text
+integrations/analytics-central/server.mjs -text
+integrations/analytics-central/package.json -text whitespace=cr-at-eol
+integrations/analytics-central/package-lock.json -text whitespace=cr-at-eol
