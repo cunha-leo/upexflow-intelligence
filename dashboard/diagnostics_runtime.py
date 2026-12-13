@@ -436,6 +436,8 @@ def run_worker():
             item=_claim()
             if item:_process_one(item)
             _deliver_one()
+            from diagnostics_desk import desk_dispatch
+            desk_dispatch(_db, _read_secret)
         except Exception as e:
             print("[diagnostics] worker unavailable",type(e).__name__,flush=True)
         time.sleep(8)
