@@ -40,4 +40,19 @@ O administrador precisa conceder **uma única credencial API temporária** do pr
 6. Remover lead fictício pela API oficial, caso a API ofereça essa ação; não limpar tabelas Desk diretamente.
 7. Revogar o token administrativo temporário, deixando apenas o segredo de webhook para os envios.
 
-**Status atual:** adaptador publicado, Desk intacto, integração retida pela ausência de autorização. Não declarar `desk_accepted` nem lead registrado até confirmação real.
+**Histórico da fase anterior:** adaptador preparado, aguardava autorização do administrador. O bloqueio foi solucionado pela interface oficial do Desk em 13/12/2026.
+
+## Homologação final — 13/12/2026 (HUB07)
+
+- Desk 1.147.0 **intacto**: nenhuma modificação no código, Docker oficial ou banco interno. Configurações criadas somente pela interface oficial do Edge; inspeções SQL foram estritamente leitura.
+- Funil nativo `Diagnósticos UpexFlow` criado com as etapas originais Novo, Em andamento, Ganho e Perdido; `Pedidos` segue padrão e não foi alterado.
+- Fonte nativa `UpexFlow - Diagnósticos do site` criada no funil Diagnósticos, etapa Novo; HMAC-SHA256 ativo, autorização de IA do Desk desativada. Não mexer em WhatsApp 2671.
+- Segredos de runtime no Docker Swarm: `upex_hub07_desk_hmac` e `upex_hub07_desk_url`. As variáveis `DIAGNOSTICS_DESK_HMAC_SECRET_FILE` e `DIAGNOSTICS_DESK_WEBHOOK_URL_FILE` estão configuradas no serviço existente `ai-hub_upexflow-intelligence`. Evitar copiar segredos em git/documentos/logs.
+- Preservada a imagem de produção então vigente `easypanel/ai-hub/upexflow-intelligence:hub07-pressopen-portfolio-20261213-r4`, que já continha o adaptador; nenhuma imagem antiga foi aplicada por cima. Swarm 1/1, `healthz` e `readyz` HTTP 200.
+- Teste sintético: registrou submissão apenas na base do Intelligence, disparou uma única vez pela outbox para a API de webhooks Desk, confirmou `desk|accepted|1` com `lead_id`, verificou exatamente um card no funil. Reenvio da **mesma** submissão retornou o mesmo `lead_id` e continuou com exatamente um card (idempotência).
+- Limpeza por meios permitidos: lead sintético excluído por `POST /api/v1/leads/bulk` com token temporário; contato sintético excluído pela interface oficial; submissão sintética removida apenas do schema próprio do Intelligence. Reconciliação: zero leads e contatos sintéticos remanescentes.
+- Token administrativo de 24h usado exclusivamente para a homologação, **revogado na interface oficial** e arquivo local da VPS apagado. A assinatura específica do webhook permanece no Docker Secrets, necessária para o funcionamento contínuo.
+- Verificações finais: fonte ativa+assinada+auto-IA desligada, token temporário não ativo, `upexflow-hub` 1/1, Intelligence 1/1/200.
+- Limite de escopo: o Desk recebe dados e resumo do diagnóstico e atribuição de origem; PDF integral permanece sob custódia do Intelligence, com entrega por e-mail já homologada em teste anterior. Tags automáticas, agendamentos/degustações e envio real de cada um dos seis quizzes com usuário final não foram declarados homologados nesta etapa.
+
+**Situação final: conectividade nativa Hub/Intelligence → Desk em produção e validada, sem alterações no código-fonte do Desk.**
