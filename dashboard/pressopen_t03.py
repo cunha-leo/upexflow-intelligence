@@ -196,7 +196,7 @@ def report(key="t03", connect=connect_db):
                     transaction_hash,occurred_at,received_at,origin_src,origin_sck
                     FROM public.analytics_hotmart_events
                     WHERE product_id=ANY(%s::bigint[]) AND occurred_at >= %s
-                    ORDER BY occurred_at,id LIMIT 20001""",
+                    ORDER BY occurred_at,event_id LIMIT 20001""",
                     ([MAIN_PRODUCT, BUMP_PRODUCT], start))
                 raw = cur.fetchall()
                 if len(raw) > 20000:
