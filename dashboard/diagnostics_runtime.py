@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 import psycopg2
 from psycopg2.extras import Json, RealDictCursor
 
-from diagnostics_engine import analyze, build_pdf
+from diagnostics_engine import analyze, build_pdf, diagnostic_cta
 
 FRONTS = {"main","services","systems","automations","products","partners"}
 LOCALES = {"pt-br","en","es"}
@@ -211,7 +211,7 @@ def _claim():
               SET status='processing', analysis_attempts=s.analysis_attempts+1,
                   updated_at=NOW()
               FROM candidate WHERE s.id=candidate.id
-              RETURNING s.id::text,s.front,s.locale,s.answers,s.analysis_attempts""")
+              RETURNING s.id::text,s.front,s.locale,s.answers,s.contact_name,s.analysis_attempts""")
             row=cur.fetchone()
             if row:_record_event(cur,row["id"],"analysis_started")
         conn.commit()
@@ -223,7 +223,7 @@ def _process_one(row):
     identifier=row["id"]
     try:
         result=analyze(row["front"],row["locale"],row["answers"])
-        pdf=build_pdf(identifier,row["front"],row["locale"],result)
+        pdf=build_pdf(identifier,row["front"],row["locale"],result,answers=row["answers"],contact_name=row.get("contact_name"))
         DATA.mkdir(mode=0o700,parents=True,exist_ok=True)
         tmp=DATA/(identifier+"."+secrets.token_hex(4)+".tmp")
         tmp.write_bytes(pdf)
@@ -330,7 +330,7 @@ def delivery_payload(value):
     try:
         with conn.cursor(cursor_factory=RealDictCursor) as cur:
             cur.execute("""SELECT o.state,o.delivery_token_hash,s.contact_name,
-                  s.contact_email,s.front,s.locale,s.analysis,s.status
+                  s.contact_email,s.front,s.locale,s.analysis,s.answers,s.status
                 FROM upex_diagnostics.outbox o
                 JOIN upex_diagnostics.submissions s ON s.id=o.submission_id
                 WHERE o.submission_id=%s AND o.destination='email'""",(identifier,))
@@ -353,19 +353,14 @@ def delivery_payload(value):
           "es":("Tu diagnóstico inicial UpexFlow","Hola","Este diagnóstico inicial se basa en tus respuestas y puede profundizarse en una conversación.","Esperamos conocer tus necesidades y construir una excelente alianza.")
         }
         subject,hello,intro,closing=titles[row["locale"]]
-        if front=="products":
-            cta_label="Conhecer produtos" if row["locale"]=="pt-br" else "Explore products"
-            cta_url="https://upexflow.com/mapa/"
-        else:
-            cta_label="Solicitar uma conversa" if row["locale"]=="pt-br" else "Request a conversation"
-            cta_url="mailto:contact@upexflow.com?subject=Diagnostico%20"+reference
+        cta_label,cta_url=diagnostic_cta(front,row["locale"],reference,row["answers"] or {})
         body=("<div style='background:#f5f1e9;padding:26px;font:15px/1.6 Arial,sans-serif;color:#222'>"
               "<div style='max-width:650px;margin:auto;background:#fff;padding:28px;border:1px solid #d0bd9f'>"
               "<h2 style='font-family:Georgia;color:#23272b'>Upex<span style='color:#a28458'>Flow</span></h2>"
               "<h3>"+html.escape(subject)+"</h3>"
               "<p>"+html.escape(hello)+", "+name+".</p>"
               "<p>"+html.escape(intro)+"</p><p>"+summary+"</p><p>"+html.escape(closing)+"</p>"
-              "<p><a style='color:#74572e' href='"+cta_url+"'>"+html.escape(cta_label)+"</a></p>"
+              "<p><a style='display:inline-block;background:#1b242a;color:#ffffff;padding:12px 18px;text-decoration:none;border-radius:4px' href='"+html.escape(cta_url,quote=True)+"'>"+html.escape(cta_label)+"</a></p>"
               "<p>PDF em anexo · "+reference+"</p>"
               "<small>Contato: contact@upexflow.com. Este e-mail é a entrega do diagnóstico solicitado.</small>"
               "</div></div>")

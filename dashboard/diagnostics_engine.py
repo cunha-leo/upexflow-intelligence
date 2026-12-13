@@ -111,75 +111,312 @@ def analyze(front,locale,answers):
     return parse_model_result("\n".join(parts))
 
 
-def build_pdf(identifier,front,locale,diagnosis):
+
+# HUB07 R2: customer-facing editorial PDF, distinct from the internal CRM dossier.
+# The first page answers "what did you understand?" before listing form answers.
+# The final CTA is a live website/WhatsApp link, never a placeholder scheduler.
+FRONT_NAMES={
+ "pt-br":{"main":"Seu caminho","services":"Consultoria e serviços","systems":"Sistemas de gestão","automations":"Automações","products":"Produtos autorais","partners":"Parcerias"},
+ "en":{"main":"Your path","services":"Consulting and services","systems":"Management systems","automations":"Automation","products":"Products","partners":"Partnerships"},
+ "es":{"main":"Tu camino","services":"Consultoría y servicios","systems":"Sistemas de gestión","automations":"Automatizaciones","products":"Productos","partners":"Alianzas"}
+}
+FIELD_LABELS={
+ "pt-br":{"challenge":"Principal necessidade","current":"Como funciona hoje","goal":"Resultado desejado","businessType":"Tipo de negócio","teamSize":"Tamanho da equipe","frequency":"Frequência","interest":"Área de interesse","company":"Organização","nextAction":"Próxima ação preferida",
+  "inv_scale":"Alcance do processo","inv_impact":"Impacto prioritário","inv_people":"Pessoas envolvidas","inv_process":"Etapas do processo","inv_limits":"Restrições e cuidados","inv_detail":"Contexto adicional","inv_focus":"Aprofundamento do seu interesse"},
+ "en":{"challenge":"Primary need","current":"Current workflow","goal":"Expected outcome","businessType":"Type of business","teamSize":"Team size","frequency":"Frequency","interest":"Area of interest","company":"Organization","nextAction":"Preferred next action",
+  "inv_scale":"Process scale","inv_impact":"Main impact","inv_people":"People involved","inv_process":"Process steps","inv_limits":"Constraints","inv_detail":"Additional context","inv_focus":"Further details"},
+ "es":{"challenge":"Necesidad principal","current":"Situación actual","goal":"Resultado deseado","businessType":"Tipo de empresa","teamSize":"Tamaño del equipo","frequency":"Frecuencia","interest":"Área de interés","company":"Organización","nextAction":"Siguiente acción preferida",
+  "inv_scale":"Alcance del proceso","inv_impact":"Impacto prioritario","inv_people":"Personas involucradas","inv_process":"Etapas del proceso","inv_limits":"Restricciones","inv_detail":"Contexto adicional","inv_focus":"Detalles adicionales"}
+}
+CHOICE_LABELS={
+ "pt-br":{
+  "clinica":"Clínica ou consultório","comercio":"Comércio","servicos":"Prestação de serviços","escritorio":"Escritório","industria":"Indústria","outro":"Outro",
+  "solo":"Somente eu","2-5":"2 a 5 pessoas","6-20":"6 a 20 pessoas","21-50":"21 a 50 pessoas","51+":"Mais de 50 pessoas",
+  "agenda":"Agendamento e confirmações","gestao":"Gestão","atendimento":"Atendimento","financeiro":"Financeiro","integracoes":"Integrações",
+  "reuniao":"Reunião de orientação","demonstracao":"Demonstração","opcoes":"Conhecer opções","orientacao":"Orientação","conversa":"Conversa","catalogo":"Catálogo","proposta":"Proposta",
+  "s1":"Opção 1 selecionada","s2":"Opção 2 selecionada","s3":"Opção 3 selecionada","s4":"Opção 4 selecionada","s5":"Opção 5 selecionada",
+ }
+}
+ANSWER_ORDER=["interest","businessType","teamSize","frequency","challenge","current","goal","inv_scale","inv_impact","inv_people","inv_process","inv_limits","inv_detail","inv_focus"]
+I18N={
+ "pt-br":{
+ "eyebrow":"INTELIGÊNCIA APLICADA AO SEU CONTEXTO","main_title":"Seu diagnóstico inicial","subtitle":"Uma leitura personalizada das necessidades que você compartilhou.",
+ "for":"Preparado para","front":"Frente","reference":"REFERÊNCIA","date":"EMISSÃO",
+ "summary":"01  |  LEITURA INICIAL","summary_intro":"O que entendemos do seu cenário",
+ "signals":"SINAIS OBSERVADOS","opportunities":"02  |  CAMINHOS POSSÍVEIS","questions":"PONTOS PARA APROFUNDAR",
+ "hypotheses":"Hipóteses a validar","answers":"03  |  O QUE VOCÊ NOS CONTOU",
+ "answers_intro":"Registro das informações declaradas no formulário",
+ "answers_caption":"Essas respostas foram registradas por você e orientaram esta análise inicial. Não representam fatos verificados pela UpexFlow.",
+ "next":"04  |  SEU PRÓXIMO PASSO","cta_wa":"Conversar com a UpexFlow no WhatsApp","cta_product":"Conhecer o produto","cta_catalog":"Explorar os produtos",
+ "cta_caption":"A conversa começa a partir do seu diagnóstico. Você decide se deseja continuar.",
+ "disclaimer":"Documento preliminar gerado a partir das respostas fornecidas, com apoio de inteligência artificial. Hipóteses, oportunidades e orientações exigem confirmação humana. Não é auditoria técnica nem proposta comercial definitiva.",
+ "not_provided":"Nenhuma resposta complementar registrada.",
+ "wa_text":"Olá, UpexFlow! Recebi o diagnóstico {reference} e quero conversar sobre os próximos passos.",
+ "source":"FONTE: RESPOSTAS DO FORMULÁRIO","footer":"UpexFlow  |  Diagnóstico inicial e relacionamento"},
+ "en":{
+ "eyebrow":"INTELLIGENCE FOR YOUR CONTEXT","main_title":"Your initial assessment","subtitle":"A personalized view of the needs you shared.",
+ "for":"Prepared for","front":"Area","reference":"REFERENCE","date":"ISSUED",
+ "summary":"01  |  INITIAL INSIGHT","summary_intro":"What we understood from your answers",
+ "signals":"KEY OBSERVATIONS","opportunities":"02  |  POSSIBLE DIRECTIONS","questions":"QUESTIONS TO EXPLORE",
+ "hypotheses":"Assumptions to verify","answers":"03  |  WHAT YOU TOLD US",
+ "answers_intro":"Information provided in your questionnaire","answers_caption":"These answers came from you and informed this preliminary assessment. They are not independently verified by UpexFlow.",
+ "next":"04  |  YOUR NEXT STEP","cta_wa":"Talk to UpexFlow on WhatsApp","cta_product":"Explore the product","cta_catalog":"Explore our products",
+ "cta_caption":"Our conversation starts from your assessment. You decide whether to continue.",
+ "disclaimer":"Preliminary assessment based on self-reported answers, supported by AI. Hypotheses and recommendations require human validation. This is not a technical audit or definitive proposal.",
+ "not_provided":"No additional details provided.",
+ "wa_text":"Hello UpexFlow! I received assessment {reference} and would like to discuss next steps.",
+ "source":"SOURCE: QUESTIONNAIRE ANSWERS","footer":"UpexFlow  |  Initial assessment and relationship"},
+ "es":{
+ "eyebrow":"INTELIGENCIA PARA TU CONTEXTO","main_title":"Tu diagnóstico inicial","subtitle":"Una lectura personalizada de las necesidades que compartiste.",
+ "for":"Preparado para","front":"Área","reference":"REFERENCIA","date":"EMISIÓN",
+ "summary":"01  |  LECTURA INICIAL","summary_intro":"Qué entendimos de tus respuestas",
+ "signals":"OBSERVACIONES","opportunities":"02  |  CAMINOS POSIBLES","questions":"PREGUNTAS PARA PROFUNDIZAR",
+ "hypotheses":"Hipótesis por validar","answers":"03  |  LO QUE NOS CONTASTE",
+ "answers_intro":"Información compartida en el formulario","answers_caption":"Estas respuestas fueron proporcionadas por ti y orientaron el análisis preliminar. No se han verificado de forma independiente.",
+ "next":"04  |  TU SIGUIENTE PASO","cta_wa":"Hablar con UpexFlow por WhatsApp","cta_product":"Conocer el producto","cta_catalog":"Explorar productos",
+ "cta_caption":"La conversación parte de tu diagnóstico. Tú decides si continuar.",
+ "disclaimer":"Documento preliminar basado en las respuestas proporcionadas, con apoyo de IA. Hipótesis y recomendaciones requieren validación humana. No es una auditoría técnica ni propuesta definitiva.",
+ "not_provided":"No se proporcionaron detalles adicionales.",
+ "wa_text":"Hola, UpexFlow. Recibí el diagnóstico {reference} y quiero hablar de los próximos pasos.",
+ "source":"FUENTE: RESPUESTAS DEL FORMULARIO","footer":"UpexFlow  |  Diagnóstico inicial y relación"}
+}
+_INV_OPTIONS=json.loads((__import__("pathlib").Path(__file__).with_name("diagnostics_options.json")).read_text(encoding="utf-8"))
+
+def _one_line(value):
+    if isinstance(value,bool):return "" if not value else "Sim"
+    if not isinstance(value,(str,int,float)):return ""
+    return re.sub(r"\s+"," ",str(value)).strip()[:1200]
+
+def _answers_for_pdf(answers,locale,front="systems"):
+    if not isinstance(answers,dict):return []
+    if front=="main":
+        labels=_INV_OPTIONS.get(locale,{}).get("main_labels",{})
+        choices=_INV_OPTIONS.get(locale,{}).get("main_choices",{})
+        main_order=("segment","context","businessStory","teamSize","need",
+                    "painPoints","details","professionalCount","unitCount",
+                    "currentTools","channels","whatsappNumbers","appointments",
+                    "manualFrequency","expectedResult","revenueBand")
+        result=[]
+        for field in main_order:
+            value=answers.get(field)
+            dictionary=choices.get(field,{})
+            if isinstance(value,list):
+                readable=", ".join(dictionary.get(str(v),_one_line(v)) for v in value[:10])
+            else:
+                raw=_one_line(value)
+                readable=dictionary.get(raw,raw)
+            if readable and field in labels:
+                result.append((labels[field],readable[:900]))
+        return result
+    mapped={}
+    for name in ("interest","businessType","teamSize","frequency","challenge","current","goal","company","nextAction"):
+        if name in answers:mapped[name]=answers.get(name)
+    inv=answers.get("investigation") or {}
+    if isinstance(inv,dict):
+        for key in ("inv_scale","inv_impact","inv_people","inv_process","inv_limits","inv_detail","inv_focus"):
+            if key in inv:mapped[key]=inv.get(key)
+    # Defensive support for other questionnaire versions.
+    for key in FIELD_LABELS[locale]:
+        if key in answers and key not in mapped:mapped[key]=answers[key]
+    out=[]
+    for key in ANSWER_ORDER:
+        raw=_one_line(mapped.get(key))
+        if not raw:continue
+        if re.fullmatch(r"s[1-9]",raw):
+            choices=_INV_OPTIONS.get(locale,{}).get(front,{}).get(key,[])
+            idx=int(raw[1:])-1
+            if 0<=idx<len(choices):raw=choices[idx]
+            else:continue
+        answer=CHOICE_LABELS.get(locale,{}).get(raw,raw)
+        out.append((FIELD_LABELS[locale][key],answer[:900]))
+    return out[:18]
+
+def diagnostic_cta(front,locale,reference,answers=None):
+    """Verified public institutional links; do not invent a scheduling address."""
+    from urllib.parse import quote
+    t=I18N[locale]
+    interest=(answers or {}).get("interest") if isinstance(answers,dict) else None
+    if front=="products":
+        if interest=="mapa":
+            return t["cta_product"],"https://upexflow.com/mapa/"
+        return t["cta_catalog"],"https://upexflow.com/pt-br/produtos/"
+    text=t["wa_text"].format(reference=reference)
+    return t["cta_wa"],"https://wa.me/553484432671?text="+quote(text,safe="")
+
+def build_pdf(identifier,front,locale,diagnosis,*,answers=None,contact_name=None,issued_at=None):
+    """Two-tier, readable branded assessment: insight -> declared answers -> live CTA.
+
+    PDF is private to the respondent, so their first name may appear if provided.
+    """
+    from datetime import datetime,timezone
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT
-    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.enums import TA_LEFT
+    from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import mm
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, KeepTogether
-    if locale not in PROMPTS:raise ValueError("invalid_locale")
-    copy=PROMPTS[locale]
+    from reportlab.lib.utils import simpleSplit
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Table,TableStyle,PageBreak,Flowable,KeepTogether
+    from reportlab.lib.colors import HexColor
+    from pathlib import Path
+
+    if locale not in I18N or front not in FRONT_NAMES[locale]:
+        raise ValueError("invalid_pdf_scope")
+    t=I18N[locale];reference="DX-"+identifier[:8].upper()
+    if not isinstance(diagnosis,dict):raise ValueError("invalid_diagnosis")
+    fontdir=Path(__import__("reportlab").__file__).parent/"fonts"
+    font="Vera";bold="VeraBd"
+    if font not in pdfmetrics.getRegisteredFontNames():
+        pdfmetrics.registerFont(TTFont(font,str(fontdir/"Vera.ttf")))
+    if bold not in pdfmetrics.getRegisteredFontNames():
+        pdfmetrics.registerFont(TTFont(bold,str(fontdir/"VeraBd.ttf")))
+    pdfmetrics.registerFontFamily("Vera",normal=font,bold=bold,italic=font,boldItalic=bold)
+    NAVY=HexColor("#1B242A");INK=HexColor("#26313A");GOLD=HexColor("#AE8954")
+    PALE=HexColor("#F4F0E9");MIST=HexColor("#E9EBEA");SLATE=HexColor("#69747B")
+    WHITE=colors.white
+    issued=issued_at if isinstance(issued_at,datetime) else datetime.now(timezone.utc)
+    date_text=issued.strftime("%d/%m/%Y")
+    first_name=_one_line(contact_name or "")
+    if first_name:
+        first_name=first_name.replace("[TESTE HUB07]","").strip().split()[0]
+        first_name=first_name[:45]
+    safe=lambda value:html.escape(str(value or ""),quote=False)
+    content_width=168*mm
+    story=[]
     stream=BytesIO()
-    doc=SimpleDocTemplate(stream,pagesize=A4,rightMargin=21*mm,leftMargin=21*mm,
-                          topMargin=28*mm,bottomMargin=23*mm,title=copy[0],
-                          author="UpexFlow")
-    ink=colors.HexColor("#1D2124")
-    gold=colors.HexColor("#AB8753")
-    light=colors.HexColor("#59606A")
-    base=getSampleStyleSheet()
+    doc=SimpleDocTemplate(stream,pagesize=A4,leftMargin=21*mm,rightMargin=21*mm,
+                          topMargin=18*mm,bottomMargin=21*mm,
+                          title=t["main_title"]+" "+reference,author="UpexFlow",
+                          pageCompression=1)
     styles={
-        "brand":ParagraphStyle("Brand",parent=base["Normal"],fontName="Helvetica-Bold",
-                               fontSize=17,leading=21,textColor=ink,spaceAfter=12),
-        "title":ParagraphStyle("TitleU",parent=base["Title"],fontName="Helvetica-Bold",
-                               fontSize=20,leading=25,textColor=ink,alignment=TA_LEFT,spaceAfter=8),
-        "subtitle":ParagraphStyle("SubtitleU",parent=base["Normal"],fontSize=11,leading=16,
-                                  textColor=light,spaceAfter=17),
-        "section":ParagraphStyle("SectionU",parent=base["Heading2"],fontSize=12.5,
-                                 leading=16,textColor=gold,spaceBefore=15,spaceAfter=7),
-        "body":ParagraphStyle("BodyU",parent=base["Normal"],fontSize=10,leading=15,
-                              textColor=ink,spaceAfter=9),
-        "footer":ParagraphStyle("FooterU",parent=base["Normal"],fontSize=8.5,leading=13,
-                                textColor=light,spaceBefore=12)
+     "eyebrow":ParagraphStyle("Eyebrow-v2",fontName=bold,fontSize=8,leading=11,textColor=GOLD,spaceAfter=4),
+     "section":ParagraphStyle("Section-v2",fontName=bold,fontSize=10.5,leading=14.2,textColor=GOLD,spaceBefore=11,spaceAfter=6),
+     "heading":ParagraphStyle("Heading-v2",fontName=bold,fontSize=13,leading=19,textColor=INK,spaceAfter=7),
+     "body":ParagraphStyle("Body-v2",fontName=font,fontSize=9.0,leading=14.2,textColor=INK,spaceAfter=7),
+     "small":ParagraphStyle("Small-v2",fontName=font,fontSize=7.6,leading=11.5,textColor=SLATE,spaceAfter=5),
+     "list":ParagraphStyle("List-v2",fontName=font,fontSize=8.7,leading=13.2,textColor=INK,spaceAfter=3),
+     "card_title":ParagraphStyle("CardTitle-v2",fontName=bold,fontSize=7.2,leading=10.4,textColor=GOLD,spaceAfter=3),
+     "answer":ParagraphStyle("Answer-v2",fontName=font,fontSize=8.6,leading=12.9,textColor=INK,spaceAfter=2),
+     "cta":ParagraphStyle("CTA-v2",fontName=bold,fontSize=11.3,leading=17,textColor=WHITE,spaceAfter=0),
+     "cta_small":ParagraphStyle("CTASmall-v2",fontName=font,fontSize=8,leading=12,textColor=SLATE,spaceAfter=5),
     }
-    def P(text,style="body"):
-        return Paragraph(html.escape(str(text)),styles[style])
-    def list_section(title,entries):
-        elements=[P(title,"section")]
-        for item in entries:elements.append(P("• "+item))
-        return elements
-    story=[
-        P("UpexFlow","brand"),
-        P(copy[0],"title"),
-        P(copy[1],"subtitle"),
-        P(diagnosis["titulo"],"section"),
-        P(diagnosis["resumo"])
-    ]
-    heads={
-      "pt-br":("O que suas respostas indicam","Pontos a confirmar","Possibilidades iniciais",
-               "Perguntas para aprofundar","Próximo passo"),
-      "en":("What your answers suggest","Points to verify","Initial opportunities",
-            "Questions for the meeting","Next step"),
-      "es":("Qué indican tus respuestas","Puntos a confirmar","Posibilidades iniciales",
-            "Preguntas para la reunión","Próximo paso")
-    }[locale]
-    for title,key in zip(heads[:4],("observacoes","hipoteses","oportunidades","perguntas_reuniao")):
-        story.extend(list_section(title,diagnosis[key]))
-    story += [P(heads[4],"section"),P(diagnosis["proximo_passo"]),
-              Spacer(1,7*mm),P(copy[2],"footer"),
-              P(copy[3],"section"),P(copy[4]),P("Referência DX-"+identifier[:8].upper(),"footer")]
-    def footer(canvas,document):
+    def par(txt,style="body"):return Paragraph(safe(txt),styles[style])
+    class Hero(Flowable):
+        def __init__(self):
+            Flowable.__init__(self)
+            self.width=content_width
+            self.height=137
+        def draw(self):
+            c=self.canv;w=self.width;h=self.height
+            c.setFillColor(NAVY);c.roundRect(0,0,w,h,14,stroke=0,fill=1)
+            c.saveState()
+            clip=c.beginPath()
+            clip.roundRect(0,0,w,h,14)
+            c.clipPath(clip,stroke=0,fill=0)
+            c.setStrokeColor(HexColor("#435256"));c.setLineWidth(.7)
+            for j in range(5):
+                c.circle(w-24+j*12,91-j*6,45+j*12,stroke=1,fill=0)
+            c.restoreState()
+            c.setFillColor(GOLD);c.roundRect(23,h-30,36,3,1,stroke=0,fill=1)
+            c.setFont(bold,14);c.setFillColor(WHITE);c.drawString(23,h-53,"UpexFlow")
+            c.setFont(font,7.2);c.setFillColor(HexColor("#C9BEA9"))
+            c.drawString(23,h-70,t["eyebrow"])
+            c.setFont(bold,22);c.setFillColor(WHITE)
+            c.drawString(23,44,"DIAGNÓSTICO" if locale=="pt-br" else ("ASSESSMENT" if locale=="en" else "DIAGNÓSTICO"))
+            c.setFont(font,9);c.setFillColor(HexColor("#D8D3C9"))
+            c.drawString(23,26,FRONT_NAMES[locale][front]+"  •  "+reference)
+    def band_header(canvas,doc):
         canvas.saveState()
         w,h=A4
-        canvas.setStrokeColor(gold);canvas.setLineWidth(0.8)
-        canvas.line(21*mm,19*mm,w-21*mm,19*mm)
-        canvas.setFont("Helvetica",8)
-        canvas.setFillColor(light)
-        canvas.drawString(21*mm,14*mm,"UpexFlow · Inteligência e soluções")
-        canvas.drawRightString(w-21*mm,14*mm,f"{document.page}")
+        canvas.setFillColor(NAVY);canvas.rect(0,h-12*mm,w,12*mm,stroke=0,fill=1)
+        canvas.setFont(bold,8.5);canvas.setFillColor(WHITE)
+        canvas.drawString(21*mm,h-8*mm,"UpexFlow")
+        canvas.setStrokeColor(GOLD);canvas.setLineWidth(.6)
+        canvas.line(21*mm,18*mm,w-21*mm,18*mm)
+        canvas.setFillColor(SLATE);canvas.setFont(font,7)
+        canvas.drawString(21*mm,13*mm,t["footer"])
+        canvas.drawRightString(w-21*mm,13*mm,f"{reference}   •   {doc.page}")
         canvas.restoreState()
-    doc.build(story,onFirstPage=footer,onLaterPages=footer)
-    value=stream.getvalue()
-    if not value.startswith(b"%PDF-") or len(value)>2_000_000:
-        raise RuntimeError("pdf_invalid")
-    return value
+    story.extend([Hero(),Spacer(1,13),par(t["main_title"],"heading"),par(t["subtitle"],"small")])
+    meta=[f'{t["reference"]}  {reference}',f'{t["front"]}  {FRONT_NAMES[locale][front]}',f'{t["date"]}  {date_text}']
+    if first_name:meta.insert(0,f'{t["for"]}  {first_name}')
+    metat=Table([[par(x,"small") for x in meta]],colWidths=[content_width/len(meta)]*len(meta))
+    metat.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),PALE),("TOPPADDING",(0,0),(-1,-1),11),
+       ("BOTTOMPADDING",(0,0),(-1,-1),5),("LEFTPADDING",(0,0),(-1,-1),10),
+       ("RIGHTPADDING",(0,0),(-1,-1),10),("VALIGN",(0,0),(-1,-1),"TOP")]))
+    story += [metat,Spacer(1,5*mm),par(t["summary"],"section"),par(t["summary_intro"],"heading")]
+    summary=_one_line(diagnosis.get("resumo",""))
+    if not summary:raise ValueError("missing_summary")
+    box=Table([[par(summary,"body")]],colWidths=[content_width])
+    box.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),PALE),
+       ("LINEBEFORE",(0,0),(0,0),3,GOLD),("LEFTPADDING",(0,0),(-1,-1),14),
+       ("RIGHTPADDING",(0,0),(-1,-1),14),("TOPPADDING",(0,0),(-1,-1),12),
+       ("BOTTOMPADDING",(0,0),(-1,-1),8)]))
+    story+=[box,Spacer(1,6*mm)]
+    def section_list(label,values):
+        filtered=[_one_line(v) for v in values if _one_line(v)]
+        if not filtered:return
+        elements=[par(label,"section")]
+        for idx,item in enumerate(filtered,1):
+            itemrow=Table([[par(f"{idx:02d}","card_title"),par(item,"list")]],
+                          colWidths=[13*mm,content_width-13*mm])
+            itemrow.setStyle(TableStyle([("VALIGN",(0,0),(-1,-1),"TOP"),
+              ("LEFTPADDING",(0,0),(-1,-1),3),("RIGHTPADDING",(0,0),(-1,-1),4),
+              ("TOPPADDING",(0,0),(-1,-1),2),("BOTTOMPADDING",(0,0),(-1,-1),3)]))
+            elements.append(itemrow)
+        story.extend(elements)
+    section_list(t["signals"],diagnosis.get("observacoes",[]))
+    section_list(t["hypotheses"],diagnosis.get("hipoteses",[]))
+    section_list(t["opportunities"],diagnosis.get("oportunidades",[]))
+    story += [PageBreak()]
+    section_list(t["questions"],diagnosis.get("perguntas_reuniao",[]))
+    story += [par(t["answers"],"section"),
+              par(t["answers_intro"],"heading"),par(t["answers_caption"],"small"),Spacer(1,6)]
+    answers_list=_answers_for_pdf(answers or {},locale,front)
+    if answers_list:
+        half=(content_width-5*mm)/2
+        def answer_card(label,answer,index):
+            cell=Table([[par(label.upper(),"card_title")],[par(answer,"answer")]],colWidths=[half])
+            cell.setStyle(TableStyle([
+                ("BACKGROUND",(0,0),(-1,-1),PALE if index%2==0 else WHITE),
+                ("BOX",(0,0),(-1,-1),.5,MIST),
+                ("LEFTPADDING",(0,0),(-1,-1),10),("RIGHTPADDING",(0,0),(-1,-1),10),
+                ("TOPPADDING",(0,0),(-1,0),5),("BOTTOMPADDING",(0,0),(-1,0),0),
+                ("TOPPADDING",(0,1),(-1,1),0),("BOTTOMPADDING",(0,1),(-1,1),5),
+            ]))
+            return cell
+        for i in range(0,len(answers_list),2):
+            a=answers_list[i]
+            row=[answer_card(*a,i)]
+            if i+1<len(answers_list):
+                row.append(answer_card(*answers_list[i+1],i+1))
+            else:row.append(Spacer(half,2))
+            grid=Table([row],colWidths=[half,half],hAlign="LEFT")
+            grid.setStyle(TableStyle([
+                ("VALIGN",(0,0),(-1,-1),"TOP"),
+                ("LEFTPADDING",(0,0),(-1,-1),0),
+                ("RIGHTPADDING",(0,0),(0,-1),5*mm),
+                ("RIGHTPADDING",(1,0),(1,-1),0),
+                ("TOPPADDING",(0,0),(-1,-1),0),
+                ("BOTTOMPADDING",(0,0),(-1,-1),0),
+            ]))
+            story.append(KeepTogether([grid,Spacer(1,2)]))
+    else:
+        story.append(par(t["not_provided"],"small"))
+    story += [Spacer(1,4*mm),par(t["next"],"section"),par(diagnosis.get("proximo_passo",""),"body")]
+    label,link=diagnostic_cta(front,locale,reference,answers)
+    # ReportLab supports a genuine clickable URI annotation for the PDF.
+    cta_paragraph=Paragraph("<link href='"+html.escape(link,quote=True)+"' color='#FFFFFF'>"+
+        safe(label)+"  &raquo;</link>",styles["cta"])
+    cta_box=Table([[cta_paragraph]],colWidths=[content_width])
+    cta_box.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),NAVY),
+        ("TOPPADDING",(0,0),(-1,-1),11),("BOTTOMPADDING",(0,0),(-1,-1),11),
+        ("LEFTPADDING",(0,0),(-1,-1),15)]))
+    story += [KeepTogether([cta_box,Spacer(1,7),par(t["cta_caption"],"cta_small")]),
+              Spacer(1,3*mm),par(t["disclaimer"],"small")]
+    doc.build(story,onFirstPage=band_header,onLaterPages=band_header)
+    raw=stream.getvalue()
+    if not raw.startswith(b"%PDF-") or len(raw)>2_000_000:
+        raise RuntimeError("invalid_pdf")
+    return raw

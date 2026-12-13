@@ -1,0 +1,566 @@
+{
+  "pt-br": {
+    "services": {
+      "inv_scale": [
+        "Em um processo específico",
+        "Em alguns setores",
+        "Em toda a operação",
+        "Ainda não sei"
+      ],
+      "inv_impact": [
+        "Tempo e retrabalho",
+        "Atendimento e experiência",
+        "Controle e informação",
+        "Custo e capacidade",
+        "Ainda estou avaliando"
+      ]
+    },
+    "systems": {
+      "inv_scale": [
+        "Somente eu",
+        "2 a 5 pessoas",
+        "6 a 20 pessoas",
+        "Mais de 20",
+        "Ainda não sei"
+      ],
+      "inv_impact": [
+        "Agendas e compromissos",
+        "Informações e relatórios",
+        "Controle e organização",
+        "Atendimento e relacionamento",
+        "Integrações"
+      ]
+    },
+    "automations": {
+      "inv_scale": [
+        "Várias vezes ao dia",
+        "Diariamente",
+        "Semanalmente",
+        "Ocasionalmente",
+        "Ainda não sei"
+      ],
+      "inv_impact": [
+        "Reduzir tarefas repetidas",
+        "Responder mais rapidamente",
+        "Evitar erros e esquecimentos",
+        "Integrar informações",
+        "Dar escala ao atendimento"
+      ]
+    },
+    "products": {
+      "inv_scale": [
+        "Estou começando",
+        "Já uso ferramentas e quero evoluir",
+        "Procuro resolver uma necessidade pontual",
+        "Estou apenas conhecendo"
+      ],
+      "inv_impact": [
+        "Conteúdo e orientação",
+        "Aplicativo ou ferramenta",
+        "Organização e produtividade",
+        "Conhecer opções disponíveis"
+      ]
+    },
+    "partners": {
+      "inv_scale": [
+        "É uma ideia inicial",
+        "Já tenho uma proposta estruturada",
+        "Já possuo produto, público ou operação",
+        "Procuro parceiro para expansão"
+      ],
+      "inv_impact": [
+        "Coprodução",
+        "Distribuição ou indicação",
+        "Integração técnica",
+        "Projeto conjunto",
+        "A definir"
+      ]
+    },
+    "main_labels": {
+      "need": "Que tipo de melhoria você busca primeiro?",
+      "segment": "Qual é o seu tipo de negócio?",
+      "context": "Em que momento está?",
+      "teamSize": "Quantas pessoas trabalham no negócio?",
+      "professionalCount": "Quantos profissionais prestam os atendimentos ou serviços?",
+      "painPoints": "Você reconhece alguma destas situações?",
+      "unitCount": "Quantas unidades ou locais de operação?",
+      "currentTools": "Como controla sua operação hoje?",
+      "channels": "Por onde chegam os clientes?",
+      "whatsappNumbers": "Quantos números de WhatsApp a equipe usa?",
+      "appointments": "Como são feitos os agendamentos?",
+      "manualFrequency": "Com que frequência a tarefa se repete?",
+      "revenueBand": "Faixa de faturamento mensal (opcional)",
+      "details": "Qual é a maior dificuldade hoje, com suas palavras?",
+      "businessStory": "Conte um pouco sobre seu negócio (opcional)",
+      "expectedResult": "O que você gostaria que estivesse diferente daqui a alguns meses?"
+    },
+    "main_choices": {
+      "need": {
+        "1": "Organizar a gestão e os sistemas",
+        "2": "Melhorar atendimento e relacionamento",
+        "3": "Automatizar tarefas",
+        "4": "Consultoria e organização",
+        "5": "Ainda preciso descobrir"
+      },
+      "segment": {
+        "clinica": "Clínica ou consultório",
+        "comercio": "Comércio ou loja",
+        "servicos": "Serviços e profissionais",
+        "escritorio": "Escritório",
+        "industria": "Indústria ou logística",
+        "outro": "Outro / ainda planejando"
+      },
+      "context": {
+        "iniciando": "Começando agora",
+        "em-operacao": "Em operação",
+        "em-expansao": "Expandindo ou reorganizando",
+        "avaliando": "Ainda avaliando"
+      },
+      "teamSize": {
+        "solo": "Só eu",
+        "2-5": "2 a 5",
+        "6-20": "6 a 20",
+        "21-50": "21 a 50",
+        "51+": "Mais de 50"
+      },
+      "professionalCount": {
+        "1": "1",
+        "2-3": "2 a 3",
+        "4-10": "4 a 10",
+        "10+": "Mais de 10",
+        "nao-aplica": "Não se aplica"
+      },
+      "painPoints": {
+        "p1": "Demora ou falhas no atendimento",
+        "p2": "Perda de retornos, oportunidades ou agendamentos",
+        "p3": "Dificuldade para encaminhar à pessoa certa",
+        "p4": "Planilhas, retrabalho e informação espalhada",
+        "p5": "Falta de visão financeira e de gestão",
+        "p6": "Tarefas manuais repetitivas",
+        "p7": "Não consigo identificar a causa do problema"
+      },
+      "unitCount": {
+        "1": "Uma",
+        "2-3": "2 a 3",
+        "4+": "4 ou mais",
+        "remoto": "Remota / não se aplica"
+      },
+      "currentTools": {
+        "planilhas": "Planilhas e anotações",
+        "sistema": "Sistema de gestão / ERP",
+        "crm": "CRM ou plataforma de atendimento",
+        "desconectadas": "Várias ferramentas sem integração",
+        "indefinido": "Ainda não tenho um processo definido"
+      },
+      "channels": {
+        "c1": "WhatsApp",
+        "c2": "Instagram e redes sociais",
+        "c3": "Telefone e presencial",
+        "c4": "Site e formulários",
+        "c5": "Outros canais"
+      },
+      "whatsappNumbers": {
+        "0": "Nenhum",
+        "1": "Um",
+        "2": "Dois",
+        "3+": "Três ou mais"
+      },
+      "appointments": {
+        "recepcao": "Pela recepção manualmente",
+        "profissional": "Por cada profissional",
+        "digital": "Já temos agenda digital",
+        "nao-aplica": "Não se aplica"
+      },
+      "manualFrequency": {
+        "multiplas-dia": "Várias vezes ao dia",
+        "diaria": "Todos os dias",
+        "semanal": "Algumas vezes na semana",
+        "esporadica": "Esporadicamente"
+      },
+      "revenueBand": {
+        "nao-informar": "Prefiro não informar",
+        "sem-faturamento": "Ainda sem faturamento",
+        "ate-10k": "Até R$ 10 mil",
+        "10k-50k": "R$ 10 mil a R$ 50 mil",
+        "50k-200k": "R$ 50 mil a R$ 200 mil",
+        "200k+": "Acima de R$ 200 mil"
+      }
+    }
+  },
+  "en": {
+    "services": {
+      "inv_scale": [
+        "One process",
+        "Several teams",
+        "Across the business",
+        "Not sure"
+      ],
+      "inv_impact": [
+        "Time and rework",
+        "Customer service",
+        "Information and control",
+        "Cost and capacity",
+        "Still assessing"
+      ]
+    },
+    "systems": {
+      "inv_scale": [
+        "Only me",
+        "2 to 5",
+        "6 to 20",
+        "More than 20",
+        "Not sure"
+      ],
+      "inv_impact": [
+        "Scheduling",
+        "Reporting",
+        "Organization",
+        "Customer service",
+        "Integrations"
+      ]
+    },
+    "automations": {
+      "inv_scale": [
+        "Several times daily",
+        "Daily",
+        "Weekly",
+        "Occasionally",
+        "Not sure"
+      ],
+      "inv_impact": [
+        "Less repetitive work",
+        "Faster responses",
+        "Fewer mistakes",
+        "Connected information",
+        "Scalable support"
+      ]
+    },
+    "products": {
+      "inv_scale": [
+        "Starting out",
+        "Already use tools",
+        "Specific need",
+        "Just exploring"
+      ],
+      "inv_impact": [
+        "Guidance",
+        "An app or tool",
+        "Organization",
+        "Explore options"
+      ]
+    },
+    "partners": {
+      "inv_scale": [
+        "Early idea",
+        "Structured proposal",
+        "Existing product or audience",
+        "Seeking expansion"
+      ],
+      "inv_impact": [
+        "Co-production",
+        "Distribution",
+        "Technical integration",
+        "Joint project",
+        "Not sure"
+      ]
+    },
+    "main_labels": {
+      "need": "What would you like to improve first?",
+      "segment": "What kind of business do you run?",
+      "context": "What is your current stage?",
+      "teamSize": "How many people work in the business?",
+      "professionalCount": "How many professionals deliver appointments or services?",
+      "painPoints": "Do any of these situations sound familiar?",
+      "unitCount": "How many business locations?",
+      "currentTools": "How do you manage operations today?",
+      "channels": "Where do customers contact you?",
+      "whatsappNumbers": "How many WhatsApp numbers does the team use?",
+      "appointments": "How are appointments scheduled?",
+      "manualFrequency": "How often is the task repeated?",
+      "revenueBand": "Monthly revenue range (optional)",
+      "details": "What is the biggest challenge in your own words?",
+      "businessStory": "Tell us about your business (optional)",
+      "expectedResult": "What would you like to see improve in a few months?"
+    },
+    "main_choices": {
+      "need": {
+        "1": "Management and systems",
+        "2": "Customer service and relationships",
+        "3": "Repetitive tasks",
+        "4": "Consulting and organization",
+        "5": "I am not sure yet"
+      },
+      "segment": {
+        "clinica": "Clinic or practice",
+        "comercio": "Retail or store",
+        "servicos": "Services and professionals",
+        "escritorio": "Office",
+        "industria": "Industry or logistics",
+        "outro": "Other / still planning"
+      },
+      "context": {
+        "iniciando": "Getting started",
+        "em-operacao": "Operating",
+        "em-expansao": "Growing or reorganizing",
+        "avaliando": "Exploring"
+      },
+      "teamSize": {
+        "solo": "Just me",
+        "2-5": "2 to 5",
+        "6-20": "6 to 20",
+        "21-50": "21 to 50",
+        "51+": "More than 50"
+      },
+      "professionalCount": {
+        "1": "1",
+        "2-3": "2 to 3",
+        "4-10": "4 to 10",
+        "10+": "More than 10",
+        "nao-aplica": "Not applicable"
+      },
+      "painPoints": {
+        "p1": "Slow or inconsistent service",
+        "p2": "Lost follow-ups, opportunities or appointments",
+        "p3": "Difficulty routing requests",
+        "p4": "Spreadsheets and scattered information",
+        "p5": "Limited financial and management visibility",
+        "p6": "Repetitive manual work",
+        "p7": "I cannot identify the root cause"
+      },
+      "unitCount": {
+        "1": "One",
+        "2-3": "2 to 3",
+        "4+": "4 or more",
+        "remoto": "Remote / not applicable"
+      },
+      "currentTools": {
+        "planilhas": "Spreadsheets and notes",
+        "sistema": "Management system / ERP",
+        "crm": "CRM or service platform",
+        "desconectadas": "Several disconnected tools",
+        "indefinido": "No defined process yet"
+      },
+      "channels": {
+        "c1": "WhatsApp",
+        "c2": "Instagram and social media",
+        "c3": "Phone and in person",
+        "c4": "Website and forms",
+        "c5": "Other channels"
+      },
+      "whatsappNumbers": {
+        "0": "None",
+        "1": "One",
+        "2": "Two",
+        "3+": "Three or more"
+      },
+      "appointments": {
+        "recepcao": "Manually by reception",
+        "profissional": "By each professional",
+        "digital": "We already have digital scheduling",
+        "nao-aplica": "Not applicable"
+      },
+      "manualFrequency": {
+        "multiplas-dia": "Many times a day",
+        "diaria": "Every day",
+        "semanal": "A few times a week",
+        "esporadica": "Occasionally"
+      },
+      "revenueBand": {
+        "nao-informar": "Prefer not to say",
+        "sem-faturamento": "Not generating revenue yet",
+        "ate-10k": "Up to BRL 10k",
+        "10k-50k": "BRL 10k to 50k",
+        "50k-200k": "BRL 50k to 200k",
+        "200k+": "Over BRL 200k"
+      }
+    }
+  },
+  "es": {
+    "services": {
+      "inv_scale": [
+        "Un proceso",
+        "Varios equipos",
+        "Toda la operación",
+        "No lo sé"
+      ],
+      "inv_impact": [
+        "Tiempo y trabajo repetido",
+        "Atención",
+        "Control de información",
+        "Costos",
+        "En evaluación"
+      ]
+    },
+    "systems": {
+      "inv_scale": [
+        "Solo yo",
+        "2 a 5",
+        "6 a 20",
+        "Más de 20",
+        "No lo sé"
+      ],
+      "inv_impact": [
+        "Agendas",
+        "Informes",
+        "Organización",
+        "Atención",
+        "Integraciones"
+      ]
+    },
+    "automations": {
+      "inv_scale": [
+        "Varias veces al día",
+        "Diariamente",
+        "Semanalmente",
+        "Ocasionalmente",
+        "No lo sé"
+      ],
+      "inv_impact": [
+        "Reducir tareas",
+        "Responder rápido",
+        "Evitar errores",
+        "Integrar información",
+        "Escalar atención"
+      ]
+    },
+    "products": {
+      "inv_scale": [
+        "Empezando",
+        "Uso herramientas",
+        "Necesidad puntual",
+        "Explorando"
+      ],
+      "inv_impact": [
+        "Orientación",
+        "Aplicación",
+        "Organización",
+        "Conocer opciones"
+      ]
+    },
+    "partners": {
+      "inv_scale": [
+        "Idea inicial",
+        "Propuesta estructurada",
+        "Producto o público existente",
+        "Busco expansión"
+      ],
+      "inv_impact": [
+        "Coproducción",
+        "Distribución",
+        "Integración técnica",
+        "Proyecto conjunto",
+        "Por definir"
+      ]
+    },
+    "main_labels": {
+      "need": "¿Qué quieres mejorar primero?",
+      "segment": "¿Qué tipo de negocio tienes?",
+      "context": "¿En qué etapa estás?",
+      "teamSize": "¿Cuántas personas trabajan?",
+      "professionalCount": "¿Cuántos profesionales prestan servicios?",
+      "painPoints": "¿Reconoces alguna de estas situaciones?",
+      "unitCount": "¿Cuántas sedes o locales?",
+      "currentTools": "¿Cómo gestionas la operación hoy?",
+      "channels": "¿Por dónde llegan los clientes?",
+      "whatsappNumbers": "¿Cuántos números de WhatsApp usa el equipo?",
+      "appointments": "¿Cómo gestionan las citas?",
+      "manualFrequency": "¿Con qué frecuencia se repite la tarea?",
+      "revenueBand": "Facturación mensual (opcional)",
+      "details": "¿Cuál es el problema principal con tus palabras?",
+      "businessStory": "Cuéntanos sobre tu negocio (opcional)",
+      "expectedResult": "¿Qué te gustaría mejorar en los próximos meses?"
+    },
+    "main_choices": {
+      "need": {
+        "1": "Gestión y sistemas",
+        "2": "Atención y relaciones con clientes",
+        "3": "Tareas repetitivas",
+        "4": "Consultoría y organización",
+        "5": "Todavía no lo sé"
+      },
+      "segment": {
+        "clinica": "Clínica o consultorio",
+        "comercio": "Comercio o tienda",
+        "servicos": "Servicios y profesionales",
+        "escritorio": "Oficina",
+        "industria": "Industria o logística",
+        "outro": "Otro / todavía planificando"
+      },
+      "context": {
+        "iniciando": "Comenzando",
+        "em-operacao": "En operación",
+        "em-expansao": "Creciendo o reorganizando",
+        "avaliando": "Explorando"
+      },
+      "teamSize": {
+        "solo": "Solo yo",
+        "2-5": "2 a 5",
+        "6-20": "6 a 20",
+        "21-50": "21 a 50",
+        "51+": "Más de 50"
+      },
+      "professionalCount": {
+        "1": "1",
+        "2-3": "2 a 3",
+        "4-10": "4 a 10",
+        "10+": "Más de 10",
+        "nao-aplica": "No se aplica"
+      },
+      "painPoints": {
+        "p1": "Demoras en la atención",
+        "p2": "Pérdida de seguimientos o citas",
+        "p3": "Dificultad para derivar al responsable",
+        "p4": "Hojas de cálculo y datos dispersos",
+        "p5": "Falta de visibilidad financiera",
+        "p6": "Tareas manuales repetitivas",
+        "p7": "No conozco la causa del problema"
+      },
+      "unitCount": {
+        "1": "Uno",
+        "2-3": "2 a 3",
+        "4+": "4 o más",
+        "remoto": "Remoto / no aplica"
+      },
+      "currentTools": {
+        "planilhas": "Hojas de cálculo y notas",
+        "sistema": "Sistema de gestión / ERP",
+        "crm": "CRM o plataforma de atención",
+        "desconectadas": "Varias herramientas desconectadas",
+        "indefinido": "Sin proceso definido"
+      },
+      "channels": {
+        "c1": "WhatsApp",
+        "c2": "Instagram y redes",
+        "c3": "Teléfono y presencial",
+        "c4": "Sitio y formularios",
+        "c5": "Otros canales"
+      },
+      "whatsappNumbers": {
+        "0": "Ninguno",
+        "1": "Uno",
+        "2": "Dos",
+        "3+": "Tres o más"
+      },
+      "appointments": {
+        "recepcao": "Manualmente en recepción",
+        "profissional": "Por cada profesional",
+        "digital": "Ya tenemos agenda digital",
+        "nao-aplica": "No aplica"
+      },
+      "manualFrequency": {
+        "multiplas-dia": "Varias veces al día",
+        "diaria": "Diariamente",
+        "semanal": "Varias veces a la semana",
+        "esporadica": "Ocasionalmente"
+      },
+      "revenueBand": {
+        "nao-informar": "Prefiero no informar",
+        "sem-faturamento": "Sin facturación todavía",
+        "ate-10k": "Hasta BRL 10 mil",
+        "10k-50k": "BRL 10 a 50 mil",
+        "50k-200k": "BRL 50 a 200 mil",
+        "200k+": "Más de BRL 200 mil"
+      }
+    }
+  }
+}

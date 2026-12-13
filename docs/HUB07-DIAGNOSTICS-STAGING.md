@@ -54,3 +54,16 @@ As afirmações anteriores são o histórico da fase de preparação. A execuç�
 - Política de Privacidade dos três idiomas atualizada com finalidade de IA, armazenamento, e-mail, retenção e permissões. Fontes EasyPanel sincronizadas com imagem candidata e backup pré-sincronização em `/root/deploy/hub07-diagnostics-20261213`.
 - **PENDENTE REAL:** Desk v1.147.0 atual possui zero registros em `public.webhook_sources`; integração de entrega ao Desk não deve ser declarada concluída. A outbox `desk` fica `pending`, preservando lead e documento no PostgreSQL. Agendamento real e degustação também não têm evento confirmado: não inventar conversões.
 - Retenção, acesso e exclusão deverão ser monitorados; testes reais feitos com dados fictícios e envio ao endereço institucional, não a clientes.
+
+## PDF institucional R2 — template fixo (13/12/2026)
+
+- A IA produz exclusivamente o **diagnóstico estruturado em JSON** (observações, hipóteses, oportunidades, perguntas e próximo passo). A diagramação é 100% determinística via ReportLab, sem prompts de design.
+- Design padronizado com grafite, dourado e creme: leitura do cenário, oportunidades, respostas declaradas, próximo passo e CTA real. Exemplo sintético verificado visualmente em **duas páginas A4**, sem cortes nem páginas vazias.
+- Conversão de códigos dos seis quizzes para rótulos legíveis, em PT-BR/EN/ES, usando o arquivo estático `dashboard/diagnostics_options.json` extraído diretamente das traduções do Hub.
+- CTA do PDF: WhatsApp institucional `553484432671` para soluções e parcerias, com referência DX; para produtos, MAPA ou catálogo público conforme o interesse. Sem link falso de agendamento. O CTA de e-mail também foi alinhado à jornada.
+- E-mail do PDF é transacional e solicitado pelo visitante; autorização de marketing/remarketing permanece independente.
+- QA: 18 combinações de frente e idioma geradas; testes específicos do PDF 6/6; suíte Linux disponível 73/73; link clicável de WhatsApp validado no PDF.
+- Produção: imagem `easypanel/ai-hub/upexflow-intelligence:hub07-pdf-v2-20261213` derivada da imagem R4 realmente vigente, preservando funcionalidades das campanhas. Serviços Intelligence/Hub/n8n 1/1, healthz/readyz HTTP 200. Código-fonte do Desk intacto.
+- PDFs anteriores **não são substituídos automaticamente**. O reenvio manual da versão nova sobre um registro antigo foi bloqueado pela política de segurança do Desktop Commander e não foi realizado. A nova diagramação passa a valer para novos diagnósticos.
+- Observação: itens anteriores desta documentação descrevem o estado histórico de preparação. A conexão nativa com o Desk foi concluída e registrada separadamente em `HUB07-DESK-NATIVE-INTEGRATION.md`.
+
