@@ -166,7 +166,6 @@ def merge(product,previous,campaigns,ads):
         verified_market=next(iter(markets)) if proven else None
         # If a previously verified campaign redirects to the other market,
         # quarantine it rather than silently reassigning commercial attribution.
-        from portfolio_scope import SCOPES
         scoped=next((s for s in SCOPES.values() if s.campaign_id==cid and s.account_id==account),None)
         scope_market=(("latam" if scoped.hotmart_product_id==9205660 else "br")
                       if scoped and scoped.product_key=="mapa" else "trade" if scoped else None)
