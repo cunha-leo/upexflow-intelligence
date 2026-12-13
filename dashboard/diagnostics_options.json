@@ -13,7 +13,81 @@
         "Controle e informação",
         "Custo e capacidade",
         "Ainda estou avaliando"
-      ]
+      ],
+      "questions": {
+        "businessType": "Tipo de negócio (opcional)",
+        "teamSize": "Pessoas na equipe (opcional)",
+        "challenge": "O que acontece hoje?",
+        "current": "Como funciona atualmente? (opcional)",
+        "inv_scale": "Em que escala a situação ocorre?",
+        "inv_impact": "Qual consequência mais preocupa?",
+        "inv_people": "Quem participa da atividade e quem decide sobre mudanças?",
+        "inv_process": "Descreva a sequência da atividade, do início ao fim.",
+        "inv_limits": "Existe alguma limitação importante? (opcional)",
+        "inv_detail": "Há uma particularidade nessa necessidade que deveríamos conhecer? (opcional)",
+        "goal": "O que você gostaria que fosse diferente?",
+        "name": "Nome",
+        "email": "E-mail",
+        "phone": "WhatsApp ou telefone",
+        "receiveChannel": "Canal preferido",
+        "interest": "O que gostaria de melhorar ou explorar?",
+        "nextAction": "Como prefere continuar?"
+      },
+      "choices": {
+        "businessType": {
+          "clinica": "Clínica ou consultório",
+          "comercio": "Comércio",
+          "servicos": "Serviços",
+          "escritorio": "Escritório",
+          "industria": "Indústria",
+          "outro": "Outro"
+        },
+        "teamSize": {
+          "solo": "Somente eu",
+          "2-5": "2 a 5",
+          "6-20": "6 a 20",
+          "21-50": "21 a 50",
+          "51+": "Mais de 50"
+        },
+        "inv_scale": {
+          "s1": "Em um processo específico",
+          "s2": "Em alguns setores",
+          "s3": "Em toda a operação",
+          "s4": "Ainda não sei"
+        },
+        "inv_impact": {
+          "s1": "Tempo e retrabalho",
+          "s2": "Atendimento e experiência",
+          "s3": "Controle e informação",
+          "s4": "Custo e capacidade",
+          "s5": "Ainda estou avaliando"
+        },
+        "receiveChannel": {
+          "email": "E-mail",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "consultoria": "Consultoria e processos",
+          "sistemas": "Sistemas de gestão",
+          "atendimento": "Atendimento e CRM",
+          "automacoes": "Automações e IA",
+          "integracoes": "Integração de ferramentas",
+          "orientacao": "Ainda não sei"
+        },
+        "nextAction": {
+          "reuniao": "Conversar com um especialista",
+          "demonstracao": "Conhecer uma demonstração quando disponível",
+          "orientacao": "Receber orientação inicial"
+        }
+      },
+      "focus_questions": {
+        "consultoria": "Que processo ou decisão precisa de orientação primeiro?",
+        "sistemas": "Quais controles você precisa centralizar?",
+        "atendimento": "Quais tipos de atendimento ou retorno se perdem?",
+        "automacoes": "Que tarefas você repete e gostaria de simplificar?",
+        "integracoes": "Quais ferramentas precisam trocar informações?",
+        "orientacao": "O que mais gera dúvidas ao definir uma solução?"
+      }
     },
     "systems": {
       "inv_scale": [
@@ -29,7 +103,82 @@
         "Controle e organização",
         "Atendimento e relacionamento",
         "Integrações"
-      ]
+      ],
+      "questions": {
+        "businessType": "Tipo de negócio (opcional)",
+        "teamSize": "Pessoas na equipe (opcional)",
+        "challenge": "O que acontece hoje?",
+        "current": "Como funciona atualmente? (opcional)",
+        "inv_scale": "Quantas pessoas utilizariam ou consultariam o sistema?",
+        "inv_impact": "O que mais precisa melhorar?",
+        "inv_people": "Quais profissionais ou equipes utilizariam a solução?",
+        "inv_process": "Como as informações são registradas e consultadas hoje?",
+        "inv_limits": "Há sistema atual, migração de dados ou regra que precisamos respeitar? (opcional)",
+        "inv_detail": "O que um sistema ideal permitiria fazer que hoje não consegue? (opcional)",
+        "goal": "O que você gostaria que fosse diferente?",
+        "name": "Nome",
+        "email": "E-mail",
+        "phone": "WhatsApp ou telefone",
+        "receiveChannel": "Canal preferido",
+        "interest": "O que gostaria de melhorar ou explorar?",
+        "nextAction": "Como prefere continuar?"
+      },
+      "choices": {
+        "businessType": {
+          "clinica": "Clínica ou consultório",
+          "comercio": "Comércio",
+          "servicos": "Serviços",
+          "escritorio": "Escritório",
+          "industria": "Indústria",
+          "outro": "Outro"
+        },
+        "teamSize": {
+          "solo": "Somente eu",
+          "2-5": "2 a 5",
+          "6-20": "6 a 20",
+          "21-50": "21 a 50",
+          "51+": "Mais de 50"
+        },
+        "inv_scale": {
+          "s1": "Somente eu",
+          "s2": "2 a 5 pessoas",
+          "s3": "6 a 20 pessoas",
+          "s4": "Mais de 20",
+          "s5": "Ainda não sei"
+        },
+        "inv_impact": {
+          "s1": "Agendas e compromissos",
+          "s2": "Informações e relatórios",
+          "s3": "Controle e organização",
+          "s4": "Atendimento e relacionamento",
+          "s5": "Integrações"
+        },
+        "receiveChannel": {
+          "email": "E-mail",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "gestao": "Gestão e controles",
+          "atendimento": "Atendimento e CRM",
+          "agenda": "Agendamentos",
+          "financeiro": "Financeiro e relatórios",
+          "integracoes": "Integrações",
+          "orientacao": "Preciso de orientação"
+        },
+        "nextAction": {
+          "demonstracao": "Conhecer uma demonstração",
+          "reuniao": "Conversar sobre a operação",
+          "opcoes": "Explorar soluções existentes"
+        }
+      },
+      "focus_questions": {
+        "gestao": "Que informação ou controle deveria ficar acessível?",
+        "atendimento": "Como são distribuídos e acompanhados os atendimentos?",
+        "agenda": "Como são feitos confirmações, cancelamentos e remarcações?",
+        "financeiro": "Que relatórios ou indicadores são necessários?",
+        "integracoes": "Que dados precisam circular entre sistemas?",
+        "orientacao": "Qual decisão depende de informações melhores?"
+      }
     },
     "automations": {
       "inv_scale": [
@@ -45,7 +194,89 @@
         "Evitar erros e esquecimentos",
         "Integrar informações",
         "Dar escala ao atendimento"
-      ]
+      ],
+      "questions": {
+        "businessType": "Tipo de negócio (opcional)",
+        "teamSize": "Pessoas na equipe (opcional)",
+        "challenge": "O que acontece hoje?",
+        "current": "Como funciona atualmente? (opcional)",
+        "frequency": "Frequência da rotina (opcional)",
+        "inv_scale": "Com que frequência esse processo acontece?",
+        "inv_impact": "Qual ganho é mais importante?",
+        "inv_people": "Quem inicia a rotina e quem precisa receber seu resultado?",
+        "inv_process": "Quais passos ocorrem hoje, do início até o resultado?",
+        "inv_limits": "Que informações entram, que resultado sai e quais exceções são comuns? (opcional)",
+        "inv_detail": "Quais aplicativos ou canais participam da rotina? (opcional)",
+        "goal": "O que você gostaria que fosse diferente?",
+        "name": "Nome",
+        "email": "E-mail",
+        "phone": "WhatsApp ou telefone",
+        "receiveChannel": "Canal preferido",
+        "interest": "O que gostaria de melhorar ou explorar?",
+        "nextAction": "Como prefere continuar?"
+      },
+      "choices": {
+        "businessType": {
+          "clinica": "Clínica ou consultório",
+          "comercio": "Comércio",
+          "servicos": "Serviços",
+          "escritorio": "Escritório",
+          "industria": "Indústria",
+          "outro": "Outro"
+        },
+        "teamSize": {
+          "solo": "Somente eu",
+          "2-5": "2 a 5",
+          "6-20": "6 a 20",
+          "21-50": "21 a 50",
+          "51+": "Mais de 50"
+        },
+        "frequency": {
+          "multiplas-dia": "Várias vezes ao dia",
+          "diaria": "Diariamente",
+          "semanal": "Semanalmente",
+          "esporadica": "Às vezes"
+        },
+        "inv_scale": {
+          "s1": "Várias vezes ao dia",
+          "s2": "Diariamente",
+          "s3": "Semanalmente",
+          "s4": "Ocasionalmente",
+          "s5": "Ainda não sei"
+        },
+        "inv_impact": {
+          "s1": "Reduzir tarefas repetidas",
+          "s2": "Responder mais rapidamente",
+          "s3": "Evitar erros e esquecimentos",
+          "s4": "Integrar informações",
+          "s5": "Dar escala ao atendimento"
+        },
+        "receiveChannel": {
+          "email": "E-mail",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "atendimento": "Atendimento e dúvidas",
+          "agendamento": "Agendamento e confirmações",
+          "processos": "Rotinas manuais",
+          "integracoes": "Integrações",
+          "ia": "Conversas com IA",
+          "orientacao": "Ainda não sei"
+        },
+        "nextAction": {
+          "demonstracao": "Experimentar uma simulação quando disponível",
+          "reuniao": "Avaliar com um especialista",
+          "orientacao": "Conhecer alternativas"
+        }
+      },
+      "focus_questions": {
+        "atendimento": "Quais perguntas chegam repetidamente e como são respondidas?",
+        "agendamento": "Como agendamentos, confirmações e alterações acontecem?",
+        "processos": "Qual tarefa repetitiva mais consome tempo?",
+        "integracoes": "Que sistemas precisam enviar e receber dados?",
+        "ia": "Em quais conversas a IA poderia ajudar e quando uma pessoa deve assumir?",
+        "orientacao": "Qual atividade seria melhor entender antes de automatizar?"
+      }
     },
     "products": {
       "inv_scale": [
@@ -59,7 +290,59 @@
         "Aplicativo ou ferramenta",
         "Organização e produtividade",
         "Conhecer opções disponíveis"
-      ]
+      ],
+      "questions": {
+        "challenge": "O que acontece hoje?",
+        "current": "Como funciona atualmente? (opcional)",
+        "inv_scale": "Qual é seu momento?",
+        "inv_impact": "Qual tipo de apoio faz mais sentido?",
+        "inv_people": "Para quem é o produto? (opcional)",
+        "inv_process": "O que gostaria de realizar ou aprender usando o produto?",
+        "inv_limits": "Já utiliza alguma solução semelhante? (opcional)",
+        "inv_detail": "Tem alguma dúvida antes de decidir? (opcional)",
+        "goal": "O que você gostaria que fosse diferente?",
+        "name": "Nome",
+        "email": "E-mail",
+        "phone": "WhatsApp ou telefone",
+        "receiveChannel": "Canal preferido",
+        "interest": "O que gostaria de melhorar ou explorar?",
+        "nextAction": "Como prefere continuar?"
+      },
+      "choices": {
+        "inv_scale": {
+          "s1": "Estou começando",
+          "s2": "Já uso ferramentas e quero evoluir",
+          "s3": "Procuro resolver uma necessidade pontual",
+          "s4": "Estou apenas conhecendo"
+        },
+        "inv_impact": {
+          "s1": "Conteúdo e orientação",
+          "s2": "Aplicativo ou ferramenta",
+          "s3": "Organização e produtividade",
+          "s4": "Conhecer opções disponíveis"
+        },
+        "receiveChannel": {
+          "email": "E-mail",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "mapa": "Método MAPA",
+          "upexnote": "UpexNote",
+          "outro": "Outro produto digital",
+          "orientacao": "Preciso de ajuda para escolher"
+        },
+        "nextAction": {
+          "catalogo": "Explorar o catálogo",
+          "conversa": "Tirar dúvidas antes de comprar",
+          "experiencia": "Conhecer experiências disponíveis"
+        }
+      },
+      "focus_questions": {
+        "mapa": "O que você espera descobrir ou aprender com o Método MAPA?",
+        "upexnote": "Como pretende utilizar o UpexNote?",
+        "outro": "Que resultado espera obter de um produto digital?",
+        "orientacao": "Que dúvida gostaria de esclarecer antes da escolha?"
+      }
     },
     "partners": {
       "inv_scale": [
@@ -74,7 +357,61 @@
         "Integração técnica",
         "Projeto conjunto",
         "A definir"
-      ]
+      ],
+      "questions": {
+        "company": "Empresa ou projeto (opcional)",
+        "challenge": "O que acontece hoje?",
+        "current": "Como funciona atualmente? (opcional)",
+        "inv_scale": "Em qual etapa está sua proposta?",
+        "inv_impact": "Qual formato de parceria parece mais adequado?",
+        "inv_people": "Qual seria sua contribuição para a parceria?",
+        "inv_process": "Como imagina que a colaboração funcionaria na prática?",
+        "inv_limits": "Há condições, materiais ou restrições que deveríamos conhecer? (opcional)",
+        "inv_detail": "O que espera da UpexFlow e o que poderia oferecer em troca? (opcional)",
+        "goal": "O que você gostaria que fosse diferente?",
+        "name": "Nome",
+        "email": "E-mail",
+        "phone": "WhatsApp ou telefone",
+        "receiveChannel": "Canal preferido",
+        "interest": "O que gostaria de melhorar ou explorar?",
+        "nextAction": "Como prefere continuar?"
+      },
+      "choices": {
+        "inv_scale": {
+          "s1": "É uma ideia inicial",
+          "s2": "Já tenho uma proposta estruturada",
+          "s3": "Já possuo produto, público ou operação",
+          "s4": "Procuro parceiro para expansão"
+        },
+        "inv_impact": {
+          "s1": "Coprodução",
+          "s2": "Distribuição ou indicação",
+          "s3": "Integração técnica",
+          "s4": "Projeto conjunto",
+          "s5": "A definir"
+        },
+        "receiveChannel": {
+          "email": "E-mail",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "coproducao": "Coprodução",
+          "comercial": "Parceria comercial",
+          "tecnica": "Colaboração técnica",
+          "outra": "Outro modelo"
+        },
+        "nextAction": {
+          "conversa": "Conversar sobre a parceria",
+          "proposta": "Apresentar melhor a proposta",
+          "avaliacao": "Avaliar possibilidades"
+        }
+      },
+      "focus_questions": {
+        "coproducao": "Qual produto, público ou conteúdo você imagina coproduzir?",
+        "comercial": "Como a parceria comercial poderia funcionar?",
+        "tecnica": "Que capacidade técnica ou integração você poderia oferecer?",
+        "outra": "Que outro modelo de colaboração imagina?"
+      }
     },
     "main_labels": {
       "need": "Que tipo de melhoria você busca primeiro?",
@@ -201,7 +538,81 @@
         "Information and control",
         "Cost and capacity",
         "Still assessing"
-      ]
+      ],
+      "questions": {
+        "businessType": "Type of business (optional)",
+        "teamSize": "People on the team (optional)",
+        "challenge": "What happens today?",
+        "current": "How does it work currently? (optional)",
+        "inv_scale": "How widespread is the situation?",
+        "inv_impact": "What impact concerns you most?",
+        "inv_people": "Who is involved and who makes decisions?",
+        "inv_process": "Describe the activity from start to finish.",
+        "inv_limits": "Any important constraints? (optional)",
+        "inv_detail": "Any special context we should know? (optional)",
+        "goal": "What would you like to change?",
+        "name": "Name",
+        "email": "Email",
+        "phone": "WhatsApp or phone",
+        "receiveChannel": "Preferred contact channel",
+        "interest": "What would you like to improve or explore?",
+        "nextAction": "How would you like to continue?"
+      },
+      "choices": {
+        "businessType": {
+          "clinica": "Clinic",
+          "comercio": "Retail",
+          "servicos": "Services",
+          "escritorio": "Office",
+          "industria": "Industry",
+          "outro": "Other"
+        },
+        "teamSize": {
+          "solo": "Just me",
+          "2-5": "2 to 5",
+          "6-20": "6 to 20",
+          "21-50": "21 to 50",
+          "51+": "More than 50"
+        },
+        "inv_scale": {
+          "s1": "One process",
+          "s2": "Several teams",
+          "s3": "Across the business",
+          "s4": "Not sure"
+        },
+        "inv_impact": {
+          "s1": "Time and rework",
+          "s2": "Customer service",
+          "s3": "Information and control",
+          "s4": "Cost and capacity",
+          "s5": "Still assessing"
+        },
+        "receiveChannel": {
+          "email": "Email",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "consultoria": "Consulting and processes",
+          "sistemas": "Management systems",
+          "atendimento": "Customer service and CRM",
+          "automacoes": "Automation and AI",
+          "integracoes": "Integrations",
+          "orientacao": "Not sure"
+        },
+        "nextAction": {
+          "reuniao": "Talk with a specialist",
+          "demonstracao": "Explore an available demo",
+          "orientacao": "Receive initial guidance"
+        }
+      },
+      "focus_questions": {
+        "consultoria": "Which process needs guidance first?",
+        "sistemas": "Which controls need centralization?",
+        "atendimento": "Which customer requests or follow-ups get lost?",
+        "automacoes": "Which repetitive tasks should be simplified?",
+        "integracoes": "Which tools need to exchange information?",
+        "orientacao": "What is most unclear about choosing a solution?"
+      }
     },
     "systems": {
       "inv_scale": [
@@ -217,7 +628,82 @@
         "Organization",
         "Customer service",
         "Integrations"
-      ]
+      ],
+      "questions": {
+        "businessType": "Type of business (optional)",
+        "teamSize": "People on the team (optional)",
+        "challenge": "What happens today?",
+        "current": "How does it work currently? (optional)",
+        "inv_scale": "How many people would use the system?",
+        "inv_impact": "What needs improvement most?",
+        "inv_people": "Who would use the solution?",
+        "inv_process": "How is information recorded and accessed today?",
+        "inv_limits": "Existing tools, migration or rules? (optional)",
+        "inv_detail": "What should the ideal system enable? (optional)",
+        "goal": "What would you like to change?",
+        "name": "Name",
+        "email": "Email",
+        "phone": "WhatsApp or phone",
+        "receiveChannel": "Preferred contact channel",
+        "interest": "What would you like to improve or explore?",
+        "nextAction": "How would you like to continue?"
+      },
+      "choices": {
+        "businessType": {
+          "clinica": "Clinic",
+          "comercio": "Retail",
+          "servicos": "Services",
+          "escritorio": "Office",
+          "industria": "Industry",
+          "outro": "Other"
+        },
+        "teamSize": {
+          "solo": "Just me",
+          "2-5": "2 to 5",
+          "6-20": "6 to 20",
+          "21-50": "21 to 50",
+          "51+": "More than 50"
+        },
+        "inv_scale": {
+          "s1": "Only me",
+          "s2": "2 to 5",
+          "s3": "6 to 20",
+          "s4": "More than 20",
+          "s5": "Not sure"
+        },
+        "inv_impact": {
+          "s1": "Scheduling",
+          "s2": "Reporting",
+          "s3": "Organization",
+          "s4": "Customer service",
+          "s5": "Integrations"
+        },
+        "receiveChannel": {
+          "email": "Email",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "gestao": "Management and controls",
+          "atendimento": "Customer service and CRM",
+          "agenda": "Scheduling",
+          "financeiro": "Finance and reports",
+          "integracoes": "Integrations",
+          "orientacao": "Need guidance"
+        },
+        "nextAction": {
+          "demonstracao": "See a demonstration",
+          "reuniao": "Discuss operations",
+          "opcoes": "Explore systems"
+        }
+      },
+      "focus_questions": {
+        "gestao": "What information should be accessible?",
+        "atendimento": "How are customer requests assigned and tracked?",
+        "agenda": "How do cancellations and rescheduling work?",
+        "financeiro": "What reports or indicators are needed?",
+        "integracoes": "What data should move between systems?",
+        "orientacao": "Which decisions need better information?"
+      }
     },
     "automations": {
       "inv_scale": [
@@ -233,7 +719,89 @@
         "Fewer mistakes",
         "Connected information",
         "Scalable support"
-      ]
+      ],
+      "questions": {
+        "businessType": "Type of business (optional)",
+        "teamSize": "People on the team (optional)",
+        "challenge": "What happens today?",
+        "current": "How does it work currently? (optional)",
+        "frequency": "Frequency (optional)",
+        "inv_scale": "How often does it happen?",
+        "inv_impact": "What matters most?",
+        "inv_people": "Who starts the process and receives the outcome?",
+        "inv_process": "Describe the process from start to finish.",
+        "inv_limits": "Inputs, outputs and exceptions? (optional)",
+        "inv_detail": "Which apps or channels are involved? (optional)",
+        "goal": "What would you like to change?",
+        "name": "Name",
+        "email": "Email",
+        "phone": "WhatsApp or phone",
+        "receiveChannel": "Preferred contact channel",
+        "interest": "What would you like to improve or explore?",
+        "nextAction": "How would you like to continue?"
+      },
+      "choices": {
+        "businessType": {
+          "clinica": "Clinic",
+          "comercio": "Retail",
+          "servicos": "Services",
+          "escritorio": "Office",
+          "industria": "Industry",
+          "outro": "Other"
+        },
+        "teamSize": {
+          "solo": "Just me",
+          "2-5": "2 to 5",
+          "6-20": "6 to 20",
+          "21-50": "21 to 50",
+          "51+": "More than 50"
+        },
+        "frequency": {
+          "multiplas-dia": "Several times a day",
+          "diaria": "Daily",
+          "semanal": "Weekly",
+          "esporadica": "Occasionally"
+        },
+        "inv_scale": {
+          "s1": "Several times daily",
+          "s2": "Daily",
+          "s3": "Weekly",
+          "s4": "Occasionally",
+          "s5": "Not sure"
+        },
+        "inv_impact": {
+          "s1": "Less repetitive work",
+          "s2": "Faster responses",
+          "s3": "Fewer mistakes",
+          "s4": "Connected information",
+          "s5": "Scalable support"
+        },
+        "receiveChannel": {
+          "email": "Email",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "atendimento": "Customer service",
+          "agendamento": "Scheduling",
+          "processos": "Manual routines",
+          "integracoes": "Integrations",
+          "ia": "AI conversations",
+          "orientacao": "Not sure"
+        },
+        "nextAction": {
+          "demonstracao": "Try a simulation when available",
+          "reuniao": "Talk with a specialist",
+          "orientacao": "Explore options"
+        }
+      },
+      "focus_questions": {
+        "atendimento": "Which questions recur and how are they answered?",
+        "agendamento": "How are bookings and confirmations handled?",
+        "processos": "Which repetitive task consumes time?",
+        "integracoes": "Which systems must exchange data?",
+        "ia": "Where could AI help and when should a person intervene?",
+        "orientacao": "Which activity should be understood first?"
+      }
     },
     "products": {
       "inv_scale": [
@@ -247,7 +815,59 @@
         "An app or tool",
         "Organization",
         "Explore options"
-      ]
+      ],
+      "questions": {
+        "challenge": "What happens today?",
+        "current": "How does it work currently? (optional)",
+        "inv_scale": "Where are you now?",
+        "inv_impact": "What kind of support helps most?",
+        "inv_people": "Who would use it? (optional)",
+        "inv_process": "What do you want to learn or achieve?",
+        "inv_limits": "Already use a similar product? (optional)",
+        "inv_detail": "Questions before choosing? (optional)",
+        "goal": "What would you like to change?",
+        "name": "Name",
+        "email": "Email",
+        "phone": "WhatsApp or phone",
+        "receiveChannel": "Preferred contact channel",
+        "interest": "What would you like to improve or explore?",
+        "nextAction": "How would you like to continue?"
+      },
+      "choices": {
+        "inv_scale": {
+          "s1": "Starting out",
+          "s2": "Already use tools",
+          "s3": "Specific need",
+          "s4": "Just exploring"
+        },
+        "inv_impact": {
+          "s1": "Guidance",
+          "s2": "An app or tool",
+          "s3": "Organization",
+          "s4": "Explore options"
+        },
+        "receiveChannel": {
+          "email": "Email",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "mapa": "MAPA Method",
+          "upexnote": "UpexNote",
+          "outro": "Other product",
+          "orientacao": "Help me choose"
+        },
+        "nextAction": {
+          "catalogo": "Explore products",
+          "conversa": "Ask before buying",
+          "experiencia": "Explore available experiences"
+        }
+      },
+      "focus_questions": {
+        "mapa": "What do you hope to learn with the MAPA Method?",
+        "upexnote": "How would you use UpexNote?",
+        "outro": "What result do you expect from a digital product?",
+        "orientacao": "What question should be answered first?"
+      }
     },
     "partners": {
       "inv_scale": [
@@ -262,7 +882,61 @@
         "Technical integration",
         "Joint project",
         "Not sure"
-      ]
+      ],
+      "questions": {
+        "company": "Business or project (optional)",
+        "challenge": "What happens today?",
+        "current": "How does it work currently? (optional)",
+        "inv_scale": "What stage is your proposal at?",
+        "inv_impact": "What format fits?",
+        "inv_people": "What would you contribute?",
+        "inv_process": "How would collaboration work in practice?",
+        "inv_limits": "Any conditions or reference material? (optional)",
+        "inv_detail": "What do you expect and offer in exchange? (optional)",
+        "goal": "What would you like to change?",
+        "name": "Name",
+        "email": "Email",
+        "phone": "WhatsApp or phone",
+        "receiveChannel": "Preferred contact channel",
+        "interest": "What would you like to improve or explore?",
+        "nextAction": "How would you like to continue?"
+      },
+      "choices": {
+        "inv_scale": {
+          "s1": "Early idea",
+          "s2": "Structured proposal",
+          "s3": "Existing product or audience",
+          "s4": "Seeking expansion"
+        },
+        "inv_impact": {
+          "s1": "Co-production",
+          "s2": "Distribution",
+          "s3": "Technical integration",
+          "s4": "Joint project",
+          "s5": "Not sure"
+        },
+        "receiveChannel": {
+          "email": "Email",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "coproducao": "Co-production",
+          "comercial": "Commercial partnership",
+          "tecnica": "Technical collaboration",
+          "outra": "Other"
+        },
+        "nextAction": {
+          "conversa": "Discuss a partnership",
+          "proposta": "Present the idea",
+          "avaliacao": "Explore possibilities"
+        }
+      },
+      "focus_questions": {
+        "coproducao": "What product or content would you co-produce?",
+        "comercial": "How could a commercial partnership work?",
+        "tecnica": "What technical capability can you contribute?",
+        "outra": "What other collaboration do you imagine?"
+      }
     },
     "main_labels": {
       "need": "What would you like to improve first?",
@@ -389,7 +1063,81 @@
         "Control de información",
         "Costos",
         "En evaluación"
-      ]
+      ],
+      "questions": {
+        "businessType": "Tipo de negocio (opcional)",
+        "teamSize": "Personas en el equipo (opcional)",
+        "challenge": "¿Qué sucede actualmente?",
+        "current": "¿Cómo funciona hoy? (opcional)",
+        "inv_scale": "¿Cuál es el alcance?",
+        "inv_impact": "¿Qué efecto te preocupa?",
+        "inv_people": "¿Quiénes participan y deciden?",
+        "inv_process": "Describe la actividad de principio a fin.",
+        "inv_limits": "¿Hay limitaciones? (opcional)",
+        "inv_detail": "¿Alguna particularidad? (opcional)",
+        "goal": "¿Qué te gustaría cambiar?",
+        "name": "Nombre",
+        "email": "Correo",
+        "phone": "WhatsApp o teléfono",
+        "receiveChannel": "Canal preferido",
+        "interest": "¿Qué deseas mejorar o explorar?",
+        "nextAction": "¿Cómo prefieres continuar?"
+      },
+      "choices": {
+        "businessType": {
+          "clinica": "Clínica",
+          "comercio": "Comercio",
+          "servicos": "Servicios",
+          "escritorio": "Oficina",
+          "industria": "Industria",
+          "outro": "Otro"
+        },
+        "teamSize": {
+          "solo": "Solo yo",
+          "2-5": "2 a 5",
+          "6-20": "6 a 20",
+          "21-50": "21 a 50",
+          "51+": "Más de 50"
+        },
+        "inv_scale": {
+          "s1": "Un proceso",
+          "s2": "Varios equipos",
+          "s3": "Toda la operación",
+          "s4": "No lo sé"
+        },
+        "inv_impact": {
+          "s1": "Tiempo y trabajo repetido",
+          "s2": "Atención",
+          "s3": "Control de información",
+          "s4": "Costos",
+          "s5": "En evaluación"
+        },
+        "receiveChannel": {
+          "email": "Correo",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "consultoria": "Consultoría y procesos",
+          "sistemas": "Sistemas de gestión",
+          "atendimento": "Atención y CRM",
+          "automacoes": "Automatizaciones e IA",
+          "integracoes": "Integraciones",
+          "orientacao": "No lo sé"
+        },
+        "nextAction": {
+          "reuniao": "Hablar con un especialista",
+          "demonstracao": "Ver una demostración disponible",
+          "orientacao": "Recibir orientación"
+        }
+      },
+      "focus_questions": {
+        "consultoria": "¿Qué proceso necesita orientación primero?",
+        "sistemas": "¿Qué controles necesitas centralizar?",
+        "atendimento": "¿Qué solicitudes o seguimientos se pierden?",
+        "automacoes": "¿Qué tareas repetidas deseas simplificar?",
+        "integracoes": "¿Qué herramientas deben intercambiar datos?",
+        "orientacao": "¿Qué duda tienes antes de elegir?"
+      }
     },
     "systems": {
       "inv_scale": [
@@ -405,7 +1153,82 @@
         "Organización",
         "Atención",
         "Integraciones"
-      ]
+      ],
+      "questions": {
+        "businessType": "Tipo de negocio (opcional)",
+        "teamSize": "Personas en el equipo (opcional)",
+        "challenge": "¿Qué sucede actualmente?",
+        "current": "¿Cómo funciona hoy? (opcional)",
+        "inv_scale": "¿Cuántas personas usarían el sistema?",
+        "inv_impact": "¿Qué debe mejorar?",
+        "inv_people": "¿Quién utilizaría la solución?",
+        "inv_process": "¿Cómo se registra y consulta la información?",
+        "inv_limits": "¿Sistema actual, migración o reglas? (opcional)",
+        "inv_detail": "¿Qué permitiría hacer un sistema ideal? (opcional)",
+        "goal": "¿Qué te gustaría cambiar?",
+        "name": "Nombre",
+        "email": "Correo",
+        "phone": "WhatsApp o teléfono",
+        "receiveChannel": "Canal preferido",
+        "interest": "¿Qué deseas mejorar o explorar?",
+        "nextAction": "¿Cómo prefieres continuar?"
+      },
+      "choices": {
+        "businessType": {
+          "clinica": "Clínica",
+          "comercio": "Comercio",
+          "servicos": "Servicios",
+          "escritorio": "Oficina",
+          "industria": "Industria",
+          "outro": "Otro"
+        },
+        "teamSize": {
+          "solo": "Solo yo",
+          "2-5": "2 a 5",
+          "6-20": "6 a 20",
+          "21-50": "21 a 50",
+          "51+": "Más de 50"
+        },
+        "inv_scale": {
+          "s1": "Solo yo",
+          "s2": "2 a 5",
+          "s3": "6 a 20",
+          "s4": "Más de 20",
+          "s5": "No lo sé"
+        },
+        "inv_impact": {
+          "s1": "Agendas",
+          "s2": "Informes",
+          "s3": "Organización",
+          "s4": "Atención",
+          "s5": "Integraciones"
+        },
+        "receiveChannel": {
+          "email": "Correo",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "gestao": "Gestión y control",
+          "atendimento": "Atención y CRM",
+          "agenda": "Citas",
+          "financeiro": "Finanzas e informes",
+          "integracoes": "Integraciones",
+          "orientacao": "Necesito orientación"
+        },
+        "nextAction": {
+          "demonstracao": "Conocer una demostración",
+          "reuniao": "Conversar sobre operaciones",
+          "opcoes": "Explorar sistemas"
+        }
+      },
+      "focus_questions": {
+        "gestao": "¿Qué información debería estar accesible?",
+        "atendimento": "¿Cómo se distribuyen y siguen las solicitudes?",
+        "agenda": "¿Cómo se gestionan cancelaciones y cambios?",
+        "financeiro": "¿Qué informes necesitas?",
+        "integracoes": "¿Qué datos deben intercambiarse?",
+        "orientacao": "¿Qué decisión necesita mejores datos?"
+      }
     },
     "automations": {
       "inv_scale": [
@@ -421,7 +1244,89 @@
         "Evitar errores",
         "Integrar información",
         "Escalar atención"
-      ]
+      ],
+      "questions": {
+        "businessType": "Tipo de negocio (opcional)",
+        "teamSize": "Personas en el equipo (opcional)",
+        "challenge": "¿Qué sucede actualmente?",
+        "current": "¿Cómo funciona hoy? (opcional)",
+        "frequency": "Frecuencia (opcional)",
+        "inv_scale": "¿Con qué frecuencia ocurre?",
+        "inv_impact": "¿Qué beneficio importa más?",
+        "inv_people": "¿Quién inicia el proceso y recibe el resultado?",
+        "inv_process": "Describe los pasos de inicio a fin.",
+        "inv_limits": "¿Entradas, salidas y excepciones? (opcional)",
+        "inv_detail": "¿Qué aplicaciones o canales participan? (opcional)",
+        "goal": "¿Qué te gustaría cambiar?",
+        "name": "Nombre",
+        "email": "Correo",
+        "phone": "WhatsApp o teléfono",
+        "receiveChannel": "Canal preferido",
+        "interest": "¿Qué deseas mejorar o explorar?",
+        "nextAction": "¿Cómo prefieres continuar?"
+      },
+      "choices": {
+        "businessType": {
+          "clinica": "Clínica",
+          "comercio": "Comercio",
+          "servicos": "Servicios",
+          "escritorio": "Oficina",
+          "industria": "Industria",
+          "outro": "Otro"
+        },
+        "teamSize": {
+          "solo": "Solo yo",
+          "2-5": "2 a 5",
+          "6-20": "6 a 20",
+          "21-50": "21 a 50",
+          "51+": "Más de 50"
+        },
+        "frequency": {
+          "multiplas-dia": "Varias veces al día",
+          "diaria": "Diariamente",
+          "semanal": "Semanalmente",
+          "esporadica": "Ocasionalmente"
+        },
+        "inv_scale": {
+          "s1": "Varias veces al día",
+          "s2": "Diariamente",
+          "s3": "Semanalmente",
+          "s4": "Ocasionalmente",
+          "s5": "No lo sé"
+        },
+        "inv_impact": {
+          "s1": "Reducir tareas",
+          "s2": "Responder rápido",
+          "s3": "Evitar errores",
+          "s4": "Integrar información",
+          "s5": "Escalar atención"
+        },
+        "receiveChannel": {
+          "email": "Correo",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "atendimento": "Atención y consultas",
+          "agendamento": "Citas y confirmaciones",
+          "processos": "Rutinas manuales",
+          "integracoes": "Integraciones",
+          "ia": "Conversaciones con IA",
+          "orientacao": "No lo sé"
+        },
+        "nextAction": {
+          "demonstracao": "Probar una simulación disponible",
+          "reuniao": "Evaluar con un especialista",
+          "orientacao": "Conocer opciones"
+        }
+      },
+      "focus_questions": {
+        "atendimento": "¿Qué preguntas se repiten?",
+        "agendamento": "¿Cómo se gestionan las reservas?",
+        "processos": "¿Qué tarea repetida consume tiempo?",
+        "integracoes": "¿Qué sistemas deben intercambiar datos?",
+        "ia": "¿Dónde puede ayudar la IA y cuándo interviene una persona?",
+        "orientacao": "¿Qué actividad conviene entender primero?"
+      }
     },
     "products": {
       "inv_scale": [
@@ -435,7 +1340,59 @@
         "Aplicación",
         "Organización",
         "Conocer opciones"
-      ]
+      ],
+      "questions": {
+        "challenge": "¿Qué sucede actualmente?",
+        "current": "¿Cómo funciona hoy? (opcional)",
+        "inv_scale": "¿En qué momento estás?",
+        "inv_impact": "¿Qué apoyo buscas?",
+        "inv_people": "¿Para quién es el producto? (opcional)",
+        "inv_process": "¿Qué deseas aprender o realizar?",
+        "inv_limits": "¿Usas algo parecido? (opcional)",
+        "inv_detail": "¿Dudas antes de elegir? (opcional)",
+        "goal": "¿Qué te gustaría cambiar?",
+        "name": "Nombre",
+        "email": "Correo",
+        "phone": "WhatsApp o teléfono",
+        "receiveChannel": "Canal preferido",
+        "interest": "¿Qué deseas mejorar o explorar?",
+        "nextAction": "¿Cómo prefieres continuar?"
+      },
+      "choices": {
+        "inv_scale": {
+          "s1": "Empezando",
+          "s2": "Uso herramientas",
+          "s3": "Necesidad puntual",
+          "s4": "Explorando"
+        },
+        "inv_impact": {
+          "s1": "Orientación",
+          "s2": "Aplicación",
+          "s3": "Organización",
+          "s4": "Conocer opciones"
+        },
+        "receiveChannel": {
+          "email": "Correo",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "mapa": "Método MAPA",
+          "upexnote": "UpexNote",
+          "outro": "Otro producto",
+          "orientacao": "Ayúdame a elegir"
+        },
+        "nextAction": {
+          "catalogo": "Explorar productos",
+          "conversa": "Preguntar antes de comprar",
+          "experiencia": "Conocer experiencias disponibles"
+        }
+      },
+      "focus_questions": {
+        "mapa": "¿Qué deseas aprender con el Método MAPA?",
+        "upexnote": "¿Cómo usarías UpexNote?",
+        "outro": "¿Qué resultado buscas en un producto digital?",
+        "orientacao": "¿Qué duda necesitas resolver?"
+      }
     },
     "partners": {
       "inv_scale": [
@@ -450,7 +1407,61 @@
         "Integración técnica",
         "Proyecto conjunto",
         "Por definir"
-      ]
+      ],
+      "questions": {
+        "company": "Empresa o proyecto (opcional)",
+        "challenge": "¿Qué sucede actualmente?",
+        "current": "¿Cómo funciona hoy? (opcional)",
+        "inv_scale": "¿En qué etapa está la propuesta?",
+        "inv_impact": "¿Qué formato encaja?",
+        "inv_people": "¿Cuál sería tu contribución?",
+        "inv_process": "¿Cómo imaginas que funcionaría la colaboración?",
+        "inv_limits": "¿Condiciones o materiales? (opcional)",
+        "inv_detail": "¿Qué esperas y qué ofrecerías? (opcional)",
+        "goal": "¿Qué te gustaría cambiar?",
+        "name": "Nombre",
+        "email": "Correo",
+        "phone": "WhatsApp o teléfono",
+        "receiveChannel": "Canal preferido",
+        "interest": "¿Qué deseas mejorar o explorar?",
+        "nextAction": "¿Cómo prefieres continuar?"
+      },
+      "choices": {
+        "inv_scale": {
+          "s1": "Idea inicial",
+          "s2": "Propuesta estructurada",
+          "s3": "Producto o público existente",
+          "s4": "Busco expansión"
+        },
+        "inv_impact": {
+          "s1": "Coproducción",
+          "s2": "Distribución",
+          "s3": "Integración técnica",
+          "s4": "Proyecto conjunto",
+          "s5": "Por definir"
+        },
+        "receiveChannel": {
+          "email": "Correo",
+          "whatsapp": "WhatsApp"
+        },
+        "interest": {
+          "coproducao": "Coproducción",
+          "comercial": "Alianza comercial",
+          "tecnica": "Colaboración técnica",
+          "outra": "Otra"
+        },
+        "nextAction": {
+          "conversa": "Hablar de la alianza",
+          "proposta": "Presentar la idea",
+          "avaliacao": "Evaluar posibilidades"
+        }
+      },
+      "focus_questions": {
+        "coproducao": "¿Qué producto o contenido coproducirías?",
+        "comercial": "¿Cómo funcionaría la alianza comercial?",
+        "tecnica": "¿Qué capacidad técnica aportarías?",
+        "outra": "¿Qué otra colaboración imaginas?"
+      }
     },
     "main_labels": {
       "need": "¿Qué quieres mejorar primero?",

@@ -32,8 +32,8 @@ class TemplateContract(unittest.TestCase):
  def test_questionnaire_answers_are_in_fixed_order(self):
   answers=_answers_for_pdf(ANS,"pt-br")
   labels=[x[0] for x in answers]
-  self.assertEqual(labels[0],"Área de interesse")
-  self.assertIn("Aprofundamento do seu interesse",labels)
+  self.assertEqual(labels[0],"O que gostaria de melhorar ou explorar?")
+  self.assertIn("Como são feitos confirmações, cancelamentos e remarcações?",labels)
   self.assertTrue(any("Cinco agendas" in value for label,value in answers))
  def test_whatsapp_cta_is_official_and_product_is_direct(self):
   label,url=diagnostic_cta("systems","pt-br","DX-550E8400",ANS)
@@ -59,8 +59,8 @@ class TemplateContract(unittest.TestCase):
  def test_specialized_select_codes_are_readable(self):
   data={**ANS,"investigation":{**ANS["investigation"],"inv_scale":"s2","inv_impact":"s1"}}
   fields=_answers_for_pdf(data,"pt-br","systems")
-  self.assertTrue(any(label=="Alcance do processo" and value=="2 a 5 pessoas" for label,value in fields))
-  self.assertTrue(any(label=="Impacto prioritário" and value=="Agendas e compromissos" for label,value in fields))
+  self.assertTrue(any(label=="Quantas pessoas utilizariam ou consultariam o sistema?" and value=="2 a 5 pessoas" for label,value in fields))
+  self.assertTrue(any(label=="O que mais precisa melhorar?" and value=="Agendas e compromissos" for label,value in fields))
  def test_partners_cta_is_specific(self):
   label,url=diagnostic_cta("partners","pt-br","DX-550E8400",{})
   self.assertEqual(label,"Conversar sobre parceria")

@@ -86,3 +86,18 @@ As afirmações anteriores são o histórico da fase de preparação. A execuç�
 - QA no container Linux: 36 combinações (6 frentes × 3 idiomas × dois comprimentos de e-mail), 82 testes de regressão. PDF sintético renderizado em duas páginas e conferido por extração de texto e imagem: copyright e destinatário presentes, código DX ausente do texto e CTA clicável preservado.
 - Publicação sobre a imagem R6 vigente com rollback Swarm e backup das fontes, sem troca do serviço ou alterações no Desk: `easypanel/ai-hub/upexflow-intelligence:hub07-footer-personal-20261213-r7`. Intelligence, Hub e n8n 1/1; healthz e readyz 200.
 - PDFs anteriormente emitidos permanecem inalterados. O template R4 vale para novos diagnósticos.
+
+## PDF R5 — relatório completo, IA consultiva, respostas reais e encaminhamento (13/12/2026)
+
+**Causa corrigida.** O sistema capturava o objeto `investigation` com até sete respostas adicionais, mas o antigo `analyze()` descartava silenciosamente todos os objetos aninhados antes de chamar o Gemini. Assim, a IA recebia apenas as respostas superficiais, apesar de o PostgreSQL ter o questionário completo.
+
+**Solução:**
+- `diagnostics_options.json` agora incorpora os rótulos originais das perguntas e todas as opções/foco dinâmico das cinco frentes, extraídas dos 15 formulários reais renderizados em PT-BR, EN e ES, sem inventar questões.
+- Para a Main, utiliza as traduções já extraídas do HTML real. O gerador enumera todas as perguntas respondidas, incluindo os detalhes de investigação, o caminho selecionado e o canal preferido. Não imprime campos técnicos, honeypot ou dados de consentimento como respostas de negócio. Os contatos permanecem no cabeçalho personalizado.
+- A IA recebe apenas pares `{pergunta,resposta}` com as respostas completas e sem nome, e-mail, telefone, ID, UTM ou consentimentos. Redação básica de e-mail/telefone identificados em texto livre. O texto do visitante é tratado como entrada não confiável, e nenhuma instrução dele é seguida.
+- O esquema de análise inclui `indicacao` (recomendação específica e justificada) e `plano_inicial` (etapas concretas), além de observações declaradas, hipóteses, oportunidades, perguntas de validação e próximo passo. Prompt consultivo ampliado para análise contextual, sem promessa de solução definitiva e sem IA aplicada indiscriminadamente. O LLM **não** escolhe diagramação, CTA ou estrutura.
+- Ordem de leitura: (1) questionário completo, (2) análise, recomendação e plano inicial, (3) convite consultivo para aprofundar o perfil/necessidades antes de desenhar solução, WhatsApp institucional e solicitação de horário pelo **mesmo canal**. Agenda online não foi inventada ou habilitada.
+- Template mantém identidade grafite/dourado/creme, personalização, copyright e e-mail do destinatário. O número de páginas é variável conforme conteúdo. Quebras condicionais evitaram folhas esparsas e perguntas órfãs.
+- Ensaios: quiz de Sistemas com **15 perguntas e respostas** reconstituídas na ordem original, incluindo prompt condicionado por interesse; PDF fictício validado em **3 páginas**, links clicáveis de conversa e pedido de horário, sem número de protocolo visível. Testes Linux: **97/97**. Ensaio Gemini REAL com dados fictícios, sem persistência: síntese 479 caracteres, indicação 554 caracteres, três passos.
+- Produção publicada com preservação da R7 e rollback: `easypanel/ai-hub/upexflow-intelligence:hub07-full-diagnostic-20261213-r8`. Intelligence/Hub/n8n 1/1; healthz, readyz e resumo dos diagnósticos 200; Gemini configurado. Desk, WhatsApp, campanhas e banco existentes preservados.
+- PDFs anteriores **não são recalculados** sem nova solicitação. A nova versão é aplicada a análises geradas após a implantação.
