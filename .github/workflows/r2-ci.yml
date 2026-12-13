@@ -21,10 +21,10 @@ jobs:
         run: node --check dashboard/trade.js && node --check dashboard/app.js && node --check dashboard/campaign-lab.js && node --check dashboard/workspace.js && node --check dashboard/creative-library.js && node --check dashboard/experiment-journal.js && node --check dashboard/ai-agent.js
       - name: Install isolated browser
         run: python -m playwright install --with-deps chromium
-      - name: Responsive visual smoke (synthetic data)
-        run: python tests/visual_smoke.py
       - name: Portfolio/product responsive smoke (no external data)
         run: python tests/portfolio_smoke.py
+      - name: Responsive visual smoke (synthetic data)
+        run: python tests/visual_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
