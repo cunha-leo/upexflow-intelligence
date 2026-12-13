@@ -56,11 +56,16 @@ def seed(product):
     return rows
 def load(product,root):
     rows={r["id"]:r for r in seed(product)}
+    other_products={s.campaign_id for s in SCOPES.values()
+                    if s.account_id==product["account_id"] and s.product_key!=product["product_key"]}
     try:
         d=json.loads(path_for(product,root).read_text(encoding="utf-8"))
         if d["account_id"]!=product["account_id"]:raise ValueError("scope")
         for r in d["rows"]:
-            if r.get("account_id")==product["account_id"] and r.get("product_key") in (None,product["product_key"]) and ID.fullmatch(str(r.get("id",""))):
+            if (r.get("account_id")==product["account_id"] and
+                r.get("product_key") in (None,product["product_key"]) and
+                r.get("id") not in other_products and
+                ID.fullmatch(str(r.get("id","")))):
                 rows[r["id"]]=r
         return list(rows.values()),d.get("synced_at")
     except (OSError,ValueError,KeyError,TypeError):return list(rows.values()),None
@@ -142,7 +147,11 @@ def aliases_for(ad,campaign_id,product=None):
                 values.extend(parse_qs(urlsplit(url).query).get("utm_campaign",[]))
     return [v for v in values if TAG.fullmatch(v) and v not in ("{{campaign.name}}","{{campaign.id}}")]
 def merge(product,previous,campaigns,ads):
-    account=product["account_id"]; prior={r["id"]:r for r in previous}; grouped={}
+    account=product["account_id"]
+    other_products={s.campaign_id for s in SCOPES.values()
+                    if s.account_id==account and s.product_key!=product["product_key"]}
+    prior={r["id"]:r for r in previous if r["id"] not in other_products}
+    grouped={}
     for a in ads:
         cid=str(a.get("campaign_id","")); aid=str(a.get("id",""))
         if str(a.get("account_id",""))!=account or not ID.fullmatch(cid) or not ID.fullmatch(aid):continue
@@ -150,7 +159,7 @@ def merge(product,previous,campaigns,ads):
     result={k:{**r,"catalog_presence":"not_returned"} for k,r in prior.items()}
     for c in campaigns:
         cid=str(c.get("id",""))
-        if str(c.get("account_id",""))!=account or not ID.fullmatch(cid):continue
+        if str(c.get("account_id",""))!=account or not ID.fullmatch(cid) or cid in other_products:continue
         old=prior.get(cid,{}); current=grouped.get(cid,[])
         # Known PressOpen T01/T03 campaigns use their exact two approved ad IDs;
         # old drafts/paused variants cannot make the product unassigned.
@@ -189,7 +198,7 @@ def merge(product,previous,campaigns,ads):
             catalog_presence="returned",observed_at=utc())
     return sorted(result.values(),key=lambda r:(r.get("start",""),r["id"]),reverse=True)
 def discover(product,root,force=False,fetch=urlopen,token=None):
-    key=(str(root),product["account_id"])
+    key=(str(root),product["account_id"],product["product_key"])
     with LOCK:
         cache=STATE.get(key)
         if cache and time.monotonic()<cache[0] and not force:return cache[1]
