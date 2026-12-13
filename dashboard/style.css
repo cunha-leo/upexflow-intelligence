@@ -344,6 +344,19 @@ select,input,.scope-controls select,.scope-controls input,.table-toolbar input{b
   #conversion .commerce-metrics{grid-template-columns:1fr}
 }
 
+/* HUB07: new internal diagnostics module, keeping existing dashboard identity. */
+#scope-panel[hidden],.top-controls[hidden],#copilot-launch[hidden]{display:none!important}
+.diagnostics-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:16px 18px;margin-bottom:18px}
+.diagnostics-toolbar label{display:flex;align-items:center;gap:10px;color:var(--paper);font-size:12px}
+.diagnostics-toolbar select{background:#181c18;border:1px solid var(--line);color:var(--ink);font:inherit;padding:9px 10px;border-radius:5px}
+.diagnostics-toolbar #diagnostics-state{color:var(--muted);font-size:12px;line-height:1.45}
+.diagnostics-records{padding:18px;margin-top:18px}
+.diagnostics-records .table-scroll{max-width:100%;overflow:auto}
+.diagnostics-records .data-table{min-width:710px}
+.diagnostics-records .data-table td{overflow-wrap:anywhere}
+#diagnostics .metric-card .metric-number{font-variant-numeric:tabular-nums}
+#diagnostics .section-head{gap:18px}
+@media(max-width:700px){.diagnostics-toolbar{align-items:stretch;flex-direction:column}.diagnostics-toolbar label{justify-content:space-between}.diagnostics-records{padding:12px}}
 /* Distinct operational diagnostics — outside exact campaign scope. */
 .outside-measurement{padding:16px 18px;margin:15px 0 18px;line-height:1.5}
 .outside-measurement .subheader{margin-bottom:10px}

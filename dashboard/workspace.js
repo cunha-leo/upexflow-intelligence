@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
-const names={overview:"Visão geral",campaigns:"Campanhas e anúncios","campaign-lab":"Campaign Lab",creatives:"Creative Intelligence",landings:"Landing & jornada",conversion:"Radar de conversão",commerce:"Checkout & vendas",method:"Leitura estratégica",journal:"Diário de experimentos",agent:"Marketing Agent"};
+const names={overview:"Visão geral",campaigns:"Campanhas e anúncios","campaign-lab":"Campaign Lab",creatives:"Creative Intelligence",landings:"Landing & jornada",conversion:"Radar de conversão",commerce:"Checkout & vendas",method:"Leitura estratégica",journal:"Diário de experimentos",agent:"Marketing Agent",diagnostics:"Diagnósticos"};
 let active="overview",chartId=null,opener=null,productContext=null,productKey=null;
 const productScopeKey=s=>JSON.stringify([s.campaign,s.analytics_since,s.analytics_days]);
 const chartNames={"daily-chart":"Evolução das impressões","acquisition-funnel":"Funil de aquisição","landing-funnel":"Profundidade da jornada","lab-visuals":"Comparativo de campanhas","lab-cross-chart":"Cruzamento por segmento",impressions:"Impressões",ctr:"CTR do link",cpc:"CPC do link",cpm:"CPM",spend:"Investimento",reach:"Alcance"};
@@ -35,6 +35,13 @@ function route(){
  const changed=active!==next;active=next;
  if(changed){chartId=null;if($("copilot-mode").value==="chart")$("copilot-mode").value="page";}
  document.querySelectorAll("[data-module]").forEach(e=>{e.hidden=e.dataset.module!==active});
+ const diagnosticsActive=active==="diagnostics";
+ $("scope-panel").hidden=diagnosticsActive;
+ document.querySelector(".top-controls").hidden=diagnosticsActive;
+ $("workspace-scope-label").textContent=diagnosticsActive?"UPEXFLOW":"MAPA";
+ $("intelligence-scope-footer").textContent=diagnosticsActive?"Diagnósticos":"MAPA Marketing";
+ if(diagnosticsActive){panel.hidden=true;launch.setAttribute("aria-expanded","false");}
+ launch.hidden=diagnosticsActive;
  document.querySelectorAll(".side-nav a").forEach(a=>{const current=a.hash==="#"+active;a.classList.toggle("active",current);if(current)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
  $("workspace-crumb").textContent=names[active];document.title=names[active]+" · UpexFlow Intelligence";
  if(changed)window.scrollTo({top:0,behavior:"instant"});
