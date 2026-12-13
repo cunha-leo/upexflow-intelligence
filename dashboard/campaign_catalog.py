@@ -152,6 +152,11 @@ def merge(product,previous,campaigns,ads):
         cid=str(c.get("id",""))
         if str(c.get("account_id",""))!=account or not ID.fullmatch(cid):continue
         old=prior.get(cid,{}); current=grouped.get(cid,[])
+        # Known PressOpen T01/T03 campaigns use their exact two approved ad IDs;
+        # old drafts/paused variants cannot make the product unassigned.
+        scoped_ads=next((set(s.ad_ids) for s in SCOPES.values() if s.campaign_id==cid and s.product_key==product["product_key"]),None)
+        if scoped_ads and product["product_key"]=="travessas-que-encantam":
+            current=[a for a in current if str(a.get("id")) in scoped_ads]
         links=[u for a in current for u in destinations(a.get("creative") or {})]
         # Both MAPA landings share one Meta account and product selector, but
         # they have different Hotmart IDs and xcod namespaces. Never blend them.
