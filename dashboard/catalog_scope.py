@@ -12,6 +12,16 @@ def report(portfolio,account,product_key,campaign_id,days,root):
     ids=[a["id"] for a in row["ads"]]
     aliases=row["aliases"]
     result={"portfolio_id":portfolio,"account_id":account,"product_key":product_key,"campaign":campaign_id,"meta":None,"analytics":None,"arrivals":None,"errors":[]}
+    if product_key=="travessas-que-encantam":
+        # PressOpen shares the advertising account/pixel with Trade, never its DB.
+        from pressopen_t03 import CAMPAIGNS as PRESSOPEN_CAMPAIGNS, report as pressopen_report
+        selected=next((k for k,v in PRESSOPEN_CAMPAIGNS.items() if v["id"]==campaign_id),None)
+        if selected is None:raise ValueError("Unknown PressOpen campaign")
+        try:result["meta"]=catalog_report(product,row)
+        except Exception:result["errors"].append("Meta indisponível")
+        try:result["pressopen"]=pressopen_report(selected)
+        except Exception:result["errors"].append("PressOpen Analytics indisponível")
+        return result
     if not ids:
         result["errors"].append("Campanha sem anúncios verificados")
         return result

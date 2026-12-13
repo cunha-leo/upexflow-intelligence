@@ -25,6 +25,10 @@ SCOPES = MappingProxyType({
     "mapa_criterio_t04_202612": CampaignScope(UPEXFLOW, "1778865116534003", "mapa", 9097865, "mapa_criterio_t04_202612", "120253025750210503", ("120253025799700503", "120253025774020503"), "ma"),
     "mapa_criterio_t05_br_202612": CampaignScope(UPEXFLOW, "1778865116534003", "mapa", 9097865, "mapa_criterio_t05_br_202612", "120253102636340503", ("120253103353010503", "120253103343250503"), "ma"),
     "mapa_criterio_t05_latam_202612": CampaignScope(UPEXFLOW, "1778865116534003", "mapa", 9205660, "mapa_criterio_t05_latam_202612", "120253102958080503", ("120253103368230503", "120253103375560503"), "ml"),
+    # PressOpen is an advertising identity/pixel shared within Leonardo's portfolio,
+    # not a product. Campaigns remain owned by their respective Hotmart product.
+    "pressopen_travessas_t01": CampaignScope(LEONARDO, "1664444068796205", "travessas-que-encantam", 9229361, "pressopen_travessas_t01", "120252955674340548", ("120252955737470548", "120252955737530548"), "pt"),
+    "pressopen_travessas_t03": CampaignScope(LEONARDO, "1664444068796205", "travessas-que-encantam", 9229361, "pressopen_travessas_t03", "120252974321800548", ("120252974380270548", "120252974380260548"), "pt"),
     "ads202": CampaignScope(LEONARDO, "1664444068796205", "trade-em-numeros", 4083679, "ads202", "120252891242400548", ("120252891242410548",), "tn"),
 })
 

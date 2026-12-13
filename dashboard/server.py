@@ -357,12 +357,21 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(200,b'{"status":"ready"}',"application/json")
             except Exception:
                 return self.reply(503,b'{"status":"not_ready"}',"application/json")
+        if url.path == "/api/portfolio-products":
+            from campaign_catalog import portfolio_products
+            q=parse_qs(url.query)
+            try:
+                result=portfolio_products(q.get("portfolio",[""])[0])
+            except ValueError:
+                return self.reply(400,b'{"error":"invalid_portfolio"}',"application/json")
+            return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
         if url.path == "/api/catalog":
             from campaign_catalog import PRODUCTS, discover
             q=parse_qs(url.query)
             portfolio=q.get("portfolio",[""])[0]
-            product=next((p for p in PRODUCTS if p["portfolio_id"]==portfolio),None)
-            if not product:return self.reply(400,b'{"error":"invalid_portfolio"}',"application/json")
+            product_key=q.get("product",[""])[0]
+            product=next((p for p in PRODUCTS if p["portfolio_id"]==portfolio and p["product_key"]==product_key),None)
+            if not product:return self.reply(400,b'{"error":"invalid_portfolio_or_product"}',"application/json")
             result=discover(product,DATA/"campaign-catalog")
             return self.reply(200,json.dumps(result,ensure_ascii=False).encode("utf-8"),"application/json; charset=utf-8")
         if url.path == "/api/catalog-scope":
@@ -523,7 +532,7 @@ class Server(BaseHTTPRequestHandler):
                 return self.reply(503,b'{"error":"Relatorio temporariamente indisponivel"}',"application/json")
         if url.path == "/favicon.ico":
             return self.reply(204,b"","image/x-icon")
-        files={"/trade.html":"trade.html","/trade.js":"trade.js","/":"index.html","/app.js":"app.js","/style.css":"style.css","/campaign-lab.js":"campaign-lab.js","/workspace.js":"workspace.js","/creative-library.js":"creative-library.js","/experiment-journal.js":"experiment-journal.js","/ai-agent.js":"ai-agent.js"}
+        files={"/portfolio.html":"trade.html","/trade.html":"trade.html","/trade.js":"trade.js","/":"index.html","/app.js":"app.js","/style.css":"style.css","/campaign-lab.js":"campaign-lab.js","/workspace.js":"workspace.js","/creative-library.js":"creative-library.js","/experiment-journal.js":"experiment-journal.js","/ai-agent.js":"ai-agent.js"}
         f=files.get(url.path)
         if not f: return self.reply(404,b"Not found","text/plain")
         path=HERE / f
