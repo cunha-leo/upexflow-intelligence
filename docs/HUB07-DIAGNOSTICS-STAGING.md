@@ -66,4 +66,3 @@ As afirmações anteriores são o histórico da fase de preparação. A execuç�
 - Produção: imagem `easypanel/ai-hub/upexflow-intelligence:hub07-pdf-v2-20261213` derivada da imagem R4 realmente vigente, preservando funcionalidades das campanhas. Serviços Intelligence/Hub/n8n 1/1, healthz/readyz HTTP 200. Código-fonte do Desk intacto.
 - PDFs anteriores **não são substituídos automaticamente**. O reenvio manual da versão nova sobre um registro antigo foi bloqueado pela política de segurança do Desktop Commander e não foi realizado. A nova diagramação passa a valer para novos diagnósticos.
 - Observação: itens anteriores desta documentação descrevem o estado histórico de preparação. A conexão nativa com o Desk foi concluída e registrada separadamente em `HUB07-DESK-NATIVE-INTEGRATION.md`.
-
