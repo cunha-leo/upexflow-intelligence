@@ -76,3 +76,13 @@ As afirmações anteriores são o histórico da fase de preparação. A execuç�
 - Compatibilidade: 18 combinações de frentes e idiomas, 8 testes específicos de PDF e 73 testes Linux. Todas as verificações aprovadas.
 - Publicação feita sobre a imagem R5 então vigente (PressOpen Visual), não sobre uma imagem antiga. Nova imagem: easypanel/ai-hub/upexflow-intelligence:hub07-personal-cta-20261213-r6. Serviços Intelligence, Hub e n8n 1/1, healthz e readyz HTTP 200. Fontes e banco do Desk intactos.
 - A mudança vale apenas para novos PDFs; anexos já enviados não foram alterados.
+
+## PDF R4 — rodapé personalizado para destinatário (13/12/2026)
+
+- Removido o identificador técnico DX do conteúdo visível do PDF, inclusive o rodapé. O registro interno permanece no PostgreSQL e na fila de integrações, sem ficar exposto no relatório do cliente.
+- Rodapé em PT-BR: `© UpexFlow. Todos os direitos reservados.` e `Documento personalizado e destinado exclusivamente a: <e-mail do destinatário>`, com número da página discreto à direita.
+- Equivalentes institucionais em inglês e espanhol. O e-mail é extraído do contato autenticado no processo de geração, nunca do texto que a IA produzir.
+- E-mails excepcionalmente extensos são reduzidos somente no rodapé quando necessário; a identificação completa continua no cabeçalho. A mensagem do rodapé atribui o documento ao destinatário, mas não equivale a DRM, assinatura digital ou garantia antifraude.
+- QA no container Linux: 36 combinações (6 frentes × 3 idiomas × dois comprimentos de e-mail), 82 testes de regressão. PDF sintético renderizado em duas páginas e conferido por extração de texto e imagem: copyright e destinatário presentes, código DX ausente do texto e CTA clicável preservado.
+- Publicação sobre a imagem R6 vigente com rollback Swarm e backup das fontes, sem troca do serviço ou alterações no Desk: `easypanel/ai-hub/upexflow-intelligence:hub07-footer-personal-20261213-r7`. Intelligence, Hub e n8n 1/1; healthz e readyz 200.
+- PDFs anteriormente emitidos permanecem inalterados. O template R4 vale para novos diagnósticos.

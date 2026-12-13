@@ -152,7 +152,7 @@ I18N={
  "disclaimer":"Documento preliminar gerado a partir das respostas fornecidas, com apoio de inteligência artificial. Hipóteses, oportunidades e orientações exigem confirmação humana. Não é auditoria técnica nem proposta comercial definitiva.",
  "not_provided":"Nenhuma resposta complementar registrada.",
  "wa_text":"Olá, UpexFlow! Recebi meu diagnóstico inicial de {front} e quero conversar sobre os próximos passos.",
- "email":"E-mail","phone":"Telefone / WhatsApp","protocol":"Controle interno","source":"FONTE: RESPOSTAS DO FORMULÁRIO","footer":"UpexFlow  |  Diagnóstico inicial e relacionamento"},
+ "email":"E-mail","phone":"Telefone / WhatsApp","protocol":"Controle interno","source":"FONTE: RESPOSTAS DO FORMULÁRIO","footer":"© UpexFlow. Todos os direitos reservados.","recipient":"Documento personalizado e destinado exclusivamente a:","recipient_default":"solicitante do diagnóstico"},
  "en":{
  "eyebrow":"INTELLIGENCE FOR YOUR CONTEXT","main_title":"Your initial assessment","subtitle":"A personalized view of the needs you shared.",
  "for":"Prepared for","front":"Area","reference":"REFERENCE","date":"ISSUED",
@@ -165,7 +165,7 @@ I18N={
  "disclaimer":"Preliminary assessment based on self-reported answers, supported by AI. Hypotheses and recommendations require human validation. This is not a technical audit or definitive proposal.",
  "not_provided":"No additional details provided.",
  "wa_text":"Hello, UpexFlow! I received my initial assessment for {front} and would like to discuss next steps.",
- "email":"Email","phone":"Phone / WhatsApp","protocol":"Internal record","source":"SOURCE: QUESTIONNAIRE ANSWERS","footer":"UpexFlow  |  Initial assessment and relationship"},
+ "email":"Email","phone":"Phone / WhatsApp","protocol":"Internal record","source":"SOURCE: QUESTIONNAIRE ANSWERS","footer":"© UpexFlow. All rights reserved.","recipient":"Personalized document intended exclusively for:","recipient_default":"assessment requester"},
  "es":{
  "eyebrow":"INTELIGENCIA PARA TU CONTEXTO","main_title":"Tu diagnóstico inicial","subtitle":"Una lectura personalizada de las necesidades que compartiste.",
  "for":"Preparado para","front":"Área","reference":"REFERENCIA","date":"EMISIÓN",
@@ -178,7 +178,7 @@ I18N={
  "disclaimer":"Documento preliminar basado en las respuestas proporcionadas, con apoyo de IA. Hipótesis y recomendaciones requieren validación humana. No es una auditoría técnica ni propuesta definitiva.",
  "not_provided":"No se proporcionaron detalles adicionales.",
  "wa_text":"Hola, UpexFlow. Recibí mi diagnóstico inicial de {front} y quiero hablar de los siguientes pasos.",
- "email":"Correo","phone":"Teléfono / WhatsApp","protocol":"Control interno","source":"FUENTE: RESPUESTAS DEL FORMULARIO","footer":"UpexFlow  |  Diagnóstico inicial y relación"}
+ "email":"Correo","phone":"Teléfono / WhatsApp","protocol":"Control interno","source":"FUENTE: RESPUESTAS DEL FORMULARIO","footer":"© UpexFlow. Todos los derechos reservados.","recipient":"Documento personalizado destinado exclusivamente a:","recipient_default":"solicitante del diagnóstico"}
 }
 _INV_OPTIONS=json.loads((__import__("pathlib").Path(__file__).with_name("diagnostics_options.json")).read_text(encoding="utf-8"))
 
@@ -336,10 +336,30 @@ def build_pdf(identifier,front,locale,diagnosis,*,answers=None,contact_name=None
         canvas.setFont(bold,8.5);canvas.setFillColor(WHITE)
         canvas.drawString(21*mm,h-8*mm,"UpexFlow")
         canvas.setStrokeColor(GOLD);canvas.setLineWidth(.6)
-        canvas.line(21*mm,18*mm,w-21*mm,18*mm)
-        canvas.setFillColor(SLATE);canvas.setFont(font,7)
-        canvas.drawString(21*mm,13*mm,t["footer"])
-        canvas.drawRightString(w-21*mm,13*mm,f"{t['protocol']}: {reference}   ·   {doc.page}")
+        canvas.line(21*mm,21*mm,w-21*mm,21*mm)
+        canvas.setFillColor(SLATE)
+        canvas.setFont(font,7.1)
+        canvas.drawString(21*mm,16*mm,t["footer"])
+        canvas.drawRightString(w-21*mm,16*mm,str(doc.page))
+
+        # Person-bound statement (visual attribution, not DRM or an authenticity guarantee).
+        # The full email remains in the personalized header; handle unusually long emails
+        # without clipping or spilling outside the footer on any of the three locales.
+        who=customer_email or customer_name or t["recipient_default"]
+        prefix=t["recipient"]+" "
+        available=content_width
+        size=7.1
+        statement=prefix+who
+        if pdfmetrics.stringWidth(statement,font,size)>available:
+            size=6.1
+        if pdfmetrics.stringWidth(statement,font,size)>available:
+            # Only the footer gets abbreviated; the top header retains the complete address.
+            candidate=who
+            while candidate and pdfmetrics.stringWidth(prefix+candidate+"…",font,size)>available:
+                candidate=candidate[:-1]
+            statement=prefix+(candidate+"…" if candidate else t["recipient_default"])
+        canvas.setFont(font,size)
+        canvas.drawString(21*mm,11.5*mm,statement)
         canvas.restoreState()
     story.extend([Hero(),Spacer(1,13),par(t["main_title"],"heading"),par(t["subtitle"],"small")])
     def meta_cell(label,value):

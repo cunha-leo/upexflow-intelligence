@@ -69,6 +69,15 @@ class TemplateContract(unittest.TestCase):
   label,url=diagnostic_cta("services","pt-br","DX-550E8400",{})
   self.assertNotIn("agendar",url.lower())
   self.assertTrue(url.startswith("https://wa.me/"))
+ def test_recipient_footer_localization_and_very_long_email(self):
+  from diagnostics_engine import I18N
+  long_email=("a"*90)+"@"+("example"*12)+".invalid"
+  for locale in ("pt-br","en","es"):
+   self.assertIn("© UpexFlow",I18N[locale]["footer"])
+   self.assertTrue(I18N[locale]["recipient"])
+   pdf=build_pdf(ID,"systems",locale,DIAG,answers=ANS,
+      contact_name="Cliente de Teste",contact_email=long_email)
+   self.assertTrue(pdf.startswith(b"%PDF-"))
  def test_fixed_front_name_registry(self):
   self.assertEqual(len(FRONT_NAMES["pt-br"]),6)
 if __name__=="__main__":unittest.main()
