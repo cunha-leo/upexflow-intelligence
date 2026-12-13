@@ -544,6 +544,50 @@ class Server(BaseHTTPRequestHandler):
         return self.reply(200,path.read_bytes(),typ)
 
     def do_POST(self):
+        # Service-to-service signed bridge: Hub -> Intelligence. No browser
+        # secrets. The SMTP callback is protected by a single-use token.
+        if self.path in (
+                "/api/diagnostics/intake","/api/diagnostics/status",
+                "/api/diagnostics/pdf","/api/diagnostics/receipt",
+                "/api/diagnostics/payload"):
+            try:
+                from diagnostics_runtime import authorized, submit, status as diag_status
+                from diagnostics_runtime import pdf_bytes, acknowledge, delivery_payload
+                if self.headers.get("Content-Type","").split(";")[0].strip().lower()!="application/json":
+                    return self.reply(415,b'{"error":"unsupported_content_type"}',"application/json")
+                length=int(self.headers.get("Content-Length","0"))
+                cap=32000 if self.path=="/api/diagnostics/intake" else 2500
+                if not 1<=length<=cap:
+                    return self.reply(413,b'{"error":"invalid_length"}',"application/json")
+                raw=self.rfile.read(length)
+                if self.path not in ("/api/diagnostics/receipt","/api/diagnostics/payload"):
+                    if not authorized(raw,self.headers.get("x-upex-timestamp"),
+                                      self.headers.get("x-upex-signature")):
+                        return self.reply(403,b'{"error":"unauthorized"}',"application/json")
+                doc=json.loads(raw)
+                if not isinstance(doc,dict):raise ValueError("invalid_json")
+                if self.path=="/api/diagnostics/intake":
+                    result=submit(doc);code=202
+                elif self.path=="/api/diagnostics/status":
+                    result=diag_status(doc.get("id"),doc.get("access_token"));code=200
+                elif self.path=="/api/diagnostics/pdf":
+                    content=pdf_bytes(doc.get("id"),doc.get("access_token"))
+                    return self.reply(200,content,"application/pdf")
+                elif self.path=="/api/diagnostics/receipt":
+                    result=acknowledge(doc);code=200
+                else:
+                    result=delivery_payload(doc);code=200
+                return self.reply(code,json.dumps(result,ensure_ascii=False).encode("utf-8"),
+                                  "application/json; charset=utf-8")
+            except PermissionError:
+                return self.reply(403,b'{"error":"forbidden"}',"application/json")
+            except FileNotFoundError:
+                return self.reply(409,b'{"error":"pdf_pending"}',"application/json")
+            except (ValueError,TypeError,UnicodeError):
+                return self.reply(422,b'{"error":"invalid_diagnostic"}',"application/json")
+            except Exception as exc:
+                print("[diagnostics] api unavailable",type(exc).__name__,flush=True)
+                return self.reply(503,b'{"error":"diagnostics_unavailable"}',"application/json")
         if not request_host_allowed(self):
             return self.reply(403,b'Forbidden','text/plain')
         if not request_origin_allowed(self):
@@ -606,4 +650,6 @@ if __name__ == "__main__":
     httpd=ThreadingHTTPServer((BIND_HOST,PORT),Server)
     print("UpexFlow Intelligence listening on %s:%d"%(BIND_HOST,PORT),flush=True)
     start_collector(DATA)
+    from diagnostics_runtime import start_worker
+    start_worker()
     httpd.serve_forever()

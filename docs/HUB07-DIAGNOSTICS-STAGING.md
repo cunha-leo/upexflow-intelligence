@@ -41,3 +41,16 @@ O PDF declara: “Este é um diagnóstico inicial elaborado a partir das suas re
 
 ## Governança de release
 O ponto de partida desta branch é o checkpoint R10 LATAM; nunca usar versão antiga para reconstruir ou publicar o Intelligence. Não foram modificados campanhas Meta, checkout/Hotmart, Landing Trade, coletor R4, dashboard R10, dados PostgreSQL, Desk ou workflow n8n.
+
+## Delta de implantação — 13/12/2026
+As afirmações anteriores são o histórico da fase de preparação. A execução posterior foi autorizada e realizada nesta sessão.
+
+- Reaproveitado PostgreSQL 17 existente `projects_upexflow_products-db`, dentro do banco lógico já existente `postgres`, novo schema `upex_diagnostics`. Migrações 001–004 aplicadas; três tabelas, permissões distintas para writer/reader, tokens privados e expiração/limpeza programada de registros.
+- Nenhuma outra instância PostgreSQL ou serviço permanente criado. Segredos montados apenas nos serviços autorizados via Docker Swarm Secrets; não versionados.
+- Intelligence atualizado **R10 → HUB07 R2**, serviço `ai-hub_upexflow-intelligence` 1/1, healthz e readyz HTTP 200, painel `#diagnostics`, consulta PostgreSQL confirmada.
+- n8n existente: workflow `fKQnl4ZOrXCbfE9R`, com credencial SMTP Hostinger já utilizada para recuperação MAPA. Entrega PDF privado e confirma o aceite do SMTP na outbox independente.
+- Fluxo fictício via banco: captação → análise simulada → PDF válido → acesso privado, limpeza do registro de ensaio. Fluxo adicional com Gemini e SMTP real: status `pdf_ready`, e-mail `accepted`; não confundir com leitura humana. Site Hub testado enviando o mesmo identificador (idempotência): `POST frentes 202`, `POST status 200`, `POST pdf 200`.
+- Site `upexflow-hub` atualizado 1/1, healthz 200; seis quizzes acessíveis em produção, com autorização específica IA separada de marketing. QA Edge 18 verificações (6 páginas × 3 larguras), sem overflow/erro JS, testes Hub 34/34.
+- Política de Privacidade dos três idiomas atualizada com finalidade de IA, armazenamento, e-mail, retenção e permissões. Fontes EasyPanel sincronizadas com imagem candidata e backup pré-sincronização em `/root/deploy/hub07-diagnostics-20261213`.
+- **PENDENTE REAL:** Desk v1.147.0 atual possui zero registros em `public.webhook_sources`; integração de entrega ao Desk não deve ser declarada concluída. A outbox `desk` fica `pending`, preservando lead e documento no PostgreSQL. Agendamento real e degustação também não têm evento confirmado: não inventar conversões.
+- Retenção, acesso e exclusão deverão ser monitorados; testes reais feitos com dados fictícios e envio ao endereço institucional, não a clientes.

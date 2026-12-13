@@ -1,0 +1,5 @@
+BEGIN;
+ALTER TABLE upex_diagnostics.submissions
+ ADD COLUMN IF NOT EXISTS marketing_consent BOOLEAN NOT NULL DEFAULT FALSE,
+ ADD COLUMN IF NOT EXISTS marketing_consent_at TIMESTAMPTZ;
+COMMIT;
