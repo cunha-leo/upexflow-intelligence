@@ -13,8 +13,21 @@ from meta_insights import API_VERSION
 
 PRODUCTS=(
  dict(portfolio_id=UPEXFLOW,portfolio_name="UpexFlow",account_id="1778865116534003",product_key="mapa",product_name="Método MAPA",prefix="MAPA",hotmart_product_id=9097865,xcod_prefix="ma",host="upexflow.com",path="/mapa/"),
- dict(portfolio_id=LEONARDO,portfolio_name="Leonardo Cunha",account_id="1664444068796205",product_key="trade-em-numeros",product_name="Trade em Números",prefix="TRADE",hotmart_product_id=4083679,xcod_prefix="tn",host="trade.pressopen.digital",path="/"),
+ dict(portfolio_id=LEONARDO,portfolio_name="Leonardo Cunha",account_id="1664444068796205",product_key="trade-em-numeros",product_name="Trade em Números",brand="Trade em Números",prefix="TRADE",hotmart_product_id=4083679,xcod_prefix="tn",host="trade.pressopen.digital",path="/"),
+ # Shared account credentials/PressOpen pixel do not change product ownership.
+ dict(portfolio_id=LEONARDO,portfolio_name="Leonardo Cunha",account_id="1664444068796205",product_key="travessas-que-encantam",product_name="Travessas que Encantam",brand="PressOpen",prefix="TRADE",hotmart_product_id=9229361,xcod_prefix="pt",host="pressopen.digital",path="/travessas/"),
 )
+PORTFOLIO_PIXELS={LEONARDO:dict(name="PressOpen | Pixel",pixel_id="1691842322739274")}
+
+def portfolio_products(portfolio):
+    entries=[p for p in PRODUCTS if p["portfolio_id"]==portfolio]
+    if not entries:raise ValueError("invalid_portfolio")
+    return dict(portfolio_id=portfolio,portfolio_name=entries[0]["portfolio_name"],
+                shared_pixel=PORTFOLIO_PIXELS.get(portfolio),
+                products=[dict(product_key=p["product_key"],product_name=p["product_name"],
+                               brand=p.get("brand",p["portfolio_name"]),account_id=p["account_id"])
+                          for p in entries])
+
 ID=re.compile(r"^[0-9]{10,24}$")
 TAG=re.compile(r"^[A-Za-z0-9_.-]{1,100}$")
 LOCK=RLock()
@@ -22,17 +35,24 @@ TTL=120
 STATE={}
 def utc(): return datetime.now(timezone.utc).isoformat()
 def path_for(product,root):
-    return Path(root)/("catalog-"+product["account_id"]+".json")
+    # Preserve existing MAPA/Trade cache paths; isolated PressOpen catalog shares
+    # the Meta account but never the product-level persisted campaign mapping.
+    suffix=("-"+product["product_key"]) if product["product_key"]=="travessas-que-encantam" else ""
+    return Path(root)/("catalog-"+product["account_id"]+suffix+".json")
 def seed(product):
     from meta_insights import CAMPAIGNS
     rows=[]
     for s in SCOPES.values():
-        if s.account_id!=product["account_id"]:continue
+        if s.account_id!=product["account_id"] or s.product_key!=product["product_key"]:continue
         names=CAMPAIGNS.get(s.campaign_key)
-        market=("latam" if s.hotmart_product_id==9205660 else "br") if s.product_key=="mapa" else "trade"
+        pressopen_names={"pressopen_travessas_t01":"PRESSOPEN | Travessas | T01 | Vendas | Histórico",
+                         "pressopen_travessas_t03":"PRESSOPEN | Travessas | T03 | Tráfego | C+D"}
+        pressopen_ads={"120252955737470548":"A · Emocional","120252955737530548":"B · Prático",
+                       "120252974380270548":"C · Escolha","120252974380260548":"D · Valor"}
+        market=("latam" if s.hotmart_product_id==9205660 else "br") if s.product_key=="mapa" else ("br" if s.product_key=="travessas-que-encantam" else "trade")
         rows.append(dict(id=s.campaign_id,account_id=s.account_id,product_key=s.product_key,market=market,
-            name=(names[3] if names else "ADS202 · Vendas"),status="UNKNOWN",start=(names[2] if names else "2026-12-08"),
-            aliases=[s.campaign_key,s.campaign_id],ads=[dict(id=a,name=(names[1].get(a,a) if names else "C01 · Controle do trade")) for a in s.ad_ids],association="legacy_verified",observed_at=None))
+            name=(pressopen_names.get(s.campaign_key) or (names[3] if names else "ADS202 · Vendas")),status="UNKNOWN",start=(names[2] if names else ("2026-12-13" if s.campaign_key=="pressopen_travessas_t03" else "2026-12-11")),
+            aliases=[s.campaign_key,s.campaign_id],ads=[dict(id=a,name=(pressopen_ads.get(a) or (names[1].get(a,a) if names else "C01 · Controle do trade"))) for a in s.ad_ids],association="legacy_verified",observed_at=None))
     return rows
 def load(product,root):
     rows={r["id"]:r for r in seed(product)}
@@ -40,7 +60,7 @@ def load(product,root):
         d=json.loads(path_for(product,root).read_text(encoding="utf-8"))
         if d["account_id"]!=product["account_id"]:raise ValueError("scope")
         for r in d["rows"]:
-            if r.get("account_id")==product["account_id"] and ID.fullmatch(str(r.get("id",""))):
+            if r.get("account_id")==product["account_id"] and r.get("product_key") in (None,product["product_key"]) and ID.fullmatch(str(r.get("id",""))):
                 rows[r["id"]]=r
         return list(rows.values()),d.get("synced_at")
     except (OSError,ValueError,KeyError,TypeError):return list(rows.values()),None
@@ -102,7 +122,7 @@ def destination_market(url, product):
             return None
         prefix=product["path"]
         if prefix=="/" or u.path==prefix.rstrip("/") or u.path.startswith(prefix):
-            return "trade"
+            return "trade" if product["product_key"]=="trade-em-numeros" else "br"
     except ValueError:
         pass
     return None
@@ -116,7 +136,7 @@ def aliases_for(ad,campaign_id,product=None):
     values=parse_qs(tags.lstrip("?")).get("utm_campaign",[]) if isinstance(tags,str) else []
     # Trade ADS203 uses UTM parameters in each verified destination URL,
     # rather than a separate Meta URL tags field. Other products unchanged.
-    if product and product.get("product_key")=="trade-em-numeros":
+    if product and product.get("product_key") in ("trade-em-numeros","travessas-que-encantam"):
         for url in destinations(creative):
             if belongs(url,product):
                 values.extend(parse_qs(urlsplit(url).query).get("utm_campaign",[]))
@@ -151,7 +171,7 @@ def merge(product,previous,campaigns,ads):
         known_ids={str(a["id"]) for a in old.get("ads",[])}
         unknown_new=any(str(a["id"]) not in known_ids and not destinations(a.get("creative") or {}) for a in current)
         matched=(proven or old.get("association") in ("legacy_verified","destination_verified")) and not conflict and not unknown_new
-        market=(verified_market if proven else old_market or ("br" if product["product_key"]=="mapa" else "trade")) if matched else None
+        market=(verified_market if proven else old_market or ("br" if product["product_key"] in ("mapa","travessas-que-encantam") else "trade")) if matched else None
         known={a["id"]:a for a in old.get("ads",[])}
         for a in current:
             known[str(a["id"])]=dict(id=str(a["id"]),name=str(a.get("name") or a["id"])[:200],status=str(a.get("effective_status") or "UNKNOWN"),
@@ -179,10 +199,11 @@ def discover(product,root,force=False,fetch=urlopen,token=None):
                 rows=merge(product,previous,campaigns,ads);last=utc();save(product,root,rows,last);status="current"
         except Exception:
             status="stale" if last else "unavailable";rows=previous
+        other_products={s.campaign_id for s in SCOPES.values() if s.account_id==product["account_id"] and s.product_key!=product["product_key"]}
         payload=dict(portfolio_id=product["portfolio_id"],portfolio_name=product["portfolio_name"],account_id=product["account_id"],
             product_key=product["product_key"],product_name=product["product_name"],status=status,synced_at=last,
             campaigns=[r for r in rows if r.get("product_key")==product["product_key"]],
-            unassigned=[dict(id=r["id"],name=r["name"],status=r["status"]) for r in rows if r.get("product_key") is None])
+            unassigned=[dict(id=r["id"],name=r["name"],status=r["status"]) for r in rows if r.get("product_key") is None and r["id"] not in other_products])
         STATE[key]=(time.monotonic()+TTL,payload)
         return payload
 def resolve_dynamic(portfolio,account,product_key,campaign_id,root):
