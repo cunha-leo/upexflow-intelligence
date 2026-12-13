@@ -66,3 +66,13 @@ As afirmações anteriores são o histórico da fase de preparação. A execuç�
 - Produção: imagem `easypanel/ai-hub/upexflow-intelligence:hub07-pdf-v2-20261213` derivada da imagem R4 realmente vigente, preservando funcionalidades das campanhas. Serviços Intelligence/Hub/n8n 1/1, healthz/readyz HTTP 200. Código-fonte do Desk intacto.
 - PDFs anteriores **não são substituídos automaticamente**. O reenvio manual da versão nova sobre um registro antigo foi bloqueado pela política de segurança do Desktop Commander e não foi realizado. A nova diagramação passa a valer para novos diagnósticos.
 - Observação: itens anteriores desta documentação descrevem o estado histórico de preparação. A conexão nativa com o Desk foi concluída e registrada separadamente em `HUB07-DESK-NATIVE-INTEGRATION.md`.
+## PDF R3 — identificação humana e CTA clicável (13/12/2026)
+
+- O documento usa o nome completo, e-mail, telefone/WhatsApp mascarado nos últimos quatro dígitos e data de emissão em São Paulo; o ID DX fica só no rodapé técnico.
+- O CTA é um botão arredondado, centralizado e de largura limitada. A área inteira é um link real no PDF, verificado por leitura da anotação.
+- Soluções e automações: "Continuar no WhatsApp". Parcerias: "Conversar sobre parceria". Produtos: caminho específico do MAPA ou catálogo. Não foi criado link fictício de agendamento.
+- A IA produz somente diagnóstico estruturado em JSON; identidade visual, respostas e CTA são construídos pelo template determinístico.
+- QA visual com dados fictícios: 2 páginas, sem sobreposição; e-mail e nome completos, telefone apenas final 5851, protocolo discreto. Anotação clicável de 227x40 pt.
+- Compatibilidade: 18 combinações de frentes e idiomas, 8 testes específicos de PDF e 73 testes Linux. Todas as verificações aprovadas.
+- Publicação feita sobre a imagem R5 então vigente (PressOpen Visual), não sobre uma imagem antiga. Nova imagem: easypanel/ai-hub/upexflow-intelligence:hub07-personal-cta-20261213-r6. Serviços Intelligence, Hub e n8n 1/1, healthz e readyz HTTP 200. Fontes e banco do Desk intactos.
+- A mudança vale apenas para novos PDFs; anexos já enviados não foram alterados.

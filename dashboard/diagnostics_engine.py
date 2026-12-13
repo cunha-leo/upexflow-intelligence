@@ -147,12 +147,12 @@ I18N={
  "hypotheses":"Hipóteses a validar","answers":"03  |  O QUE VOCÊ NOS CONTOU",
  "answers_intro":"Registro das informações declaradas no formulário",
  "answers_caption":"Essas respostas foram registradas por você e orientaram esta análise inicial. Não representam fatos verificados pela UpexFlow.",
- "next":"04  |  SEU PRÓXIMO PASSO","cta_wa":"Conversar com a UpexFlow no WhatsApp","cta_product":"Conhecer o produto","cta_catalog":"Explorar os produtos",
- "cta_caption":"A conversa começa a partir do seu diagnóstico. Você decide se deseja continuar.",
+ "next":"04  |  SEU PRÓXIMO PASSO","cta_wa":"Continuar no WhatsApp","cta_product":"Conhecer o Método MAPA","cta_catalog":"Conhecer nossos produtos","cta_partners":"Conversar sobre parceria",
+ "cta_intro":"Quer aprofundar o diagnóstico e definir os próximos passos?","cta_caption":"Canal oficial da UpexFlow. Conversa inicial sem compromisso.",
  "disclaimer":"Documento preliminar gerado a partir das respostas fornecidas, com apoio de inteligência artificial. Hipóteses, oportunidades e orientações exigem confirmação humana. Não é auditoria técnica nem proposta comercial definitiva.",
  "not_provided":"Nenhuma resposta complementar registrada.",
- "wa_text":"Olá, UpexFlow! Recebi o diagnóstico {reference} e quero conversar sobre os próximos passos.",
- "source":"FONTE: RESPOSTAS DO FORMULÁRIO","footer":"UpexFlow  |  Diagnóstico inicial e relacionamento"},
+ "wa_text":"Olá, UpexFlow! Recebi meu diagnóstico inicial de {front} e quero conversar sobre os próximos passos.",
+ "email":"E-mail","phone":"Telefone / WhatsApp","protocol":"Controle interno","source":"FONTE: RESPOSTAS DO FORMULÁRIO","footer":"UpexFlow  |  Diagnóstico inicial e relacionamento"},
  "en":{
  "eyebrow":"INTELLIGENCE FOR YOUR CONTEXT","main_title":"Your initial assessment","subtitle":"A personalized view of the needs you shared.",
  "for":"Prepared for","front":"Area","reference":"REFERENCE","date":"ISSUED",
@@ -160,12 +160,12 @@ I18N={
  "signals":"KEY OBSERVATIONS","opportunities":"02  |  POSSIBLE DIRECTIONS","questions":"QUESTIONS TO EXPLORE",
  "hypotheses":"Assumptions to verify","answers":"03  |  WHAT YOU TOLD US",
  "answers_intro":"Information provided in your questionnaire","answers_caption":"These answers came from you and informed this preliminary assessment. They are not independently verified by UpexFlow.",
- "next":"04  |  YOUR NEXT STEP","cta_wa":"Talk to UpexFlow on WhatsApp","cta_product":"Explore the product","cta_catalog":"Explore our products",
- "cta_caption":"Our conversation starts from your assessment. You decide whether to continue.",
+ "next":"04  |  YOUR NEXT STEP","cta_wa":"Continue on WhatsApp","cta_product":"Explore the MAPA Method","cta_catalog":"Explore our products","cta_partners":"Discuss a partnership",
+ "cta_intro":"Ready to discuss your assessment and next steps?","cta_caption":"Official UpexFlow channel. No obligation to purchase.",
  "disclaimer":"Preliminary assessment based on self-reported answers, supported by AI. Hypotheses and recommendations require human validation. This is not a technical audit or definitive proposal.",
  "not_provided":"No additional details provided.",
- "wa_text":"Hello UpexFlow! I received assessment {reference} and would like to discuss next steps.",
- "source":"SOURCE: QUESTIONNAIRE ANSWERS","footer":"UpexFlow  |  Initial assessment and relationship"},
+ "wa_text":"Hello, UpexFlow! I received my initial assessment for {front} and would like to discuss next steps.",
+ "email":"Email","phone":"Phone / WhatsApp","protocol":"Internal record","source":"SOURCE: QUESTIONNAIRE ANSWERS","footer":"UpexFlow  |  Initial assessment and relationship"},
  "es":{
  "eyebrow":"INTELIGENCIA PARA TU CONTEXTO","main_title":"Tu diagnóstico inicial","subtitle":"Una lectura personalizada de las necesidades que compartiste.",
  "for":"Preparado para","front":"Área","reference":"REFERENCIA","date":"EMISIÓN",
@@ -173,12 +173,12 @@ I18N={
  "signals":"OBSERVACIONES","opportunities":"02  |  CAMINOS POSIBLES","questions":"PREGUNTAS PARA PROFUNDIZAR",
  "hypotheses":"Hipótesis por validar","answers":"03  |  LO QUE NOS CONTASTE",
  "answers_intro":"Información compartida en el formulario","answers_caption":"Estas respuestas fueron proporcionadas por ti y orientaron el análisis preliminar. No se han verificado de forma independiente.",
- "next":"04  |  TU SIGUIENTE PASO","cta_wa":"Hablar con UpexFlow por WhatsApp","cta_product":"Conocer el producto","cta_catalog":"Explorar productos",
- "cta_caption":"La conversación parte de tu diagnóstico. Tú decides si continuar.",
+ "next":"04  |  TU SIGUIENTE PASO","cta_wa":"Continuar por WhatsApp","cta_product":"Conocer el Método MAPA","cta_catalog":"Conocer nuestros productos","cta_partners":"Hablar sobre una alianza",
+ "cta_intro":"¿Quieres profundizar en el diagnóstico y los siguientes pasos?","cta_caption":"Canal oficial de UpexFlow. Sin compromiso de compra.",
  "disclaimer":"Documento preliminar basado en las respuestas proporcionadas, con apoyo de IA. Hipótesis y recomendaciones requieren validación humana. No es una auditoría técnica ni propuesta definitiva.",
  "not_provided":"No se proporcionaron detalles adicionales.",
- "wa_text":"Hola, UpexFlow. Recibí el diagnóstico {reference} y quiero hablar de los próximos pasos.",
- "source":"FUENTE: RESPUESTAS DEL FORMULARIO","footer":"UpexFlow  |  Diagnóstico inicial y relación"}
+ "wa_text":"Hola, UpexFlow. Recibí mi diagnóstico inicial de {front} y quiero hablar de los siguientes pasos.",
+ "email":"Correo","phone":"Teléfono / WhatsApp","protocol":"Control interno","source":"FUENTE: RESPUESTAS DEL FORMULARIO","footer":"UpexFlow  |  Diagnóstico inicial y relación"}
 }
 _INV_OPTIONS=json.loads((__import__("pathlib").Path(__file__).with_name("diagnostics_options.json")).read_text(encoding="utf-8"))
 
@@ -240,17 +240,19 @@ def diagnostic_cta(front,locale,reference,answers=None):
         if interest=="mapa":
             return t["cta_product"],"https://upexflow.com/mapa/"
         return t["cta_catalog"],"https://upexflow.com/pt-br/produtos/"
-    text=t["wa_text"].format(reference=reference)
-    return t["cta_wa"],"https://wa.me/553484432671?text="+quote(text,safe="")
+    text=t["wa_text"].format(front=FRONT_NAMES[locale][front])
+    label=t["cta_partners"] if front=="partners" else t["cta_wa"]
+    return label,"https://wa.me/553484432671?text="+quote(text,safe="")
 
-def build_pdf(identifier,front,locale,diagnosis,*,answers=None,contact_name=None,issued_at=None):
+def build_pdf(identifier,front,locale,diagnosis,*,answers=None,contact_name=None,contact_email=None,contact_phone=None,issued_at=None):
     """Two-tier, readable branded assessment: insight -> declared answers -> live CTA.
 
     PDF is private to the respondent, so their first name may appear if provided.
     """
-    from datetime import datetime,timezone
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
     from reportlab.lib import colors
-    from reportlab.lib.enums import TA_LEFT
+    from reportlab.lib.enums import TA_LEFT,TA_CENTER
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import mm
@@ -275,19 +277,19 @@ def build_pdf(identifier,front,locale,diagnosis,*,answers=None,contact_name=None
     NAVY=HexColor("#1B242A");INK=HexColor("#26313A");GOLD=HexColor("#AE8954")
     PALE=HexColor("#F4F0E9");MIST=HexColor("#E9EBEA");SLATE=HexColor("#69747B")
     WHITE=colors.white
-    issued=issued_at if isinstance(issued_at,datetime) else datetime.now(timezone.utc)
+    issued=issued_at if isinstance(issued_at,datetime) else datetime.now(ZoneInfo("America/Sao_Paulo"))
     date_text=issued.strftime("%d/%m/%Y")
-    first_name=_one_line(contact_name or "")
-    if first_name:
-        first_name=first_name.replace("[TESTE HUB07]","").strip().split()[0]
-        first_name=first_name[:45]
+    customer_name=_one_line(contact_name or "").replace("[TESTE HUB07]","").strip()[:80]
+    customer_email=_one_line(contact_email or "")[:254]
+    phone_digits=re.sub(r"\D","",str(contact_phone or ""))
+    masked_phone=("•••• "+phone_digits[-4:]) if len(phone_digits)>=4 else ""
     safe=lambda value:html.escape(str(value or ""),quote=False)
     content_width=168*mm
     story=[]
     stream=BytesIO()
     doc=SimpleDocTemplate(stream,pagesize=A4,leftMargin=21*mm,rightMargin=21*mm,
                           topMargin=18*mm,bottomMargin=21*mm,
-                          title=t["main_title"]+" "+reference,author="UpexFlow",
+                          title=t["main_title"]+(" - "+customer_name if customer_name else ""),author="UpexFlow",
                           pageCompression=1)
     styles={
      "eyebrow":ParagraphStyle("Eyebrow-v2",fontName=bold,fontSize=8,leading=11,textColor=GOLD,spaceAfter=4),
@@ -298,8 +300,9 @@ def build_pdf(identifier,front,locale,diagnosis,*,answers=None,contact_name=None
      "list":ParagraphStyle("List-v2",fontName=font,fontSize=8.7,leading=13.2,textColor=INK,spaceAfter=3),
      "card_title":ParagraphStyle("CardTitle-v2",fontName=bold,fontSize=7.2,leading=10.4,textColor=GOLD,spaceAfter=3),
      "answer":ParagraphStyle("Answer-v2",fontName=font,fontSize=8.6,leading=12.9,textColor=INK,spaceAfter=2),
-     "cta":ParagraphStyle("CTA-v2",fontName=bold,fontSize=11.3,leading=17,textColor=WHITE,spaceAfter=0),
-     "cta_small":ParagraphStyle("CTASmall-v2",fontName=font,fontSize=8,leading=12,textColor=SLATE,spaceAfter=5),
+     "meta_label":ParagraphStyle("MetaLabel-v3",fontName=bold,fontSize=7.1,leading=11,textColor=GOLD,spaceAfter=2),
+     "meta_value":ParagraphStyle("MetaValue-v3",fontName=font,fontSize=8.9,leading=13.8,textColor=INK,spaceAfter=1,splitLongWords=True),
+     "cta_small":ParagraphStyle("CTASmall-v3",fontName=font,fontSize=8,leading=12,textColor=SLATE,spaceAfter=5,alignment=TA_CENTER),
     }
     def par(txt,style="body"):return Paragraph(safe(txt),styles[style])
     class Hero(Flowable):
@@ -325,7 +328,7 @@ def build_pdf(identifier,front,locale,diagnosis,*,answers=None,contact_name=None
             c.setFont(bold,22);c.setFillColor(WHITE)
             c.drawString(23,44,"DIAGNÓSTICO" if locale=="pt-br" else ("ASSESSMENT" if locale=="en" else "DIAGNÓSTICO"))
             c.setFont(font,9);c.setFillColor(HexColor("#D8D3C9"))
-            c.drawString(23,26,FRONT_NAMES[locale][front]+"  •  "+reference)
+            c.drawString(23,26,FRONT_NAMES[locale][front])
     def band_header(canvas,doc):
         canvas.saveState()
         w,h=A4
@@ -336,15 +339,24 @@ def build_pdf(identifier,front,locale,diagnosis,*,answers=None,contact_name=None
         canvas.line(21*mm,18*mm,w-21*mm,18*mm)
         canvas.setFillColor(SLATE);canvas.setFont(font,7)
         canvas.drawString(21*mm,13*mm,t["footer"])
-        canvas.drawRightString(w-21*mm,13*mm,f"{reference}   •   {doc.page}")
+        canvas.drawRightString(w-21*mm,13*mm,f"{t['protocol']}: {reference}   ·   {doc.page}")
         canvas.restoreState()
     story.extend([Hero(),Spacer(1,13),par(t["main_title"],"heading"),par(t["subtitle"],"small")])
-    meta=[f'{t["reference"]}  {reference}',f'{t["front"]}  {FRONT_NAMES[locale][front]}',f'{t["date"]}  {date_text}']
-    if first_name:meta.insert(0,f'{t["for"]}  {first_name}')
-    metat=Table([[par(x,"small") for x in meta]],colWidths=[content_width/len(meta)]*len(meta))
-    metat.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),PALE),("TOPPADDING",(0,0),(-1,-1),11),
-       ("BOTTOMPADDING",(0,0),(-1,-1),5),("LEFTPADDING",(0,0),(-1,-1),10),
-       ("RIGHTPADDING",(0,0),(-1,-1),10),("VALIGN",(0,0),(-1,-1),"TOP")]))
+    def meta_cell(label,value):
+        return [par(label.upper(),"meta_label"),par(value or "—","meta_value")]
+    meta_rows=[
+       [meta_cell(t["for"],customer_name), meta_cell(t["email"],customer_email)],
+       [meta_cell(t["phone"],masked_phone),meta_cell(t["date"],date_text)]
+    ]
+    metat=Table(meta_rows,colWidths=[content_width/2,content_width/2])
+    metat.setStyle(TableStyle([
+       ("BACKGROUND",(0,0),(-1,-1),PALE),
+       ("LINEBELOW",(0,0),(-1,0),.4,MIST),
+       ("TOPPADDING",(0,0),(-1,-1),7),
+       ("BOTTOMPADDING",(0,0),(-1,-1),6),
+       ("LEFTPADDING",(0,0),(-1,-1),12),
+       ("RIGHTPADDING",(0,0),(-1,-1),10),
+       ("VALIGN",(0,0),(-1,-1),"TOP")]))
     story += [metat,Spacer(1,5*mm),par(t["summary"],"section"),par(t["summary_intro"],"heading")]
     summary=_one_line(diagnosis.get("resumo",""))
     if not summary:raise ValueError("missing_summary")
@@ -406,15 +418,43 @@ def build_pdf(identifier,front,locale,diagnosis,*,answers=None,contact_name=None
         story.append(par(t["not_provided"],"small"))
     story += [Spacer(1,4*mm),par(t["next"],"section"),par(diagnosis.get("proximo_passo",""),"body")]
     label,link=diagnostic_cta(front,locale,reference,answers)
-    # ReportLab supports a genuine clickable URI annotation for the PDF.
-    cta_paragraph=Paragraph("<link href='"+html.escape(link,quote=True)+"' color='#FFFFFF'>"+
-        safe(label)+"  &raquo;</link>",styles["cta"])
-    cta_box=Table([[cta_paragraph]],colWidths=[content_width])
-    cta_box.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),NAVY),
-        ("TOPPADDING",(0,0),(-1,-1),11),("BOTTOMPADDING",(0,0),(-1,-1),11),
-        ("LEFTPADDING",(0,0),(-1,-1),15)]))
-    story += [KeepTogether([cta_box,Spacer(1,7),par(t["cta_caption"],"cta_small")]),
-              Spacer(1,3*mm),par(t["disclaimer"],"small")]
+    class ActionButton(Flowable):
+        """True PDF link: entire rounded button is clickable, not just the caption."""
+        def __init__(self,title,href):
+            Flowable.__init__(self)
+            self.title=title;self.href=href
+            self.width=content_width
+            self.height=53
+        def draw(self):
+            c=self.canv
+            font_size=10.5
+            desired=pdfmetrics.stringWidth(self.title,bold,font_size)+29*mm
+            bw=min(content_width-14*mm,max(80*mm,desired))
+            bh=40
+            x=(content_width-bw)/2
+            y=7
+            c.setFillColor(HexColor("#DAD4C9"))
+            c.roundRect(x,y-2,bw,bh,11,stroke=0,fill=1)
+            c.setFillColor(NAVY)
+            c.setStrokeColor(GOLD)
+            c.setLineWidth(1)
+            c.roundRect(x,y,bw,bh,11,stroke=1,fill=1)
+            c.setFillColor(WHITE)
+            c.setFont(bold,font_size)
+            c.drawCentredString(x+bw/2-6,y+(bh-font_size)/2+2,self.title)
+            # Right-hand arrow is vector-drawn: no font fallback and no dead zone.
+            tip=x+bw-20
+            cy=y+bh/2
+            c.setStrokeColor(GOLD)
+            c.setLineWidth(1.6)
+            c.line(tip-8,cy,tip+2,cy)
+            c.line(tip-3,cy+5,tip+2,cy)
+            c.line(tip-3,cy-5,tip+2,cy)
+            c.linkURL(self.href,(x,y,x+bw,y+bh),relative=1,thickness=0)
+    story += [
+       par(t["cta_intro"],"cta_small"),
+       KeepTogether([ActionButton(label,link),par(t["cta_caption"],"cta_small")]),
+       Spacer(1,3*mm),par(t["disclaimer"],"small")]
     doc.build(story,onFirstPage=band_header,onLaterPages=band_header)
     raw=stream.getvalue()
     if not raw.startswith(b"%PDF-") or len(raw)>2_000_000:

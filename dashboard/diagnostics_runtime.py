@@ -211,7 +211,7 @@ def _claim():
               SET status='processing', analysis_attempts=s.analysis_attempts+1,
                   updated_at=NOW()
               FROM candidate WHERE s.id=candidate.id
-              RETURNING s.id::text,s.front,s.locale,s.answers,s.contact_name,s.analysis_attempts""")
+              RETURNING s.id::text,s.front,s.locale,s.answers,s.contact_name,s.contact_email,s.contact_phone,s.analysis_attempts""")
             row=cur.fetchone()
             if row:_record_event(cur,row["id"],"analysis_started")
         conn.commit()
@@ -223,7 +223,7 @@ def _process_one(row):
     identifier=row["id"]
     try:
         result=analyze(row["front"],row["locale"],row["answers"])
-        pdf=build_pdf(identifier,row["front"],row["locale"],result,answers=row["answers"],contact_name=row.get("contact_name"))
+        pdf=build_pdf(identifier,row["front"],row["locale"],result,answers=row["answers"],contact_name=row.get("contact_name"),contact_email=row.get("contact_email"),contact_phone=row.get("contact_phone"))
         DATA.mkdir(mode=0o700,parents=True,exist_ok=True)
         tmp=DATA/(identifier+"."+secrets.token_hex(4)+".tmp")
         tmp.write_bytes(pdf)

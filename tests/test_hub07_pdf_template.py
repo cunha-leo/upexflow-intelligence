@@ -25,7 +25,7 @@ ANS={
 class TemplateContract(unittest.TestCase):
  def test_english_spanish_portuguese_pdfs_from_same_static_layout(self):
   for language in ("pt-br","en","es"):
-   pdf=build_pdf(ID,"systems",language,DIAG,answers=ANS,contact_name="Contato Fictício")
+   pdf=build_pdf(ID,"systems",language,DIAG,answers=ANS,contact_name="Mariana de Almeida",contact_email="mariana@example.invalid",contact_phone="+5541985145851")
    self.assertTrue(pdf.startswith(b"%PDF-"))
    self.assertGreater(len(pdf),4500)
    self.assertLess(len(pdf),2_000_000)
@@ -39,7 +39,9 @@ class TemplateContract(unittest.TestCase):
   label,url=diagnostic_cta("systems","pt-br","DX-550E8400",ANS)
   self.assertIn("WhatsApp",label)
   self.assertTrue(url.startswith("https://wa.me/553484432671?text="))
-  self.assertIn("DX-550E8400",url)
+  self.assertNotIn("DX-550E8400",url)
+  self.assertIn("Sistemas",url)
+  self.assertEqual(label,"Continuar no WhatsApp")
   self.assertEqual(diagnostic_cta("products","pt-br","DX-550E8400",{"interest":"mapa"})[1],
                    "https://upexflow.com/mapa/")
  def test_main_questionnaire_codes_are_human_readable(self):
@@ -59,6 +61,14 @@ class TemplateContract(unittest.TestCase):
   fields=_answers_for_pdf(data,"pt-br","systems")
   self.assertTrue(any(label=="Alcance do processo" and value=="2 a 5 pessoas" for label,value in fields))
   self.assertTrue(any(label=="Impacto prioritário" and value=="Agendas e compromissos" for label,value in fields))
+ def test_partners_cta_is_specific(self):
+  label,url=diagnostic_cta("partners","pt-br","DX-550E8400",{})
+  self.assertEqual(label,"Conversar sobre parceria")
+  self.assertTrue(url.startswith("https://wa.me/553484432671?text="))
+ def test_static_layout_rejects_fictional_booking_link(self):
+  label,url=diagnostic_cta("services","pt-br","DX-550E8400",{})
+  self.assertNotIn("agendar",url.lower())
+  self.assertTrue(url.startswith("https://wa.me/"))
  def test_fixed_front_name_registry(self):
   self.assertEqual(len(FRONT_NAMES["pt-br"]),6)
 if __name__=="__main__":unittest.main()
