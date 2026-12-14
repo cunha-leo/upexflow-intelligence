@@ -1,13 +1,9 @@
-﻿# Homologação EasyPanel — v0.1
-Ambiente: isolado; não alterar upexflow-intelligence legado.
-
-1. Criar serviço de banco intelligence-db (PostgreSQL 17) no projeto ai-hub.
-2. Criar banco intelligence e credencial forte dedicada.
-3. Aplicar database/migrations/001_initial.sql apenas no banco novo.
-4. Criar serviço intelligence-web com Dockerfile apps/web/Dockerfile.
-5. API: enquanto houver backend separado no código, usar serviço de homologação intelligence-api; consolidar em intelligence-web antes da arquitetura definitiva, se possível.
-6. Configurar DATABASE_URL e INTELLIGENCE_ADMIN_TOKEN como secrets; nunca commitar.
-7. Não expor API diretamente na internet. Exigir gateway e autenticação antes de publicar rota.
-8. Realizar testes HTTP, CRUD, contrato, regressão e rollback antes de anunciar homologação.
-9. Não conectar Meta, Hotmart ou campanhas reais durante esta etapa.
-10. Não executar deploy via docker run ou compose fora do EasyPanel.
+﻿# Homologação EasyPanel — 14/12/2026
+- Projeto: ai-hub
+- Banco: intelligence-db (PostgreSQL 17) gerenciado e isolado no EasyPanel.
+- Web e API: um serviço intelligence-web, Dockerfile da raiz do repositório.
+- Repositório: cunha-leo/upexflow-intelligence, branch feature/modular-rebuild-20261214.
+- Env de serviço web: DATABASE_URL (host interno do Postgres) e INTELLIGENCE_ADMIN_TOKEN, ambos secretos fora do Git.
+- Acesso externo: não publicar antes de autenticação no gateway e testes reais.
+- Deploy reprodutível por commit/branch; produção legado intocável.
+- Este arquivo documenta o processo, não equivale a homologação funcional.

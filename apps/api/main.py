@@ -8,8 +8,8 @@ DSN=os.getenv("DATABASE_URL","postgresql://intelligence:intelligence_dev@localho
 class Handler(BaseHTTPRequestHandler):
  def reply(self,code,data):
   body=json.dumps(data,default=str).encode()
-  self.send_response(code);self.send_header("Content-Type","application/json");self.send_header("Access-Control-Allow-Origin","http://localhost:5174");self.send_header("Access-Control-Allow-Headers","Content-Type,Authorization");self.send_header("Access-Control-Allow-Methods","GET,POST,OPTIONS");self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body)
- def do_OPTIONS(self):self.reply(200,{})
+  self.send_response(code);self.send_header("Content-Type","application/json");self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body)
+ def do_OPTIONS(self):self.reply(405,{"error":"method_not_allowed"})
  def execute(self,sql,params=()):
   with psycopg.connect(DSN,row_factory=dict_row) as c:
    with c.cursor() as cur:cur.execute(sql,params);return cur.fetchall()
@@ -48,4 +48,4 @@ class Handler(BaseHTTPRequestHandler):
    self.reply(201,result[0])
   except (KeyError,ValueError,json.JSONDecodeError):self.reply(400,{"error":"invalid_payload"})
   except Exception as e:self.reply(409,{"error":type(e).__name__})
-if __name__=="__main__":ThreadingHTTPServer(("127.0.0.1",18080),Handler).serve_forever()
+if __name__=="__main__":ThreadingHTTPServer(("0.0.0.0",int(os.getenv("PORT","8000"))),Handler).serve_forever()
