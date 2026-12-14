@@ -4,6 +4,7 @@
 
 1. [LEIA-PRIMEIRO-ANALYTICS-E-CAMPANHAS.md](LEIA-PRIMEIRO-ANALYTICS-E-CAMPANHAS.md) — runbook obrigatório, matriz de testes, HTTP 204, PostgreSQL, privacidade e handoff.
 2. [docs/ANALYTICS-INDEPENDENCIA-FONTES-20261213.md](docs/ANALYTICS-INDEPENDENCIA-FONTES-20261213.md) — contrato de independência API própria ↔ Pixel Meta e histórico Travessas.
+3. [HANDOFF-INTELLIGENCE-12-20261214.md](HANDOFF-INTELLIGENCE-12-20261214.md) — estado de produção, falha HTTP 503, correções e validação completa MAPA BR/LATAM.
 
 **PROIBIDO declarar uma campanha/produto pronto sem testar por links reais de cada anúncio que a API própria funciona sem abrir/aceitar o popup do Pixel.** Rejeição/GPC devem ser respeitados. Browser in-app sem crypto.randomUUID deve funcionar por crypto.getRandomValues, sem cookies, fingerprint ou identidade persistente. Um script emitindo eventos não basta: confirmar POST 204, persistência em PostgreSQL e leitura no Intelligence por campanha/criativo. Conferir proxy/segredo sem publicá-lo, oferta vigente na Hotmart e multicarrinho. Distinguir Meta LPV de page_view próprio; não inventar retroatividade.
 
