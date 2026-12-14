@@ -1,4 +1,4 @@
-﻿name: intelligence-checks
+name: intelligence-checks
 on:
   push:
     branches: [main, "feature/**"]
@@ -50,7 +50,7 @@ jobs:
           import psycopg
           with psycopg.connect(os.environ["INTELLIGENCE_CI_DB_URL"], autocommit=True) as conn:
               for migration in sorted(Path("database/migrations").glob("*.sql")):
-                  conn.execute(migration.read_text())
+                  conn.execute(migration.read_text(encoding='utf-8-sig'))
                   print("Applied", migration.name)
           PY
       - name: Validate real PostgreSQL CRUD and contract
