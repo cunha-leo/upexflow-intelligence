@@ -1,3 +1,15 @@
+# ⚠️ LEITURA OBRIGATÓRIA DE AGENTES — REGRA VIGENTE (14/12/2026)
+
+**ANTES de criar, importar, editar ou publicar qualquer produto, campanha, criativo, landing, Pixel, analytics, checkout ou multicarrinho, leia na íntegra:**
+
+1. [LEIA-PRIMEIRO-ANALYTICS-E-CAMPANHAS.md](LEIA-PRIMEIRO-ANALYTICS-E-CAMPANHAS.md) — runbook obrigatório, matriz de testes, HTTP 204, PostgreSQL, privacidade e handoff.
+2. [docs/ANALYTICS-INDEPENDENCIA-FONTES-20261213.md](docs/ANALYTICS-INDEPENDENCIA-FONTES-20261213.md) — contrato de independência API própria ↔ Pixel Meta e histórico Travessas.
+
+**PROIBIDO declarar uma campanha/produto pronto sem testar por links reais de cada anúncio que a API própria funciona sem abrir/aceitar o popup do Pixel.** Rejeição/GPC devem ser respeitados. Browser in-app sem crypto.randomUUID deve funcionar por crypto.getRandomValues, sem cookies, fingerprint ou identidade persistente. Um script emitindo eventos não basta: confirmar POST 204, persistência em PostgreSQL e leitura no Intelligence por campanha/criativo. Conferir proxy/segredo sem publicá-lo, oferta vigente na Hotmart e multicarrinho. Distinguir Meta LPV de page_view próprio; não inventar retroatividade.
+
+**Produção de referência após auditoria 13/12:** landing MAPA BR + ES r1 com integração proxy/segredo restaurada; coleta real (204/DB) homologada em QA e base de QA limpa. Frontend Intelligence em atualização para tabela F/G/H T06; confirmar imagem ativa no Swarm antes de presumir versão. A seção R10 abaixo é registro histórico, não instrução para fazer downgrade. Não reconstruir serviços nem sobrescrever builds posteriores.
+
+---
 # Release vigente R10 — catálogo MAPA BR + LATAM (10/12 BRT)
 
 **Não sobrescrever a r10 com documentação ou fontes r9.** O serviço Intelligence agora usa mapa-t05-latam-catalog-20261210-r10; a landing Trade permanece r5 e o coletor compartilhado r4. Leia docs/MAPA-T05-LATAM-DYNAMIC-CATALOG-20261210.md e docs/PRODUCTION-MAPA-TRADE-RECONCILIATION-20261210.md. O guard de release é deploy/verify-production-sources.py; as três fontes EasyPanel possuem backup e hashes de produção. Meta, Hotmart e n8n não foram modificados pelo patch.
