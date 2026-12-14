@@ -55,3 +55,25 @@ Em 13/12/2026 foram incluídas as duas ofertas T06 no catálogo e publicada uma 
 ## Regra de manutenção
 
 Sempre que um novo produto ou campanha for lançado, consultar este documento **antes de reutilizar scripts de rastreamento**. Não transportar uma exigência de autorização de Pixel para o coletor próprio. Cada nova oferta requer cadastro específico na central multicarrinho. Preserve rastreio ético, fonte de dados verificável e independência das integrações.
+
+
+## Compatibilidade com navegadores in-app (r11, 13/12/2026)
+
+Uma segunda falha independente do Pixel foi reproduzida na Travessas: `start()` retornava sem gerar evento quando `crypto.randomUUID()` não existia. Essa função pode faltar em versões antigas de browsers incorporados ao Facebook/Instagram, embora `crypto.getRandomValues()` esteja disponível. O efeito era a perda de `page_view`, rolagem e clique de CTA.
+
+**Correção publicada:** `pressopen-firstparty-compat-20261213-r11` no serviço gerenciado pelo EasyPanel. `newVisitId()` prefere `crypto.randomUUID()` e, quando indisponível, usa `crypto.getRandomValues()` para gerar UUID v4 efêmero. Sem identificadores persistentes, `Math.random()`, fingerprinting ou cookies de publicidade. Mantidos a recusa explícita e o Global Privacy Control; o Pixel Meta continua independente e somente com autorização.
+
+**QA:** testes de Chrome normal e navegador simulado sem `crypto.randomUUID()` passaram, gerando `page_view` e `section_view`. Testes de opt-out e GPC geraram zero eventos e não carregaram Pixel. A landing pública foi testada diretamente na r11 com HTTP 200. Teste real contra o coletor retornou HTTP 204 e persistiu 14 eventos de uma única visita de QA no PostgreSQL; os 14 registros foram apagados após a verificação. Os anúncios reais C e D da Meta foram conferidos e apontam para `utm_campaign=pressopen_travessas_t03` com `utm_content=c_escolha` e `d_valor`, respectivamente.
+
+**Checklist obrigatório adicional para cada nova landing:** simular ausência de `crypto.randomUUID()` com `crypto.getRandomValues()` disponível; verificar inicialização da coleta, recebimento HTTP, persistência, painel por origem e respeito a preferências de privacidade. Nenhum dado comportamental anterior não coletado pode ser reconstruído. Não considerar homologação comercial completa sem visitantes reais após a correção e webhook com atribuição.
+
+
+## Travessas T03: conferência de CTAs, UTMs, rolagem e anúncios (13/12/2026)
+
+Revisão end-to-end em produção: quatro elementos `[data-checkout]` (topo, hero, oferta e barra móvel) são convertidos por `main.js` em links para o checkout `W108916222M`, mantendo `checkoutMode=10` e os parâmetros `utm_source=meta`, `utm_medium=paid_social`, `utm_campaign=pressopen_travessas_t03` e `utm_content=c_escolha|d_valor`. O `analytics.js` captura `checkout_click` no clique e acrescenta `src=pressopen_travessas_t03`, `sck=pressopen_travessas_t03__{c_escolha|d_valor}`, `xcod=pt03c|pt03d`. Os `page_view`, `scroll_5/10/25/30/40/50` e `section_view` foram reproduzidos no navegador. Links reais dos anúncios C e D foram conferidos pela API de leitura da Meta.
+
+**Falha de apresentação corrigida na interface:** o backend `/api/catalog-scope` retornava `meta.rows` por anúncio, mas `renderPressopen` mostrava somente `meta.summary` da campanha. Release UI `easypanel/ai-hub/upexflow-intelligence:hub08-pressopen-ads-breakdown-20261213-r11` acrescenta tabela individual validada contra `selected.ads`, com anúncio, impressões, cliques no link, LPVs Meta, investimento e CTR, sem alterar dados do banco. Teste Chrome com catálogo/API simulados confirmou as duas linhas (C: 49 cliques e 42 LPV; D: 1 clique e 0 LPV) e retenção ao atualizar/sincronizar. `/healthz`, `/portfolio.html` e `/trade.js` responderam HTTP 200 na nova imagem. Os números da Meta são da janela consultada e não equivalem a `page_view` ou clique de CTA da API própria.
+
+**Limitação irrecuperável:** cliques e LPVs anteriores à correção da landing permanecem na fonte Meta; eventos de scroll, CTA e permanência que nunca foram emitidos não podem ser recriados. É incorreto forçar conversões ou visitas próprias para igualar os números da Meta. Os eventos órfãos gerados nos testes controlados do navegador foram identificados com timestamp/ID e excluídos após verificação, sem excluir dados comerciais.
+
+**Checklist para nova campanha:** sempre testar pelo link real de cada anúncio; comparar IDs `campaign_id/ad_id` e parâmetros `utm_campaign/utm_content`; validar HTML final e transformação dinâmica de TODOS os CTAs; confirmar código `src/sck/xcod` no link final; testar rolagem e CTA em navegador com Pixel desligado; validar `page_view` no banco sob campanha e criativo certos; verificar que `meta.rows` são exibidos por anúncio e `analytics` por origem de maneira separada. Nunca afirmar que visualização agregada do Meta equivale a medição própria.
