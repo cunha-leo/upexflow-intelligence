@@ -9,6 +9,7 @@ from urllib.parse import urlparse, parse_qs
 
 import psycopg
 from psycopg.rows import dict_row
+from modules.marketing.contract import safe_https, tracking_contract, preflight
 
 DSN = os.environ.get("DATABASE_URL", "")
 ADMIN_TOKEN = os.environ.get("INTELLIGENCE_ADMIN_TOKEN", "")
@@ -63,21 +64,20 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/products":
                 return self.send(200, sql("SELECT id,portfolio_id,name,slug FROM core.products ORDER BY id"))
             if path == "/api/campaigns":
-                return self.send(200, sql("SELECT id,product_id,name,external_id,source,medium,events_enabled FROM marketing.campaigns ORDER BY id DESC"))
-            m = re.fullmatch(r"/api/campaigns/([1-9][0-9]*)/tracking", path)
+                return self.send(200, sql("SELECT id,product_id,name,external_id,source,medium,landing_url,checkout_url,meta_campaign_id,hotmart_product_id,hotmart_offer_id,utm_campaign,status,events_enabled FROM marketing.campaigns ORDER BY id DESC"))
+            m = re.fullmatch(r"/api/campaigns/([1-9][0-9]*)/(tracking|preflight)", path)
             if m:
-                rows = sql("""SELECT c.id,c.external_id,c.source,c.medium,c.events_enabled,
+                rows = sql("""SELECT c.id,c.external_id,c.source,c.medium,c.events_enabled,c.landing_url,c.checkout_url,c.meta_campaign_id,c.hotmart_product_id,c.hotmart_offer_id,c.utm_campaign,
                          p.slug AS product,f.slug AS portfolio FROM marketing.campaigns c
                          JOIN core.products p ON p.id=c.product_id
                          JOIN core.portfolios f ON f.id=p.portfolio_id
                          WHERE c.id=%s""", (int(m.group(1)),))
                 if not rows:
                     return self.send(404, {"error": "campaign_not_found"})
-                r = rows[0]
-                return self.send(200, {"utm_source":r["source"],"utm_medium":r["medium"],
-                          "utm_campaign":r["external_id"],"portfolio":r["portfolio"],
-                          "product":r["product"],"events_enabled":r["events_enabled"],
-                          "contract_version":"1.0"})
+                row = rows[0]
+                if m.group(2) == "preflight":
+                    return self.send(200, preflight(row))
+                return self.send(200, tracking_contract(row))
             return self.send(404, {"error": "not_found"})
         except Exception:
             return self.send(503, {"error": "service_unavailable"})
@@ -113,9 +113,21 @@ class Handler(BaseHTTPRequestHandler):
                 source = str(data.get("source","meta")).strip()
                 if not 1 <= len(external_id) <= 100 or source not in ("meta","google","organic"):
                     return self.send(400, {"error": "invalid_campaign"})
-                rows = sql("""INSERT INTO marketing.campaigns(product_id,name,external_id,source,medium)
-                           VALUES (%s,%s,%s,%s,%s) RETURNING id,name,external_id""",
-                           (int(data["product_id"]),name.strip(),external_id,source,"organic" if source=="organic" else "paid"))
+                landing = data.get("landing_url","")
+                checkout = data.get("checkout_url","")
+                if not isinstance(landing,str) or not isinstance(checkout,str) or not safe_https(landing) or not safe_https(checkout):
+                    return self.send(400, {"error": "invalid_https_url"})
+                meta_id = str(data.get("meta_campaign_id","")).strip()
+                hotmart_id = str(data.get("hotmart_product_id","")).strip()
+                offer_id = str(data.get("hotmart_offer_id","")).strip()
+                utm = str(data.get("utm_campaign","")).strip()
+                if any(len(v)>100 for v in (meta_id,hotmart_id,offer_id,utm)):
+                    return self.send(400, {"error": "identifier_too_long"})
+                rows = sql("""INSERT INTO marketing.campaigns(product_id,name,external_id,source,medium,
+                             landing_url,checkout_url,meta_campaign_id,hotmart_product_id,hotmart_offer_id,utm_campaign)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id,name,external_id""",
+                           (int(data["product_id"]),name.strip(),external_id,source,"organic" if source=="organic" else "paid",
+                            landing,checkout,meta_id,hotmart_id,offer_id,utm))
             else:
                 return self.send(404, {"error": "not_found"})
             return self.send(201, rows[0])
