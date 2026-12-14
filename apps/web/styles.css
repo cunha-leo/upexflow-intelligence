@@ -32,3 +32,11 @@ button:hover{filter:brightness(1.08)}button:focus-visible{outline:3px solid #fff
 .status{min-height:20px;color:var(--orange);font-size:13px}footer{margin:26px 0 0;color:#728ba4;font-size:12px}
 @media(max-width:1000px){.shell{grid-template-columns:1fr}.sidebar{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px}.sidebar nav{display:flex;flex-wrap:wrap}.sidebar .section-tag,.side-foot,.nav-future{display:none}main{padding:0 18px 20px}}
 @media(max-width:720px){.topbar,.flow-head{display:block}.health{display:inline-block;margin-top:14px}.cards-grid,.detail-grid,.toolbar,.form-grid{grid-template-columns:1fr}.toolbar .note{grid-column:auto}.topbar h1{font-size:23px}}
+@media(max-width:720px){
+  .sidebar{gap:12px}
+  .sidebar nav{width:100%;display:flex;flex-wrap:wrap;gap:7px}
+  .sidebar nav>div{padding:8px 10px;font-size:12px}
+  .sidebar .nav-future{display:flex;color:#93a8bd;border:1px solid #2b425a}
+  .sidebar .nav-future span{display:none}
+  .sidebar .nav-current{min-width:0}
+}
