@@ -1,0 +1,25 @@
+﻿name: intelligence-checks
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install runtime dependency
+        run: python -m pip install "psycopg[binary]==3.2.6"
+      - name: Verify contracts, HTTP security and app
+        run: python -m unittest discover -s tests -v
+      - name: Verify frontend JavaScript syntax
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          html=Path("apps/web/index.html").read_text()
+          Path("/tmp/intelligence-ui.js").write_text(html.split("<script>")[1].split("</script>")[0])
+          PY
+          node --check /tmp/intelligence-ui.js

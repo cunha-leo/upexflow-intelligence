@@ -9,7 +9,7 @@ from urllib.parse import urlparse, parse_qs
 
 import psycopg
 from psycopg.rows import dict_row
-from modules.marketing.contract import safe_https, tracking_contract, preflight
+from modules.marketing.contract import safe_https, tracking_contract, preflight, DEFAULT_EVENTS, ALLOWED_EVENTS
 
 DSN = os.environ.get("DATABASE_URL", "")
 ADMIN_TOKEN = os.environ.get("INTELLIGENCE_ADMIN_TOKEN", "")
@@ -121,13 +121,16 @@ class Handler(BaseHTTPRequestHandler):
                 hotmart_id = str(data.get("hotmart_product_id","")).strip()
                 offer_id = str(data.get("hotmart_offer_id","")).strip()
                 utm = str(data.get("utm_campaign","")).strip()
+                events = data.get("events_enabled", DEFAULT_EVENTS)
+                if not isinstance(events, list) or not events or len(events)>5 or any(not isinstance(e,str) or e not in ALLOWED_EVENTS for e in events) or len(set(events)) != len(events):
+                    return self.send(400, {"error": "invalid_events_enabled"})
                 if any(len(v)>100 for v in (meta_id,hotmart_id,offer_id,utm)):
                     return self.send(400, {"error": "identifier_too_long"})
                 rows = sql("""INSERT INTO marketing.campaigns(product_id,name,external_id,source,medium,
-                             landing_url,checkout_url,meta_campaign_id,hotmart_product_id,hotmart_offer_id,utm_campaign)
-                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id,name,external_id""",
+                             landing_url,checkout_url,meta_campaign_id,hotmart_product_id,hotmart_offer_id,utm_campaign,events_enabled)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id,name,external_id""",
                            (int(data["product_id"]),name.strip(),external_id,source,"organic" if source=="organic" else "paid",
-                            landing,checkout,meta_id,hotmart_id,offer_id,utm))
+                            landing,checkout,meta_id,hotmart_id,offer_id,utm,events))
             else:
                 return self.send(404, {"error": "not_found"})
             return self.send(201, rows[0])
