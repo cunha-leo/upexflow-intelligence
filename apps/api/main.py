@@ -1,6 +1,6 @@
-﻿from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
-import json, os
+import json, os, re, hmac
 from pathlib import Path
 import psycopg
 from psycopg.rows import dict_row
@@ -8,7 +8,7 @@ DSN=os.getenv("DATABASE_URL","postgresql://intelligence:intelligence_dev@localho
 class Handler(BaseHTTPRequestHandler):
  def reply(self,code,data):
   body=json.dumps(data,default=str).encode()
-  self.send_response(code);self.send_header("Content-Type","application/json");self.send_header("Access-Control-Allow-Origin","http://localhost:5174");self.send_header("Access-Control-Allow-Headers","Content-Type");self.send_header("Access-Control-Allow-Methods","GET,POST,OPTIONS");self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body)
+  self.send_response(code);self.send_header("Content-Type","application/json");self.send_header("Access-Control-Allow-Origin","http://localhost:5174");self.send_header("Access-Control-Allow-Headers","Content-Type,Authorization");self.send_header("Access-Control-Allow-Methods","GET,POST,OPTIONS");self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body)
  def do_OPTIONS(self):self.reply(200,{})
  def execute(self,sql,params=()):
   with psycopg.connect(DSN,row_factory=dict_row) as c:
@@ -28,10 +28,16 @@ class Handler(BaseHTTPRequestHandler):
    self.reply(404,{"error":"not_found"})
   except Exception as e:self.reply(503,{"error":type(e).__name__})
  def do_POST(self):
+  token=os.getenv("INTELLIGENCE_ADMIN_TOKEN")
+  supplied=self.headers.get("Authorization","")
+  if not token or not hmac.compare_digest(supplied,"Bearer "+token):return self.reply(401,{"error":"unauthorized"})
   try:
    n=int(self.headers.get("Content-Length","0"))
    if n>8192:return self.reply(413,{"error":"too_large"})
    data=json.loads(self.rfile.read(n));path=urlparse(self.path).path
+   if not isinstance(data,dict):return self.reply(400,{"error":"invalid_payload"})
+   if any(len(str(v))>300 for v in data.values()):return self.reply(400,{"error":"field_too_long"})
+   if "slug" in data and not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}",data["slug"]):return self.reply(400,{"error":"invalid_slug"})
    if path=="/api/portfolios":
     result=self.execute("INSERT INTO core.portfolios(name,slug) VALUES(%s,%s) RETURNING id,name,slug",(data["name"],data["slug"]))
    elif path=="/api/products":
