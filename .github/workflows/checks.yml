@@ -1,4 +1,4 @@
-﻿name: intelligence-checks
+name: intelligence-checks
 on:
   push:
     branches: [main, "feature/**"]
@@ -16,10 +16,4 @@ jobs:
       - name: Verify contracts, HTTP security and app
         run: python -m unittest discover -s tests -v
       - name: Verify frontend JavaScript syntax
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          html=Path("apps/web/index.html").read_text()
-          Path("/tmp/intelligence-ui.js").write_text(html.split("<script>")[1].split("</script>")[0])
-          PY
-          node --check /tmp/intelligence-ui.js
+        run: node --check apps/web/app.js

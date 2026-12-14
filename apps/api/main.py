@@ -13,7 +13,8 @@ from modules.marketing.contract import safe_https, tracking_contract, preflight,
 
 DSN = os.environ.get("DATABASE_URL", "")
 ADMIN_TOKEN = os.environ.get("INTELLIGENCE_ADMIN_TOKEN", "")
-HTML_FILE = Path(__file__).with_name("index.html")
+WEB_DIR = Path(__file__).parent / "web"
+HTML_FILE = WEB_DIR / "index.html"
 
 
 def sql(statement, params=()):
@@ -48,6 +49,10 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             html = HTML_FILE.read_bytes()
             return self.send(200, html, "text/html; charset=utf-8")
+        if path == "/styles.css":
+            return self.send(200, (WEB_DIR / "styles.css").read_bytes(), "text/css; charset=utf-8")
+        if path == "/app.js":
+            return self.send(200, (WEB_DIR / "app.js").read_bytes(), "text/javascript; charset=utf-8")
         if path == "/health":
             try:
                 sql("SELECT 1")

@@ -10,7 +10,7 @@ class FoundationTests(unittest.TestCase):
 
     def test_single_service_serves_dashboard(self):
         source=(ROOT / "apps/api/main.py").read_text(encoding="utf-8-sig")
-        self.assertIn("with_name(", source)
+        self.assertIn("WEB_DIR", source)
         self.assertIn("0.0.0.0", source)
         self.assertIn("Path(__file__)", source)
 

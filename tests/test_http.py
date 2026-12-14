@@ -17,7 +17,8 @@ spec.loader.exec_module(api)
 class HttpContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        api.HTML_FILE = ROOT / "apps/web/index.html"
+        api.WEB_DIR = ROOT / "apps/web"
+        api.HTML_FILE = api.WEB_DIR / "index.html"
         api.ADMIN_TOKEN = "test-only-token"
         cls.server = ThreadingHTTPServer(("127.0.0.1", 0), api.Handler)
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
@@ -33,6 +34,13 @@ class HttpContractTests(unittest.TestCase):
         with urlopen(self.url + "/", timeout=3) as res:
             self.assertEqual(res.status, 200)
             self.assertIn(b"UpexFlow Intelligence", res.read())
+
+    def test_static_assets(self):
+        for path, marker in [("/app.js", b"function render"), ("/styles.css", b".shell")]:
+            with self.subTest(path=path):
+                with urlopen(self.url + path, timeout=3) as response:
+                    self.assertEqual(response.status, 200)
+                    self.assertIn(marker, response.read())
 
     def test_unauthenticated_api_is_blocked(self):
         with self.assertRaises(HTTPError) as ctx:

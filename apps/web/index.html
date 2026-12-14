@@ -1,5 +1,108 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>UpexFlow Intelligence</title><style>body{font:16px system-ui;background:#101b2b;color:#e9f1fa;margin:0}header{background:#182940;padding:22px}main{max-width:900px;margin:30px auto}section{background:#192c43;padding:20px;border-radius:12px;margin:16px 0}input[type=checkbox]{width:auto}input,select{padding:10px;margin:5px;background:#0b1725;color:white;border:1px solid #516579;border-radius:6px}button{background:#f2a34b;border:0;border-radius:6px;padding:11px;cursor:pointer}h1{margin:0}small{color:#9cb5ce}</style><header><h1>UpexFlow Intelligence</h1><small>Marketing & Ads · Homologação isolada</small></header><main><h2>Cadastro centralizado</h2><section><label>Selecionar portfolio</label><select id="portfolioFilter"><option value="">Todos</option></select></section><section><label>Token administrativo de homologação (mantido apenas nesta aba)</label><input id="adminToken" type="password" autocomplete="off" placeholder="Token administrativo"></section><section><h3>1. Portfólio</h3><form id="portfolio"><input name="name" placeholder="Nome" required><input name="slug" placeholder="identificador" required><button>Cadastrar</button></form></section><section><h3>2. Produto</h3><form id="product"><select name="portfolio_id" id="portfolios"></select><input name="name" placeholder="Nome" required><input name="slug" placeholder="identificador" required><button>Cadastrar</button></form></section><section><h3>3. Campanha</h3><form id="campaign"><select name="product_id" id="products"></select><input name="name" placeholder="Nome" required><input name="external_id" placeholder="ID / UTM" required><select name="source"><option value="meta">Meta</option><option value="google">Google</option></select><div><input name="landing_url" type="url" placeholder="Landing HTTPS"><input name="checkout_url" type="url" placeholder="Checkout HTTPS"><input name="meta_campaign_id" placeholder="ID campanha Meta"><input name="hotmart_product_id" placeholder="ID produto Hotmart"><input name="hotmart_offer_id" placeholder="ID oferta Hotmart"><input name="utm_campaign" placeholder="UTM campaign (opcional)"></div><fieldset style="border:1px solid #53677b;border-radius:8px;margin:12px 0"><legend>Eventos por campanha</legend><label><input type="checkbox" name="events_enabled" value="page_view" checked> Visualizacao</label> <label><input type="checkbox" name="events_enabled" value="scroll_depth" checked> Rolagem</label> <label><input type="checkbox" name="events_enabled" value="cta_click" checked> Clique CTA</label> <label><input type="checkbox" name="events_enabled" value="checkout_click" checked> Checkout</label> <label><input type="checkbox" name="events_enabled" value="purchase_confirmed"> Compra (somente webhook validado)</label></fieldset><button>Cadastrar</button></form></section><section><h3>Campanhas</h3><div id="list"></div><pre id="tracking"></pre></section><p id="status"></p></main><script>
-const api='';const el=id=>document.getElementById(id);async function request(path,data){const r=await fetch(api+path,data?{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+el('adminToken').value},body:JSON.stringify(data)}:{headers:{'Authorization':'Bearer '+el('adminToken').value}});if(!r.ok)throw Error(await r.text());return r.json()}
-async function load(){try{const [ps,pr,ca]=await Promise.all(['/api/portfolios','/api/products','/api/campaigns'].map(x=>request(x)));for(const [id,items] of [['portfolios',ps],['products',pr]]){el(id).replaceChildren(...items.map(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;return o}))}const current=el('portfolioFilter').value;const filter=el('portfolioFilter');filter.replaceChildren(...[{id:'',name:'Todos'},...ps].map(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.name;return o}));filter.value=current;const chosen=filter.value;const visibleProducts=chosen?pr.filter(x=>String(x.portfolio_id)===chosen):pr;const allowed=new Set(visibleProducts.map(x=>x.id));el('list').replaceChildren(...ca.filter(x=>allowed.has(x.product_id)).map(x=>{const row=document.createElement('div');row.style.padding='12px';const title=document.createElement('span');title.textContent=x.name+' - '+x.external_id+'  ';const contract=document.createElement('button');contract.textContent='Contrato';contract.onclick=async()=>el('tracking').textContent=JSON.stringify(await request('/api/campaigns/'+x.id+'/tracking'),null,2);const check=document.createElement('button');check.textContent='Preflight';check.style.marginLeft='8px';check.onclick=async()=>el('tracking').textContent=JSON.stringify(await request('/api/campaigns/'+x.id+'/preflight'),null,2);row.append(title,contract,check);return row}))}catch(e){el('status').textContent=e.message}}
-for(const [id,path] of [['portfolio','portfolios'],['product','products'],['campaign','campaigns']])el(id).onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);const data=Object.fromEntries(fd);if(path==="campaigns")data.events_enabled=fd.getAll("events_enabled");try{await request('/api/'+path,data);e.target.reset();el('status').textContent='Cadastrado';await load()}catch(err){el('status').textContent=err.message}};el('adminToken').addEventListener('change',load);el('portfolioFilter').addEventListener('change',load);load()
-</script></html>
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>UpexFlow Intelligence - Homologacao</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">U</span><div><strong>UpexFlow</strong><small>INTELLIGENCE</small></div></div>
+      <p class="section-tag">PLATAFORMA</p>
+      <nav aria-label="Modulos">
+        <div class="nav-current">Marketing &amp; Ads <span class="dot"></span></div>
+        <div class="nav-future">Carrinhos <span>Em preparo</span></div>
+        <div class="nav-future">Diagnosticos <span>Em preparo</span></div>
+        <div class="nav-future">Monitoramento <span>Em preparo</span></div>
+        <div class="nav-future">Minerador <span>Em preparo</span></div>
+      </nav>
+      <div class="side-foot">Fundacao modular <strong>0.1</strong><p>Sem conexoes com campanhas ativas.</p></div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div><p class="eyebrow">AMBIENTE ISOLADO / HOMOLOGACAO</p><h1>Marketing &amp; Ads</h1>
+          <p class="subtitle">Central de portfolios, produtos, campanhas e contratos de rastreamento.</p></div>
+        <div class="health" id="health">Verificando ambiente</div>
+      </header>
+
+      <section class="toolbar card" aria-label="Contexto de trabalho">
+        <div><label for="portfolioFilter">Portfolio em foco</label>
+          <select id="portfolioFilter"><option value="">Todos os portfolios</option></select></div>
+        <div><label for="adminToken">Acesso administrativo de homologacao</label>
+          <input id="adminToken" type="password" autocomplete="off" placeholder="Token administrativo"></div>
+        <p class="note">Token somente nesta aba, sem armazenamento no navegador.</p>
+      </section>
+
+      <div class="flow-head"><h2>Configuracao comercial</h2><p>Cadastros independentes, sem alteracao na Meta ou Hotmart.</p></div>
+      <section class="cards-grid">
+        <article class="card">
+          <p class="step">01 / ESTRUTURA</p><h3>Novo portfolio</h3>
+          <form id="portfolio">
+            <label for="portfolioName">Nome</label><input id="portfolioName" name="name" placeholder="Ex.: UpexFlow" required minlength="2">
+            <label for="portfolioSlug">Identificador</label><input id="portfolioSlug" name="slug" placeholder="upexflow" required pattern="[a-z0-9-]+">
+            <button type="submit">Cadastrar portfolio</button>
+          </form>
+        </article>
+        <article class="card">
+          <p class="step">02 / CATALOGO</p><h3>Novo produto</h3>
+          <form id="product">
+            <label for="portfolios">Portfolio</label><select id="portfolios" name="portfolio_id" required></select>
+            <label for="productName">Nome</label><input id="productName" name="name" placeholder="Ex.: Metodo MAPA" required minlength="2">
+            <label for="productSlug">Identificador</label><input id="productSlug" name="slug" placeholder="mapa" required pattern="[a-z0-9-]+">
+            <button type="submit">Cadastrar produto</button>
+          </form>
+        </article>
+      </section>
+
+      <section class="card">
+        <p class="step">03 / AQUISICAO</p><h3>Configurar campanha</h3>
+        <p class="card-sub">Vincule identificadores e eventos aqui. Nao e necessario alterar o codigo de cada landing para cadastrar uma campanha.</p>
+        <form id="campaign">
+          <div class="form-grid">
+            <div><label for="products">Produto</label><select id="products" name="product_id" required></select></div>
+            <div><label for="campaignName">Nome da campanha</label><input id="campaignName" name="name" placeholder="Campanha T01" required minlength="2"></div>
+            <div><label for="campaignExternal">ID interno / tracking</label><input id="campaignExternal" name="external_id" placeholder="T01" required></div>
+            <div><label for="source">Origem</label><select id="source" name="source"><option value="meta">Meta Ads</option><option value="google">Google Ads</option><option value="organic">Organico</option></select></div>
+            <div><label for="landing">Landing HTTPS</label><input id="landing" type="url" name="landing_url" placeholder="https://..."></div>
+            <div><label for="checkout">Checkout HTTPS</label><input id="checkout" type="url" name="checkout_url" placeholder="https://..."></div>
+            <div><label for="metaID">Campanha Meta ID</label><input id="metaID" name="meta_campaign_id" placeholder="Identificador Meta"></div>
+            <div><label for="hotmartID">Produto Hotmart ID</label><input id="hotmartID" name="hotmart_product_id" placeholder="Identificador Hotmart"></div>
+            <div><label for="offerID">Oferta Hotmart ID</label><input id="offerID" name="hotmart_offer_id" placeholder="Opcional"></div>
+            <div><label for="utmCampaign">UTM campaign</label><input id="utmCampaign" name="utm_campaign" placeholder="Padrao: ID interno"></div>
+          </div>
+          <fieldset class="event-config">
+            <legend>Eventos previstos no tracking</legend>
+            <label><input type="checkbox" name="events_enabled" value="page_view" checked> Visualizacao</label>
+            <label><input type="checkbox" name="events_enabled" value="scroll_depth" checked> Rolagem</label>
+            <label><input type="checkbox" name="events_enabled" value="cta_click" checked> Clique CTA</label>
+            <label><input type="checkbox" name="events_enabled" value="checkout_click" checked> Checkout</label>
+            <label><input type="checkbox" name="events_enabled" value="purchase_confirmed"> Compra confirmada*</label>
+          </fieldset>
+          <p class="note">* Compra confirmada exigira webhook autenticado da Hotmart. A integracao ainda nao esta ativa.</p>
+          <button type="submit" class="primary">Registrar campanha</button>
+        </form>
+      </section>
+
+      <div class="detail-grid">
+        <section class="card">
+          <h3>Campanhas cadastradas</h3>
+          <p class="card-sub">Contrato e preflight de configuracao.</p>
+          <div id="list" class="campaign-list" aria-live="polite">Nenhuma campanha carregada.</div>
+        </section>
+        <section class="card">
+          <h3>Inspecao de contrato</h3>
+          <p class="card-sub">O preflight nao equivale a validar pixels e webhooks externos.</p>
+          <pre id="tracking" class="tracking-result">Selecione uma campanha.</pre>
+        </section>
+      </div>
+      <p id="status" class="status" role="status"></p>
+      <footer>UpexFlow Intelligence / Ambiente de homologacao / Nenhuma operacao em campanhas reais</footer>
+    </main>
+  </div>
+</body>
+</html>
