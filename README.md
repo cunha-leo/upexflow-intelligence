@@ -1,5 +1,7 @@
 # UpexFlow Intelligence
 
+> **LEIA PRIMEIRO — Regra operacional obrigatória (14/12/2026):** [Analytics independente do Pixel Meta, novos produtos e campanhas](LEIA-PRIMEIRO-ANALYTICS-E-CAMPANHAS.md). Todos os agentes devem ler também [AGENTS.md](AGENTS.md) antes de qualquer alteração. Testar landing sem aceitar o Pixel, navegadores in-app, POST HTTP 204, banco e Intelligence. As referências de release R10 abaixo são históricas; **não** instruem downgrade da produção.
+
 > **Release mais recente: R10 (10/12 BRT)** — O painel unificado agora inclui T05 Brasil e T05 LATAM no mesmo portfólio UpexFlow, preservando mercado/Hotmart separados. Intelligence mapa-t05-latam-catalog-20261210-r10; Trade landing r5 e coletor r4 inalterados. Veja [QA e rollout LATAM](docs/MAPA-T05-LATAM-DYNAMIC-CATALOG-20261210.md).
 
 
