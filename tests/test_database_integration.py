@@ -1,0 +1,110 @@
+﻿"""Integration test against ephemeral PostgreSQL in GitHub Actions.
+
+No private UpexFlow account credentials or live production data are used.
+"""
+import json
+import os
+import pathlib
+import sys
+import threading
+import unittest
+import uuid
+from http.server import ThreadingHTTPServer
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+import psycopg
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from apps.api import main as api
+
+
+@unittest.skipUnless(os.environ.get("INTELLIGENCE_CI_DB_URL"), "CI database not configured")
+class DatabaseIntegrationTests(unittest.TestCase):
+    def test_real_postgres_crud_and_tracking_contract(self):
+        dsn = os.environ["INTELLIGENCE_CI_DB_URL"]
+        api.DSN = dsn
+        api.ADMIN_TOKEN = "ci-test-token-only"
+        server = ThreadingHTTPServer(("127.0.0.1", 0), api.Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        base = "http://127.0.0.1:" + str(server.server_address[1])
+        slug = "ci-" + uuid.uuid4().hex[:12]
+        portfolio_id = product_id = campaign_id = None
+
+        def call(method, path, data=None):
+            raw = json.dumps(data).encode() if data is not None else None
+            request = Request(base + path, data=raw, method=method,
+                              headers={"Authorization":"Bearer ci-test-token-only",
+                                       "Content-Type":"application/json"})
+            with urlopen(request, timeout=5) as response:
+                return response.status, json.load(response)
+
+        try:
+            status, portfolio = call("POST", "/api/portfolios",
+                                    {"name":"QA Portfolio","slug":slug})
+            self.assertEqual(status, 201)
+            portfolio_id = portfolio["id"]
+            status, product = call("POST","/api/products",
+                                   {"portfolio_id":portfolio_id,"name":"QA Product","slug":"qa-product"})
+            self.assertEqual(status, 201)
+            product_id = product["id"]
+
+            status, campaign = call("POST","/api/campaigns", {
+                "product_id": product_id, "name":"QA Campaign", "external_id":"T01",
+                "source":"meta", "landing_url":"https://example.com/mapa/",
+                "checkout_url":"https://pay.example.com/checkout/",
+                "meta_campaign_id":"12345", "hotmart_product_id":"9097865",
+                "hotmart_offer_id":"QA1","utm_campaign":"ci-test",
+                "events_enabled":["page_view","scroll_depth","cta_click","checkout_click"]
+            })
+            self.assertEqual(status, 201)
+            campaign_id = campaign["id"]
+
+            _, portfolios = call("GET","/api/portfolios")
+            self.assertTrue(any(p["slug"] == slug for p in portfolios))
+            _, campaigns = call("GET","/api/campaigns")
+            self.assertTrue(any(c["id"] == campaign_id for c in campaigns))
+
+            _, contract = call("GET","/api/campaigns/" + str(campaign_id) + "/tracking")
+            self.assertEqual(contract["utm_campaign"], "ci-test")
+            self.assertEqual(contract["events_enabled"], ["page_view","scroll_depth","cta_click","checkout_click"])
+            _, preflight = call("GET","/api/campaigns/" + str(campaign_id) + "/preflight")
+            self.assertTrue(preflight["config_complete"])
+            self.assertEqual(preflight["external_verification"]["hotmart_webhook"], "not_tested")
+
+            with self.assertRaises(HTTPError) as conflict:
+                call("POST","/api/portfolios", {"name":"Duplicate","slug":slug})
+            self.assertEqual(conflict.exception.code, 409)
+            with self.assertRaises(HTTPError) as bad:
+                call("POST","/api/products", {"portfolio_id":999999999999,"name":"Invalid","slug":"invalid"})
+            self.assertEqual(bad.exception.code, 400)
+
+            with psycopg.connect(dsn) as db:
+                with db.cursor() as cursor:
+                    cursor.execute("""INSERT INTO marketing.tracking_events
+                        (event_id,campaign_id,session_id,event_type,occurred_at,consent_state)
+                        VALUES (%s,%s,%s,%s,now(),%s)""",
+                        (uuid.uuid4(),campaign_id,"qa-session","page_view","granted"))
+                db.commit()
+                with db.cursor() as cursor:
+                    cursor.execute("SELECT COUNT(*) FROM marketing.tracking_events WHERE campaign_id=%s",(campaign_id,))
+                    self.assertEqual(cursor.fetchone()[0],1)
+        finally:
+            with psycopg.connect(dsn) as db:
+                with db.cursor() as cursor:
+                    if campaign_id is not None:
+                        cursor.execute("DELETE FROM marketing.tracking_events WHERE campaign_id=%s",(campaign_id,))
+                        cursor.execute("DELETE FROM marketing.campaigns WHERE id=%s",(campaign_id,))
+                    if product_id is not None:
+                        cursor.execute("DELETE FROM core.products WHERE id=%s",(product_id,))
+                    if portfolio_id is not None:
+                        cursor.execute("DELETE FROM core.portfolios WHERE id=%s",(portfolio_id,))
+                db.commit()
+            server.shutdown()
+            server.server_close()
+
+
+if __name__ == "__main__":
+    unittest.main()
