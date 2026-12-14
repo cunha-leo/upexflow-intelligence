@@ -1,5 +1,8 @@
 # LEIA PRIMEIRO — UpexFlow Intelligence | Campanhas, landing pages e analytics
 
+> **Atualização operacional em 14/12/2026 — MAPA R2 UNIFICADO:** BR e LATAM compartilham o mesmo script `/mapa/js/mapa-analytics-appfirst.js?v=mapa-unified-20261214-r2`, com `offer_click` distinto de `checkout_click`, identificação de CTA por posição real, `ma/ml`, compatibilidade WebView e GPC. Imagem homologada: `easypanel/projects_upexflow/upexflow-land:mapa-unified-20261214-r2`; SHA-256 JS `e929cd269be2f8066083ade9b11d5b4d310beb80c119da619f82774b06b8fa79`. **Leia [relatório R2](docs/MAPA-T06-ANALYTICS-UNIFICADO-20261214.md) e [fonte canônico](releases/mapa-t06-20261214/mapa-analytics-appfirst.js)** antes de reconstruir. A seção R1 abaixo é histórico.\n\n
+
+
 **Regra operacional obrigatória para qualquer agente, orquestrador, Claude, ChatGPT Work ou desenvolvedor. Vigente desde 14/12/2026.**
 
 > **BLOQUEIO DE RELEASE:** não considerar produto/campanha homologado sem validar duas cadeias independentes: (1) Meta Ads para aquisição e (2) API própria para comportamento, CTA e atribuição. O Pixel Meta NUNCA é pré-condição de inicialização da API própria. O consentimento específico do Pixel não pode ser usado como chave geral que desligue as métricas próprias. Medição própria deve ter base legal válida, transparência, minimização, respeitar opt-out explícito e Global Privacy Control (GPC). Não contornar recusa de rastreamento.

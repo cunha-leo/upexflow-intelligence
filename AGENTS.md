@@ -1,5 +1,8 @@
 # ⚠️ LEITURA OBRIGATÓRIA DE AGENTES — REGRA VIGENTE (14/12/2026)
 
+> **Release MAPA R2 (14/12/2026):** as duas landings agora carregam um único código de analytics em `/mapa/js/mapa-analytics-appfirst.js?v=mapa-unified-20261214-r2`. Imagem ativa documentada: `mapa-unified-20261214-r2`. **Antes de qualquer rebuild, leia [MAPA T06 — Analytics unificado R2](docs/MAPA-T06-ANALYTICS-UNIFICADO-20261214.md)** e utilize o fonte preservado em [releases/mapa-t06-20261214](releases/mapa-t06-20261214/mapa-analytics-appfirst.js). As descrições anteriores de R1 são históricas, não instruções de downgrade.\n\n
+
+
 **ANTES de criar, importar, editar ou publicar qualquer produto, campanha, criativo, landing, Pixel, analytics, checkout ou multicarrinho, leia na íntegra:**
 
 1. [LEIA-PRIMEIRO-ANALYTICS-E-CAMPANHAS.md](LEIA-PRIMEIRO-ANALYTICS-E-CAMPANHAS.md) — runbook obrigatório, matriz de testes, HTTP 204, PostgreSQL, privacidade e handoff.
