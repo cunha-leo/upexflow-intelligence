@@ -55,3 +55,14 @@ Em 13/12/2026 foram incluídas as duas ofertas T06 no catálogo e publicada uma 
 ## Regra de manutenção
 
 Sempre que um novo produto ou campanha for lançado, consultar este documento **antes de reutilizar scripts de rastreamento**. Não transportar uma exigência de autorização de Pixel para o coletor próprio. Cada nova oferta requer cadastro específico na central multicarrinho. Preserve rastreio ético, fonte de dados verificável e independência das integrações.
+
+
+## Compatibilidade com navegadores in-app (r11, 13/12/2026)
+
+Uma segunda falha independente do Pixel foi reproduzida na Travessas: `start()` retornava sem gerar evento quando `crypto.randomUUID()` não existia. Essa função pode faltar em versões antigas de browsers incorporados ao Facebook/Instagram, embora `crypto.getRandomValues()` esteja disponível. O efeito era a perda de `page_view`, rolagem e clique de CTA.
+
+**Correção publicada:** `pressopen-firstparty-compat-20261213-r11` no serviço gerenciado pelo EasyPanel. `newVisitId()` prefere `crypto.randomUUID()` e, quando indisponível, usa `crypto.getRandomValues()` para gerar UUID v4 efêmero. Sem identificadores persistentes, `Math.random()`, fingerprinting ou cookies de publicidade. Mantidos a recusa explícita e o Global Privacy Control; o Pixel Meta continua independente e somente com autorização.
+
+**QA:** testes de Chrome normal e navegador simulado sem `crypto.randomUUID()` passaram, gerando `page_view` e `section_view`. Testes de opt-out e GPC geraram zero eventos e não carregaram Pixel. A landing pública foi testada diretamente na r11 com HTTP 200. Teste real contra o coletor retornou HTTP 204 e persistiu 14 eventos de uma única visita de QA no PostgreSQL; os 14 registros foram apagados após a verificação. Os anúncios reais C e D da Meta foram conferidos e apontam para `utm_campaign=pressopen_travessas_t03` com `utm_content=c_escolha` e `d_valor`, respectivamente.
+
+**Checklist obrigatório adicional para cada nova landing:** simular ausência de `crypto.randomUUID()` com `crypto.getRandomValues()` disponível; verificar inicialização da coleta, recebimento HTTP, persistência, painel por origem e respeito a preferências de privacidade. Nenhum dado comportamental anterior não coletado pode ser reconstruído. Não considerar homologação comercial completa sem visitantes reais após a correção e webhook com atribuição.
