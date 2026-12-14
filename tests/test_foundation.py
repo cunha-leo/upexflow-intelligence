@@ -1,4 +1,4 @@
-﻿import ast
+import ast
 import pathlib
 import unittest
 
@@ -7,6 +7,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 class FoundationTests(unittest.TestCase):
     def test_python_syntax(self):
         ast.parse((ROOT / "apps/api/main.py").read_text(encoding="utf-8-sig"))
+
+    def test_single_service_serves_dashboard(self):
+        source=(ROOT / "apps/api/main.py").read_text(encoding="utf-8-sig")
+        self.assertIn("with_name(", source)
+        self.assertIn("0.0.0.0", source)
+        self.assertIn("Path(__file__)", source)
 
     def test_schemas_and_unique_keys(self):
         sql = (ROOT / "database/migrations/001_initial.sql").read_text(encoding="utf-8-sig")
