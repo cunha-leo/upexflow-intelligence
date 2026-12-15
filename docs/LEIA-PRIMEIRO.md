@@ -1,4 +1,4 @@
-﻿# UpexFlow Intelligence — estado inicial da nova arquitetura
+# UpexFlow Intelligence — estado inicial da nova arquitetura
 Data-base: 14/12/2026
 
 ## Fonte oficial
@@ -17,10 +17,10 @@ Data-base: 14/12/2026
 - Testes de contrato/HTTP e teste SQL transacional na VPS.
 
 ## Incompleto / bloqueado
-- DATABASE_URL e INTELLIGENCE_ADMIN_TOKEN ainda nao configurados no intelligence-web.
-- /health retorna HTTP 503 enquanto faltam credenciais.
+- DATABASE_URL e INTELLIGENCE_ADMIN_TOKEN configurados e verificados no intelligence-web pelo EasyPanel em 15/12/2026.
+- /health retorna HTTP 200 apos deploy; banco PostgreSQL conectado.
 - Sem dominio de homologacao.
-- Gateway Authelia e autorizacao de usuarios nao homologados.
+- CRUD real portfólio/produto/campanha, PATCH, tracking e preflight validados com registros temporários removidos; gateway Authelia e autorização de usuários ainda pendentes.
 - Captura first-party real e webhooks Meta/Hotmart ainda nao implementados.
 - Integracao operacional com campanhas reais ainda nao realizada.
 - Design final e migracao do legado ainda nao homologados.
@@ -29,3 +29,11 @@ Data-base: 14/12/2026
 Nao alterar, reiniciar ou remover o Intelligence legado. Nenhum novo servico fora do EasyPanel.
 O codigo de release sai exclusivamente do Git. Nao anunciar homologacao E2E ate
 testar CRUD real, login/gateway e integracoes.
+
+## Marco de homologacao 15/12/2026
+- Ajuste feito pela aba existente do Edge autenticada no EasyPanel, usando Desktop Remote e UI Automation.
+- Segredos persistidos no editor Ambiente e leitura de retorno positiva; nunca salvos no Git.
+- Deploy EasyPanel, resposta /health 200 com database ok.
+- CRUD HTTP real: POST portfolio 201, produto 201, campanha 201, PATCH 200, tracking/preflight 200, persistencia validada.
+- Registros temporarios de QA removidos após os testes; campanhas de producao nao alteradas.
+- Falta ainda homologar acesso Authelia, ingestao first-party e fontes Meta/Hotmart.
