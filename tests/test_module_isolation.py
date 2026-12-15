@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 import unittest
 from pathlib import Path
 
@@ -34,6 +34,34 @@ class ModuleBoundaryTests(unittest.TestCase):
         self.assertEqual(status,400)
         self.assertEqual(value["error"],"invalid_slug")
         self.assertFalse(calls)
+
+    def test_marketing_edit_rejects_unsafe_fields_without_db(self):
+        calls=[]
+        status, value=marketing.patch("/api/campaigns/1",
+            {"product_id":99},lambda *args:calls.append(args))
+        self.assertEqual(status,400)
+        self.assertEqual(value["error"],"invalid_edit_fields")
+        self.assertFalse(calls)
+
+    def test_marketing_edit_rejects_insecure_landing_without_db(self):
+        calls=[]
+        status, value=marketing.patch("/api/campaigns/1",
+            {"landing_url":"http://example.com"},lambda *args:calls.append(args))
+        self.assertEqual(status,400)
+        self.assertEqual(value["error"],"invalid_https_url")
+        self.assertFalse(calls)
+
+    def test_marketing_edit_validated_whitelist(self):
+        calls=[]
+        def fake_db(sql,values):
+            calls.append((sql,values))
+            return [{"id":1, "name":"Campanha Ajustada"}]
+        status, result=marketing.patch("/api/campaigns/1",
+            {"name":"  Campanha Ajustada  ","utm_campaign":"novo_teste"},fake_db)
+        self.assertEqual(status,200)
+        self.assertEqual(result["name"],"Campanha Ajustada")
+        self.assertIn("SET name=%s, utm_campaign=%s",calls[0][0])
+        self.assertEqual(calls[0][1],("Campanha Ajustada","novo_teste",1))
 
 if __name__=="__main__":
     unittest.main()

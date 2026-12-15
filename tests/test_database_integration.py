@@ -1,4 +1,4 @@
-﻿"""Integration test against ephemeral PostgreSQL in GitHub Actions.
+"""Integration test against ephemeral PostgreSQL in GitHub Actions.
 
 No private UpexFlow account credentials or live production data are used.
 """
@@ -73,6 +73,19 @@ class DatabaseIntegrationTests(unittest.TestCase):
             _, preflight = call("GET","/api/campaigns/" + str(campaign_id) + "/preflight")
             self.assertTrue(preflight["config_complete"])
             self.assertEqual(preflight["external_verification"]["hotmart_webhook"], "not_tested")
+
+            status, edited = call("PATCH", "/api/campaigns/" + str(campaign_id), {
+                "utm_campaign":"ci-edited",
+                "landing_url":"https://example.com/updated/"
+            })
+            self.assertEqual(status, 200)
+            self.assertEqual(edited["utm_campaign"], "ci-edited")
+            _, updated_contract = call("GET","/api/campaigns/" + str(campaign_id) + "/tracking")
+            self.assertEqual(updated_contract["utm_campaign"], "ci-edited")
+
+            with self.assertRaises(HTTPError) as bad_patch:
+                call("PATCH","/api/campaigns/" + str(campaign_id), {"product_id":999})
+            self.assertEqual(bad_patch.exception.code, 400)
 
             with self.assertRaises(HTTPError) as conflict:
                 call("POST","/api/portfolios", {"name":"Duplicate","slug":slug})

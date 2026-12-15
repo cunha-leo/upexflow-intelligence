@@ -1,4 +1,4 @@
-﻿"""UpexFlow Intelligence HTTP adapter. Business logic lives in isolated modules."""
+"""UpexFlow Intelligence HTTP adapter. Business logic lives in isolated modules."""
 import hmac
 import json
 import os
@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 import psycopg
 from psycopg.rows import dict_row
 from modules.core.api import get as core_get, post as core_post
-from modules.marketing.api import get as marketing_get, post as marketing_post
+from modules.marketing.api import get as marketing_get, post as marketing_post, patch as marketing_patch
 
 DSN = os.environ.get("DATABASE_URL", "")
 ADMIN_TOKEN = os.environ.get("INTELLIGENCE_ADMIN_TOKEN", "")
@@ -68,6 +68,21 @@ class Handler(BaseHTTPRequestHandler):
                 if result is not None:
                     return self.send(*result)
             return self.send(404, {"error":"not_found"})
+        except Exception:
+            return self.send(503, {"error":"service_unavailable"})
+
+    def do_PATCH(self):
+        if not self.authenticated():
+            return self.send(401, {"error":"unauthorized"})
+        try:
+            length = int(self.headers.get("Content-Length","0"))
+            if length < 2 or length > 8192:
+                return self.send(413, {"error":"invalid_body_size"})
+            data = json.loads(self.rfile.read(length))
+            result = marketing_patch(urlparse(self.path).path, data, sql)
+            return self.send(*result) if result is not None else self.send(404, {"error":"not_found"})
+        except (TypeError, ValueError, KeyError, json.JSONDecodeError):
+            return self.send(400, {"error":"invalid_payload"})
         except Exception:
             return self.send(503, {"error":"service_unavailable"})
 
