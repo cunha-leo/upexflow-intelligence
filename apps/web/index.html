@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
@@ -100,6 +100,32 @@
           <pre id="tracking" class="tracking-result">Selecione uma campanha.</pre>
         </section>
       </div>
+      <section id="campaignEditSection" class="card" hidden>
+        <p class="step">04 / MANUTENCAO SEGURA</p>
+        <h3>Editar configuracao da campanha</h3>
+        <p class="card-sub">Altera apenas o cadastro interno. Nenhuma mudanca sera enviada a Meta ou Hotmart.</p>
+        <form id="campaignEdit">
+          <div class="form-grid">
+            <div><label for="editName">Nome</label><input id="editName" name="name" required minlength="2"></div>
+            <div><label for="editLanding">Landing HTTPS</label><input id="editLanding" name="landing_url" type="url"></div>
+            <div><label for="editCheckout">Checkout HTTPS</label><input id="editCheckout" name="checkout_url" type="url"></div>
+            <div><label for="editMeta">ID da campanha Meta</label><input id="editMeta" name="meta_campaign_id"></div>
+            <div><label for="editHotmart">ID do produto Hotmart</label><input id="editHotmart" name="hotmart_product_id"></div>
+            <div><label for="editOffer">ID da oferta Hotmart</label><input id="editOffer" name="hotmart_offer_id"></div>
+            <div><label for="editUtm">UTM campaign</label><input id="editUtm" name="utm_campaign"></div>
+          </div>
+          <fieldset class="event-config">
+            <legend>Eventos habilitados</legend>
+            <label><input type="checkbox" name="events_enabled" value="page_view"> Visualizacao</label>
+            <label><input type="checkbox" name="events_enabled" value="scroll_depth"> Rolagem</label>
+            <label><input type="checkbox" name="events_enabled" value="cta_click"> Clique CTA</label>
+            <label><input type="checkbox" name="events_enabled" value="checkout_click"> Checkout</label>
+            <label><input type="checkbox" name="events_enabled" value="purchase_confirmed"> Compra confirmada*</label>
+          </fieldset>
+          <div class="form-actions"><button type="submit">Salvar configuracao</button>
+          <button type="button" id="cancelCampaignEdit" class="secondary-button">Cancelar</button></div>
+        </form>
+      </section>
       <p id="status" class="status" role="status"></p>
       <footer>UpexFlow Intelligence / Ambiente de homologacao / Nenhuma operacao em campanhas reais</footer>
     </main>

@@ -1,13 +1,13 @@
-﻿"use strict";
+"use strict";
 
 const el = (id) => document.getElementById(id);
-const state = { portfolios: [], products: [], campaigns: [] };
+const state = { portfolios: [], products: [], campaigns: [], editingCampaignId: null };
 
-async function api(path, data) {
+async function api(path, data, method = "POST") {
   const headers = { Authorization: "Bearer " + el("adminToken").value };
   if (data !== undefined) headers["Content-Type"] = "application/json";
   const response = await fetch(path, {
-    method: data === undefined ? "GET" : "POST",
+    method: data === undefined ? "GET" : method,
     headers,
     body: data === undefined ? undefined : JSON.stringify(data),
     cache: "no-store"
@@ -62,10 +62,52 @@ function render() {
     preflight.type = "button";
     preflight.textContent = "Preflight";
     preflight.addEventListener("click", () => showContract(campaign.id, "preflight"));
-    row.append(label, contract, preflight);
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.textContent = "Editar";
+    edit.addEventListener("click", () => openCampaignEdit(campaign));
+    row.append(label, contract, preflight, edit);
     list.append(row);
   }
 }
+
+function openCampaignEdit(campaign) {
+  state.editingCampaignId = campaign.id;
+  const form = el("campaignEdit");
+  form.elements.name.value = campaign.name;
+  for (const field of ["landing_url", "checkout_url", "meta_campaign_id",
+                      "hotmart_product_id", "hotmart_offer_id", "utm_campaign"]) {
+    form.elements[field].value = campaign[field] || "";
+  }
+  const enabled = new Set(campaign.events_enabled || []);
+  for (const box of form.querySelectorAll('input[name="events_enabled"]')) {
+    box.checked = enabled.has(box.value);
+  }
+  el("campaignEditSection").hidden = false;
+  el("campaignEditSection").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+el("cancelCampaignEdit").addEventListener("click", () => {
+  state.editingCampaignId = null;
+  el("campaignEditSection").hidden = true;
+});
+
+el("campaignEdit").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (state.editingCampaignId == null) return;
+  const fields = new FormData(event.currentTarget);
+  const payload = Object.fromEntries(fields);
+  payload.events_enabled = fields.getAll("events_enabled");
+  try {
+    await api("/api/campaigns/" + state.editingCampaignId, payload, "PATCH");
+    state.editingCampaignId = null;
+    el("campaignEditSection").hidden = true;
+    await refresh();
+    el("status").textContent = "Configuracao atualizada no Intelligence.";
+  } catch (error) {
+    el("status").textContent = "Falha ao atualizar: " + error.message;
+  }
+});
 
 async function showContract(id, kind) {
   const result = el("tracking");

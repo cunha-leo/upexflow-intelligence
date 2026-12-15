@@ -40,3 +40,5 @@ button:hover{filter:brightness(1.08)}button:focus-visible{outline:3px solid #fff
   .sidebar .nav-future span{display:none}
   .sidebar .nav-current{min-width:0}
 }
+
+[hidden]{display:none!important}.form-actions{display:flex;gap:12px;flex-wrap:wrap}.secondary-button{background:#2f4357;color:#f1f5f9}
