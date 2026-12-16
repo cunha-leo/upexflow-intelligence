@@ -121,6 +121,38 @@ async function showContract(id, kind) {
   }
 }
 
+function showHistoryChart(item) {
+  const target=el("historyChart");
+  target.replaceChildren();
+  const heading=document.createElement("strong");
+  heading.textContent=item.campaign_key + " / " + item.window_days + " dia(s)";
+  target.append(heading);
+  const metrics=[
+    ["Visitas",item.summary?.visits],
+    ["Cliques no checkout",item.summary?.checkout_click],
+    ["Interesses no app",item.summary?.app_interest_click]
+  ].filter(([_,value])=>typeof value==="number" && Number.isFinite(value) && value>=0);
+  if (!metrics.length) {
+    const notice=document.createElement("p");
+    notice.textContent="Nenhuma m\u00e9trica agregada neste snapshot.";
+    target.append(notice);
+    return;
+  }
+  const maximum=Math.max(1,...metrics.map(([_,value])=>value));
+  for (const [name,value] of metrics) {
+    const row=document.createElement("div");row.className="chart-row";
+    const title=document.createElement("span");
+    title.textContent=name+" ? "+value.toLocaleString("pt-BR");
+    const track=document.createElement("div");track.className="chart-track";
+    const fill=document.createElement("div");fill.className="chart-fill";
+    fill.style.width=Math.max(0,Math.min(100,100*value/maximum))+"%";
+    track.append(fill);row.append(title,track);target.append(row);
+  }
+  const note=document.createElement("small");
+  note.textContent="Volumes de eventos distintos, sem deduplica\u00e7\u00e3o de compras. Snapshot hist\u00f3rico, n\u00e3o leitura em tempo real.";
+  target.append(note);
+}
+
 async function loadOperations() {
   const show = (id, value) => { el(id).textContent = value; };
   const days = el("opsDays").value;
@@ -145,9 +177,13 @@ async function loadOperations() {
       counts.textContent = item.window_days + " dia(s) ? Visitas: " + visits + " ? Cliques checkout: " + checkout;
       const date = document.createElement("span");
       date.textContent = "Snapshot hist\u00f3rico: " + (item.saved_at || "data n\u00e3o informada");
-      box.append(title, counts, date);
+      const plot=document.createElement("button");
+      plot.type="button";plot.textContent="Ver gráfico";
+      plot.addEventListener("click",()=>showHistoryChart(item));
+      box.append(title, counts, date, plot);
       archive.append(box);
     }
+    if (historical.length) showHistoryChart(historical[0]);
     const numbers = ops.registry || {};
     for (const [id,key] of [
       ["kpiPortfolios","portfolios"],["kpiProducts","products"],

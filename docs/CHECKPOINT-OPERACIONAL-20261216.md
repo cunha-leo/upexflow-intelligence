@@ -44,3 +44,7 @@ credenciais, segurança e rollback; somente após isso planejar desligamento.
 - Auditoria visual identificou caracteres corrompidos na copy nova. Corrigidos por entidades HTML e escapes Unicode em JS.
 - QA de interface usa mocks para as respostas; endpoints reais da VPS foram validados separadamente.
 - CI do commit da funcionalidade passou nos jobs de contratos e PostgreSQL.
+## Visualizacao de historico na interface
+- Dashboard tem grafico de barras por snapshot de MAPA para visitas, cliques no checkout e interesse no app quando existentes.
+- Sem taxa de conversao inventada: barras exibem apenas volumes brutos do mesmo snapshot.
+- QA headless Edge (1440px, 390px) validou 3 metricas, nenhum overflow horizontal e nenhum erro JS.
