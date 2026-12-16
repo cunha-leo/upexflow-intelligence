@@ -20,7 +20,7 @@
         <div class="nav-future">Monitoramento <span>Em preparo</span></div>
         <div class="nav-future">Minerador <span>Em preparo</span></div>
       </nav>
-      <div class="side-foot">Fundacao modular <strong>0.1</strong><p>Sem conexoes com campanhas ativas.</p></div>
+      <div class="side-foot">Fundacao modular <strong>0.1</strong><p>Campanhas de produ??o: somente leitura.</p></div>
     </aside>
 
     <main>
@@ -36,6 +36,36 @@
         <div><label for="adminToken">Acesso administrativo de homologacao</label>
           <input id="adminToken" type="password" autocomplete="off" placeholder="Token administrativo"></div>
         <p class="note">Token somente nesta aba, sem armazenamento no navegador.</p>
+      </section>
+
+      <section class="card operations" aria-label="Visao operacional de homologacao">
+        <div class="operations-head"><div><p class="step">VISIBILIDADE / SOMENTE LEITURA</p>
+        <h2>Opera??o monitorada</h2>
+        <p class="card-sub">Invent?rio no novo banco. Estado de fontes consultado temporariamente no Intelligence legado.</p></div>
+        <select id="opsDays" aria-label="Janela de monitoramento">
+          <option value="1">24 horas</option><option value="3" selected>3 dias</option>
+          <option value="7">7 dias</option><option value="14">14 dias</option>
+        </select></div>
+        <div class="kpi-grid">
+          <div class="kpi"><small>Portf?lios</small><strong id="kpiPortfolios">?</strong></div>
+          <div class="kpi"><small>Produtos</small><strong id="kpiProducts">?</strong></div>
+          <div class="kpi"><small>Campanhas importadas</small><strong id="kpiCampaigns">?</strong></div>
+          <div class="kpi"><small>Ativas no ?ltimo cat?logo</small><strong id="kpiActive">?</strong></div>
+          <div class="kpi"><small>Eventos no novo banco</small><strong id="kpiEvents">?</strong></div>
+        </div>
+        <div class="quality-grid">
+          <div><small>Fonte legada</small><strong id="qLegacy">N?o consultada</strong></div>
+          <div><small>Meta Ads</small><strong id="qMeta">N?o verificada</strong></div>
+          <div><small>Landing</small><strong id="qLanding">N?o verificada</strong></div>
+          <div><small>Hotmart</small><strong id="qHotmart">N?o verificada</strong></div>
+          <div><small>Diagn?sticos</small><strong id="qDiagnostics">N?o consultados</strong></div>
+        </div>
+        <p class="note" id="opsNotice">Esta vis?o ainda depende de consultas somente leitura ao legado. N?o representa migra??o integral dos dados nem vendas comprovadas.</p>
+        <div class="history-zone">
+          <h3>Hist?rico agregado recuperado</h3>
+          <p class="note">Snapshots anteriores, por campanha e janela. N?o equivalem a visitas em tempo real nem a compras ?nicas.</p>
+          <div id="historyList" class="history-list">Aguardando autentica??o.</div>
+        </div>
       </section>
 
       <div class="flow-head"><h2>Configuracao comercial</h2><p>Cadastros independentes, sem alteracao na Meta ou Hotmart.</p></div>

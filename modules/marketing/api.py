@@ -6,7 +6,8 @@ from .contract import safe_https, tracking_contract, preflight, DEFAULT_EVENTS, 
 def get(path, db):
     if path == "/api/campaigns":
         return 200, db("""SELECT id,product_id,name,external_id,source,medium,landing_url,checkout_url,
-                        meta_campaign_id,hotmart_product_id,hotmart_offer_id,utm_campaign,status,events_enabled
+                        meta_campaign_id,hotmart_product_id,hotmart_offer_id,utm_campaign,status,events_enabled,
+                        market,legacy_status,association_status,legacy_ads_count,legacy_catalog_synced_at
                         FROM marketing.campaigns ORDER BY id DESC""")
     match = re.fullmatch(r"/api/campaigns/([1-9][0-9]*)/(tracking|preflight)", path)
     if not match:

@@ -53,7 +53,9 @@ function render() {
     const row = document.createElement("div");
     row.className = "campaign-row";
     const label = document.createElement("span");
-    label.textContent = campaign.name + " / " + campaign.external_id;
+    label.textContent = campaign.name + " / " + campaign.external_id +
+      (campaign.market ? " ? " + campaign.market.toUpperCase() : "") +
+      (campaign.legacy_status ? " ? Cat?logo: " + campaign.legacy_status : "");
     const contract = document.createElement("button");
     contract.type = "button";
     contract.textContent = "Contrato";
@@ -119,6 +121,55 @@ async function showContract(id, kind) {
   }
 }
 
+async function loadOperations() {
+  const show = (id, value) => { el(id).textContent = value; };
+  const days = el("opsDays").value;
+  try {
+    const [ops, diagnostics, history] = await Promise.all([
+      api("/api/operations/overview?days=" + days),
+      api("/api/operations/diagnostics?days=30"),
+      api("/api/operations/history")
+    ]);
+    const archive = el("historyList");
+    archive.replaceChildren();
+    const historical = history.items || [];
+    if (!historical.length) archive.textContent = "Sem hist?rico agregado dispon?vel.";
+    for (const item of historical) {
+      const box = document.createElement("div");
+      box.className = "history-row";
+      const title = document.createElement("strong");
+      title.textContent = item.campaign_key;
+      const counts = document.createElement("span");
+      const visits = Number.isInteger(item.summary?.visits) ? String(item.summary.visits) : "n/d";
+      const checkout = Number.isInteger(item.summary?.checkout_click) ? String(item.summary.checkout_click) : "n/d";
+      counts.textContent = item.window_days + " dia(s) ? Visitas: " + visits + " ? Cliques checkout: " + checkout;
+      const date = document.createElement("span");
+      date.textContent = "Snapshot hist?rico: " + (item.saved_at || "data n?o informada");
+      box.append(title, counts, date);
+      archive.append(box);
+    }
+    const numbers = ops.registry || {};
+    for (const [id,key] of [
+      ["kpiPortfolios","portfolios"],["kpiProducts","products"],
+      ["kpiCampaigns","campaigns"],["kpiActive","legacy_active"],
+      ["kpiEvents","events"]]) {
+      show(id, Number.isInteger(numbers[key]) ? String(numbers[key]) : "?");
+    }
+    const legacy = ops.legacy || {};
+    show("qLegacy", legacy.reachable ? "Leitura dispon?vel" : "Indispon?vel");
+    show("qMeta", legacy.meta_available ? "Fonte dispon?vel" : "N?o dispon?vel");
+    show("qLanding", legacy.landing_ok ? "Landing responde" : "N?o confirmada");
+    show("qHotmart", legacy.hotmart_verified ? "Verificada" : "N?o verificada");
+    show("qDiagnostics", diagnostics.state === "unavailable" ? "Indispon?veis" : "Resumo consult?vel");
+    const partial = ops.quality?.legacy_data !== "reported";
+    show("opsNotice", partial
+      ? "Leitura parcial: fontes externas ainda n?o est?o integralmente verificadas. O legado continua necess?rio."
+      : "Leitura de fontes legadas. A ingest?o pr?pria e a paridade do novo Intelligence ainda n?o foram homologadas.");
+  } catch(error) {
+    show("opsNotice", "Dados operacionais n?o dispon?veis: " + error.message);
+  }
+}
+
 async function refresh() {
   try {
     const [portfolios, products, campaigns] = await Promise.all(
@@ -128,6 +179,7 @@ async function refresh() {
     state.products = products;
     state.campaigns = campaigns;
     render();
+    await loadOperations();
     el("status").textContent = "";
   } catch (error) {
     el("status").textContent = "Acesso administrativo pendente: " + error.message;
@@ -156,6 +208,7 @@ for (const [id, path] of [
   });
 }
 el("adminToken").addEventListener("change", refresh);
+el("opsDays").addEventListener("change", loadOperations);
 el("portfolioFilter").addEventListener("change", render);
 
 fetch("/health", {cache:"no-store"})
