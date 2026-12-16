@@ -78,6 +78,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200,{"source":"sanitized_legacy_snapshots",
                                       "live":False,"contains_personal_events":False,
                                       "items":rows})
+            if path in ('/api/operations/creatives','/api/operations/experiments','/api/operations/lab'):
+                result=creative_read_get(path,urlparse(self.path).query,sql)
+                return self.send(*result) if result is not None else self.send(404,{'error':'not_found'})
             if path.startswith("/api/operations/"):
                 result=legacy_read_get(path, urlparse(self.path).query, sql)
                 return self.send(*result) if result is not None else self.send(404, {"error":"not_found"})
@@ -100,9 +103,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200,hotmart_summary(sql,days))
             if path == '/api/integrations/meta':
                 result=meta_read_get(path,urlparse(self.path).query,sql)
-                return self.send(*result) if result is not None else self.send(404,{'error':'not_found'})
-            if path in ('/api/operations/creatives','/api/operations/experiments','/api/operations/lab'):
-                result=creative_read_get(path,urlparse(self.path).query,sql)
                 return self.send(*result) if result is not None else self.send(404,{'error':'not_found'})
             if path.startswith('/api/insights/'):
                 result=insights_get(path,urlparse(self.path).query,sql)

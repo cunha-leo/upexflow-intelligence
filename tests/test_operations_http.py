@@ -1,4 +1,4 @@
-﻿"""HTTP security contracts for the operations and historical migration routes."""
+"""HTTP security contracts for the operations and historical migration routes."""
 import importlib.util
 import json
 import sys
@@ -13,7 +13,7 @@ from http.server import ThreadingHTTPServer
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from apps.api import main as api
-from modules.integrations import legacy_read
+from modules.integrations import legacy_read, creative_read
 
 
 class OperationsHttpTests(unittest.TestCase):
@@ -64,6 +64,18 @@ class OperationsHttpTests(unittest.TestCase):
         self.assertEqual(result["registry"]["campaigns"],14)
         self.assertTrue(result["legacy_required"])
         self.assertNotIn("private",str(result))
+
+    def test_creative_endpoint_dispatches_before_generic_legacy_routes(self):
+        with patch.object(api,"sql",return_value=[{"campaign_key":"mapa_criterio_t05_br_202612"}]),patch.object(creative_read.legacy_read,"_fetch",return_value={"state":"ready","rows":[{"name":"Creative QA","metrics":{"impressions":12,"private_field":"SECRET"}}]}):
+            req=Request(self.url+"/api/operations/creatives?campaign=mapa_criterio_t05_br_202612",
+                        headers={"Authorization":"Bearer operations-test-token"})
+            with urlopen(req,timeout=3) as response:
+                status=response.status
+                result=json.load(response)
+        self.assertEqual(status,200)
+        self.assertTrue(result["legacy_required"])
+        self.assertEqual(result["rows"][0]["name"],"Creative QA")
+        self.assertNotIn("SECRET",str(result))
 
     def test_invalid_days_return_400(self):
         req=Request(self.url+"/api/operations/overview?days=abcd",
