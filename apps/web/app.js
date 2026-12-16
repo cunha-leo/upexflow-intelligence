@@ -277,6 +277,26 @@ function renderNativeCampaigns(doc) {
   }
 }
 
+function renderDiagnosticsAggregate(doc){
+  const target=el("diagnosticsAggregate");
+  target.replaceChildren();
+  if(!doc.available){target.textContent="Resumo ainda n?o importado.";return;}
+  const pairs=[
+    ["Recebidos",doc.summary?.submissions],
+    ["Analisados",doc.summary?.analyzed],
+    ["PDFs prontos",doc.summary?.pdf_ready],
+    ["Aceitos pelo Desk",doc.summary?.desk_accepted],
+    ["Aceitos por e-mail",doc.summary?.email_accepted],
+    ["Pendentes",doc.summary?.pending]
+  ];
+  for(const [name,value] of pairs){
+    const card=document.createElement("div");card.className="diagnostic-stat";
+    const label=document.createElement("small");label.textContent=name;
+    const count=document.createElement("strong");count.textContent=Number.isInteger(value)?String(value):"n/d";
+    card.append(label,count);target.append(card);
+  }
+}
+
 function renderDataQuality(doc) {
   const target=el("qualitySummary");
   target.replaceChildren();
@@ -305,14 +325,16 @@ async function loadOperations() {
   const show = (id, value) => { el(id).textContent = value; };
   const days = el("opsDays").value;
   try {
-    const [ops, diagnostics, history, native, quality, sourceDaily] = await Promise.all([
+    const [ops, diagnostics, history, native, quality, sourceDaily, diagnosticNative] = await Promise.all([
       api("/api/operations/overview?days=" + days),
       api("/api/operations/diagnostics?days=30"),
       api("/api/operations/history"),
       api("/api/insights/native?days=" + days),
       api("/api/insights/quality"),
-      api("/api/insights/source-daily?days=" + days)
+      api("/api/insights/source-daily?days=" + days),
+      api("/api/diagnostics/aggregate")
     ]);
+    renderDiagnosticsAggregate(diagnosticNative);
     renderSourceDaily(sourceDaily);
     renderNativeCampaigns(native);
     renderDataQuality(quality);

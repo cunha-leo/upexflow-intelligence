@@ -136,6 +136,17 @@ class DatabaseIntegrationTests(unittest.TestCase):
             self.assertFalse(source_daily["contains_visit_identifiers"])
             _, mined = call("GET","/api/mining/signals?days=3")
             self.assertFalse(mined["live"])
+            with psycopg.connect(dsn) as db:
+                with db.cursor() as cur:
+                    cur.execute("""INSERT INTO diagnostics.aggregate_snapshots(snapshot_key,summary)
+                      VALUES ('global','{"submissions":1,"pdf_ready":1,"desk_accepted":1}'::jsonb)
+                      ON CONFLICT(snapshot_key) DO NOTHING""")
+                db.commit()
+            _, diag = call("GET","/api/diagnostics/aggregate")
+            self.assertTrue(diag["available"])
+            self.assertTrue(diag["legacy_worker_required"])
+            self.assertFalse(diag["live"])
+            self.assertEqual(diag["summary"]["pdf_ready"],1)
             _, carts = call("GET","/api/integrations/cart-recovery")
             self.assertFalse(carts["automations_duplicated"])
 
@@ -172,6 +183,7 @@ class DatabaseIntegrationTests(unittest.TestCase):
             with psycopg.connect(dsn) as db:
                 with db.cursor() as cursor:
                     cursor.execute("DELETE FROM marketing.external_daily_aggregates WHERE campaign_key=%s",(slug,))
+                    cursor.execute("DELETE FROM diagnostics.aggregate_snapshots WHERE snapshot_key='global'")
                     if campaign_id is not None:
                         cursor.execute("DELETE FROM marketing.tracking_events WHERE campaign_id=%s",(campaign_id,))
                         cursor.execute("DELETE FROM marketing.campaigns WHERE id=%s",(campaign_id,))

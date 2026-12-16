@@ -18,6 +18,7 @@ from modules.integrations.creative_read import get as creative_read_get
 from modules.cart_recovery.adapter import read_status as cart_read_status
 from modules.mining.signals import get as mining_get
 from modules.marketing.analytics.source_aggregates import get as source_daily_get
+from modules.diagnostics.aggregate import get as diagnostic_aggregate_get
 
 DSN = os.environ.get("DATABASE_URL", "")
 ADMIN_TOKEN = os.environ.get("INTELLIGENCE_ADMIN_TOKEN", "")
@@ -84,6 +85,9 @@ class Handler(BaseHTTPRequestHandler):
             if path.startswith("/api/operations/"):
                 result=legacy_read_get(path, urlparse(self.path).query, sql)
                 return self.send(*result) if result is not None else self.send(404, {"error":"not_found"})
+            if path == '/api/diagnostics/aggregate':
+                result=diagnostic_aggregate_get(path,urlparse(self.path).query,sql)
+                return self.send(*result) if result is not None else self.send(404,{'error':'not_found'})
             if path == '/api/insights/source-daily':
                 result=source_daily_get(path,urlparse(self.path).query,sql)
                 return self.send(*result) if result is not None else self.send(404,{'error':'not_found'})
