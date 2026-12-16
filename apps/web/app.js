@@ -153,15 +153,75 @@ function showHistoryChart(item) {
   target.append(note);
 }
 
+function renderNativeCampaigns(doc) {
+  const container = el("nativeCampaigns");
+  container.replaceChildren();
+  const rows = doc.campaigns || [];
+  if (!rows.length) {
+    container.textContent = "Nenhuma campanha cadastrada.";
+    return;
+  }
+  for (const entry of rows) {
+    const row = document.createElement("div");
+    row.className = "native-row";
+    const title = document.createElement("strong");
+    title.textContent = entry.name + " / " + entry.product;
+    const campaign = document.createElement("span");
+    campaign.textContent = entry.external_id;
+    const metrics = document.createElement("div");
+    metrics.className = "native-metrics";
+    const items = [
+      ["Visitas", entry.observed_visits],["CTA",entry.cta_visits],
+      ["Checkout",entry.checkout_visits],["Eventos",entry.event_count]
+    ];
+    for (const [name, value] of items) {
+      const metric = document.createElement("span");
+      metric.textContent = name + ": " + (Number.isInteger(value) ? value : "n/d");
+      metrics.append(metric);
+    }
+    row.append(title,campaign,metrics);
+    container.append(row);
+  }
+}
+
+function renderDataQuality(doc) {
+  const target=el("qualitySummary");
+  target.replaceChildren();
+  const values=doc.quality_flags || {};
+  const pairs=[
+    ["Cat?logo", values.catalog],["Hist?rico",values.historical_analytics],
+    ["Eventos da landing",values.native_landing_ingestion],
+    ["Meta",values.meta_external_sync],["Compras Hotmart",values.hotmart_unique_purchases],
+    ["Carrinhos",values.cart_recovery],["Authelia",values.security_gateway]
+  ];
+  for(const [name,code] of pairs){
+    const item=document.createElement("div");
+    const title=document.createElement("span");
+    title.textContent=name;
+    const status=document.createElement("small");
+    status.textContent=code==="not_verified"?"N?o homologado":
+      code==="imported_unreconciled"?"Importado / conferir":
+      code==="stored_snapshot_not_live"?"Snapshot hist?rico":
+      code==="managed_by_existing_n8n"?"Workflow externo n8n":code || "Indispon?vel";
+    item.append(title,status);
+    target.append(item);
+  }
+}
+
 async function loadOperations() {
   const show = (id, value) => { el(id).textContent = value; };
   const days = el("opsDays").value;
   try {
-    const [ops, diagnostics, history] = await Promise.all([
+    const [ops, diagnostics, history, native, quality] = await Promise.all([
       api("/api/operations/overview?days=" + days),
       api("/api/operations/diagnostics?days=30"),
-      api("/api/operations/history")
+      api("/api/operations/history"),
+      api("/api/insights/native?days=" + days),
+      api("/api/insights/quality")
     ]);
+    renderNativeCampaigns(native);
+    renderDataQuality(quality);
+    el("nativeNotice").textContent = native.warning + " Indicadores nativos se limitam a eventos efetivamente armazenados.";
     const archive = el("historyList");
     archive.replaceChildren();
     const historical = history.items || [];

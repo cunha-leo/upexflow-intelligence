@@ -104,6 +104,22 @@ class DatabaseIntegrationTests(unittest.TestCase):
                 with db.cursor() as cursor:
                     cursor.execute("SELECT COUNT(*) FROM marketing.tracking_events WHERE campaign_id=%s",(campaign_id,))
                     self.assertEqual(cursor.fetchone()[0],1)
+
+            # The new Intelligence must calculate native campaign metrics with a real DB.
+            _, native = call("GET", "/api/insights/native?days=7&campaign_id=" + str(campaign_id))
+            self.assertEqual(native["source"], "native_tracking_events")
+            self.assertEqual(len(native["campaigns"]), 1)
+            self.assertEqual(native["campaigns"][0]["observed_visits"], 1)
+            self.assertEqual(native["campaigns"][0]["event_count"], 1)
+            self.assertEqual(native["commercial_purchase_verification"], "not_implemented")
+
+            _, quality = call("GET", "/api/insights/quality")
+            self.assertGreaterEqual(quality["registry"]["native_events"],1)
+            self.assertEqual(quality["quality_flags"]["legacy_cutover"], "blocked_until_parity")
+
+            _, historical = call("GET", "/api/insights/snapshots?days=3")
+            self.assertFalse(historical["live"])
+            self.assertEqual(historical["source"], "sanitized_legacy_snapshots")
         finally:
             with psycopg.connect(dsn) as db:
                 with db.cursor() as cursor:

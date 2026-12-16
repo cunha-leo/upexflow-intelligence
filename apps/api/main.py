@@ -10,6 +10,7 @@ import psycopg
 from psycopg.rows import dict_row
 from modules.core.api import get as core_get, post as core_post
 from modules.marketing.api import get as marketing_get, post as marketing_post, patch as marketing_patch
+from modules.marketing.insights import get as insights_get
 from modules.integrations.legacy_read import get as legacy_read_get
 
 DSN = os.environ.get("DATABASE_URL", "")
@@ -74,6 +75,9 @@ class Handler(BaseHTTPRequestHandler):
             if path.startswith("/api/operations/"):
                 result=legacy_read_get(path, urlparse(self.path).query, sql)
                 return self.send(*result) if result is not None else self.send(404, {"error":"not_found"})
+            if path.startswith('/api/insights/'):
+                result=insights_get(path,urlparse(self.path).query,sql)
+                return self.send(*result) if result is not None else self.send(404,{'error':'not_found'})
             for handler in (core_get, marketing_get):
                 result = handler(path, sql)
                 if result is not None:
