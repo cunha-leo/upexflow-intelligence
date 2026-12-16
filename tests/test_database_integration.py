@@ -121,6 +121,24 @@ class DatabaseIntegrationTests(unittest.TestCase):
             self.assertFalse(historical["live"])
             self.assertEqual(historical["source"], "sanitized_legacy_snapshots")
 
+            # Imported aggregates are privacy-safe, historical, and queryable.
+            with psycopg.connect(dsn) as db:
+                with db.cursor() as cur:
+                    cur.execute("""INSERT INTO marketing.external_daily_aggregates
+                        (source_db,campaign_key,event_day,page_view_visits,checkout_visits,events_total)
+                        VALUES ('mapa_analytics',%s,CURRENT_DATE,9,2,23)
+                        ON CONFLICT DO NOTHING""",(slug,))
+                db.commit()
+            _, source_daily = call("GET","/api/insights/source-daily?days=7&campaign="+slug)
+            self.assertFalse(source_daily["live"])
+            self.assertEqual(source_daily["count"],1)
+            self.assertEqual(source_daily["items"][0]["page_view_visits"],9)
+            self.assertFalse(source_daily["contains_visit_identifiers"])
+            _, mined = call("GET","/api/mining/signals?days=3")
+            self.assertFalse(mined["live"])
+            _, carts = call("GET","/api/integrations/cart-recovery")
+            self.assertFalse(carts["automations_duplicated"])
+
             # Authenticated Hotmart test delivery, replay idempotent, no production n8n.
             import hmac
             import hashlib
@@ -153,6 +171,7 @@ class DatabaseIntegrationTests(unittest.TestCase):
         finally:
             with psycopg.connect(dsn) as db:
                 with db.cursor() as cursor:
+                    cursor.execute("DELETE FROM marketing.external_daily_aggregates WHERE campaign_key=%s",(slug,))
                     if campaign_id is not None:
                         cursor.execute("DELETE FROM marketing.tracking_events WHERE campaign_id=%s",(campaign_id,))
                         cursor.execute("DELETE FROM marketing.campaigns WHERE id=%s",(campaign_id,))

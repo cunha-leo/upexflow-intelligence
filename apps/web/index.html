@@ -61,6 +61,14 @@
           <div><small>Diagn&oacute;sticos</small><strong id="qDiagnostics">N&atilde;o consultados</strong></div>
         </div>
         <p class="note" id="opsNotice">Esta vis&atilde;o ainda depende de consultas somente leitura ao legado. N&atilde;o representa migra&ccedil;&atilde;o integral dos dados nem vendas comprovadas.</p>
+        <div class="source-analytics">
+          <div class="native-head"><div><h3>Atividade das fontes de produ??o</h3>
+            <p class="note">MAPA, Trade e PressOpen. C?pia agregada de eventos observados, sem sess?es ou dados pessoais.</p></div>
+            <strong class="source-pill">Origem: bases anal?ticas / somente leitura</strong></div>
+          <p id="sourceLastSync" class="note">Consultando ?ltimo extrato agregado...</p>
+          <div id="sourceDaily" class="source-daily" aria-live="polite">Aguardando autentica??o.</div>
+          <p class="note">Visitas-dia = soma de visitas distintas por dia; n?o s?o visitantes ?nicos do per?odo. Sem afirma??o de compras.</p>
+        </div>
         <div class="native-analytics">
           <div class="native-head"><div><h3>Analytics nativo por campanha</h3>
             <p class="note">Contagem de visitas distintas, CTAs e checkout. Sem inferir compras ou ROAS.</p></div>
@@ -80,6 +88,19 @@
         </div>
       </section>
 
+      <section class="card" aria-label="Laboratorio de campanhas e criativos">
+        <p class="step">CRIATIVOS / EXPERIMENTOS / AUDITORIA</p>
+        <h2>Biblioteca e laborat?rio</h2>
+        <p class="card-sub">Migra??o em modo leitura: consultas filtradas ?s campanhas com hist?rico verificado. Fonte legada identificada em cada resposta.</p>
+        <div class="lab-controls">
+          <div><label for="creativeCampaign">Campanha hist?rica</label>
+            <select id="creativeCampaign"><option value="">Selecione uma campanha</option></select></div>
+          <button id="loadCreatives" type="button">Biblioteca de criativos</button>
+          <button id="loadLab" type="button" class="secondary-button">Laborat?rio</button>
+          <button id="loadExperiments" type="button" class="secondary-button">Experimentos</button>
+        </div>
+        <div id="creativeResult" class="creative-result" aria-live="polite">Selecione uma campanha hist?rica para consultar.</div>
+      </section>
       <div class="flow-head"><h2>Configuracao comercial</h2><p>Cadastros independentes, sem alteracao na Meta ou Hotmart.</p></div>
       <section class="cards-grid">
         <article class="card">

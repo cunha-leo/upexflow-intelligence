@@ -64,11 +64,22 @@ function render() {
     preflight.type = "button";
     preflight.textContent = "Preflight";
     preflight.addEventListener("click", () => showContract(campaign.id, "preflight"));
+    const meta = document.createElement("button");
+    meta.type="button";
+    meta.textContent="Meta";
+    meta.addEventListener("click",async()=>{
+      const output=el("tracking");
+      output.textContent="Consultando Meta em modo leitura...";
+      try {
+        const result=await api("/api/integrations/meta?campaign_id="+campaign.id+"&days=7");
+        output.textContent=JSON.stringify(result,null,2);
+      }catch(error){output.textContent="Meta indispon?vel: "+error.message;}
+    });
     const edit = document.createElement("button");
     edit.type = "button";
     edit.textContent = "Editar";
     edit.addEventListener("click", () => openCampaignEdit(campaign));
-    row.append(label, contract, preflight, edit);
+    row.append(label, contract, preflight, meta, edit);
     list.append(row);
   }
 }
@@ -121,6 +132,48 @@ async function showContract(id, kind) {
   }
 }
 
+async function loadCreativeView(kind) {
+  const campaign = el("creativeCampaign").value;
+  const target=el("creativeResult");
+  target.replaceChildren();
+  if(!campaign){target.textContent="Selecione uma campanha com hist?rico validado.";return;}
+  target.textContent="Consultando fonte legada em modo leitura...";
+  try {
+    const doc=await api("/api/operations/"+kind+"?campaign="+encodeURIComponent(campaign)+"&days=3");
+    target.replaceChildren();
+    const notice=document.createElement("p");
+    notice.className="note";
+    notice.textContent="Origem: "+doc.source+" | Estado: "+doc.state+
+      " | Depend?ncia do legado: "+(doc.legacy_required?"sim":"n?o");
+    target.append(notice);
+    if(!(doc.rows||[]).length){
+      const empty=document.createElement("p");empty.textContent="Nenhum registro dispon?vel para este recorte.";
+      target.append(empty);return;
+    }
+    for(const entry of doc.rows){
+      const box=document.createElement("div");box.className="creative-record";
+      const title=document.createElement("strong");
+      title.textContent=entry.name||entry.label||entry.hypothesis||entry.key||"Registro";
+      box.append(title);
+      const details=document.createElement("div");
+      details.className="native-metrics";
+      for(const [key,value] of Object.entries(entry.metrics||entry.performance||{})){
+        const metric=document.createElement("span");
+        metric.textContent=key.replaceAll("_"," ")+": "+value;
+        details.append(metric);
+      }
+      box.append(details);
+      const status=document.createElement("small");
+      status.textContent=entry.state||entry.effective_status||"";
+      box.append(status);
+      target.append(box);
+    }
+  }catch(error){target.textContent="Consulta indispon?vel: "+error.message;}
+}
+for(const [id,kind] of [["loadCreatives","creatives"],["loadLab","lab"],["loadExperiments","experiments"]]){
+  el(id).addEventListener("click",()=>loadCreativeView(kind));
+}
+
 function showHistoryChart(item) {
   const target=el("historyChart");
   target.replaceChildren();
@@ -151,6 +204,46 @@ function showHistoryChart(item) {
   const note=document.createElement("small");
   note.textContent="Volumes de eventos distintos, sem deduplica\u00e7\u00e3o de compras. Snapshot hist\u00f3rico, n\u00e3o leitura em tempo real.";
   target.append(note);
+}
+
+function renderSourceDaily(doc){
+  const target=el("sourceDaily");
+  target.replaceChildren();
+  const all=doc.items||[];
+  const sources=new Map();
+  let newest="";
+  for(const item of all){
+    const key=item.source_db;
+    if(!sources.has(key))sources.set(key,{visits:0,cta:0,checkout:0,days:new Set(),campaigns:new Set()});
+    const total=sources.get(key);
+    total.visits+=Number(item.page_view_visits||0);
+    total.cta+=Number(item.cta_visits||0);
+    total.checkout+=Number(item.checkout_visits||0);
+    total.days.add(item.event_day);total.campaigns.add(item.campaign_key);
+    if(item.synced_at && String(item.synced_at)>newest)newest=String(item.synced_at);
+  }
+  el("sourceLastSync").textContent="Origem: importa??o de bases existentes. ?ltimo sync: "+
+    (newest?newest.slice(0,19).replace("T"," ")+" UTC":"n?o informado")+
+    " | Dados em lote; n?o ? streaming.";
+  if(!sources.size){target.textContent="Nenhum extrato agregado encontrado.";return;}
+  const labels={"mapa_analytics":"MAPA","trade_analytics":"Trade","pressopen_analytics":"PressOpen / Travessas"};
+  for(const [key,entry] of sources){
+    const card=document.createElement("div");card.className="source-card";
+    const title=document.createElement("strong");title.textContent=labels[key]||key;card.append(title);
+    const stats=[
+      ["Visitas-dia",entry.visits],["CTA-dia",entry.cta],
+      ["Checkout-dia",entry.checkout],["Campanhas rastreadas",entry.campaigns.size]
+    ];
+    const list=document.createElement("div");list.className="source-stat-list";
+    for(const [name,value] of stats){
+      const element=document.createElement("div");
+      const label=document.createElement("small");label.textContent=name;
+      const count=document.createElement("strong");count.textContent=String(value);
+      element.append(label,count);list.append(element);
+    }
+    card.append(list);
+    target.append(card);
+  }
 }
 
 function renderNativeCampaigns(doc) {
@@ -212,19 +305,23 @@ async function loadOperations() {
   const show = (id, value) => { el(id).textContent = value; };
   const days = el("opsDays").value;
   try {
-    const [ops, diagnostics, history, native, quality] = await Promise.all([
+    const [ops, diagnostics, history, native, quality, sourceDaily] = await Promise.all([
       api("/api/operations/overview?days=" + days),
       api("/api/operations/diagnostics?days=30"),
       api("/api/operations/history"),
       api("/api/insights/native?days=" + days),
-      api("/api/insights/quality")
+      api("/api/insights/quality"),
+      api("/api/insights/source-daily?days=" + days)
     ]);
+    renderSourceDaily(sourceDaily);
     renderNativeCampaigns(native);
     renderDataQuality(quality);
     el("nativeNotice").textContent = native.warning + " Indicadores nativos se limitam a eventos efetivamente armazenados.";
     const archive = el("historyList");
     archive.replaceChildren();
     const historical = history.items || [];
+    const uniqueKeys=[...new Set(historical.map(x=>x.campaign_key).filter(Boolean))];
+    setOptions("creativeCampaign",[{id:"",name:"Selecione a campanha"},...uniqueKeys.map(key=>({id:key,name:key}))]);
     if (!historical.length) archive.textContent = "Sem hist\u00f3rico agregado dispon\u00edvel.";
     for (const item of historical) {
       const box = document.createElement("div");
