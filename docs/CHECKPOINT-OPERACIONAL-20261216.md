@@ -38,3 +38,9 @@
 Não parar nem destruir upexflow-intelligence enquanto qualquer fonte ou rota crítica depender dele.
 Verificar paridade por portfólio, janela, campanha e fonte; assegurar backups, volumes, domínio,
 credenciais, segurança e rollback; somente após isso planejar desligamento.
+## QA de interface desta revisao
+- Navegador Edge headless em desktop 1440px e mobile 390px com respostas simuladas.
+- UI exibiu 14 campanhas, filtro operacional e ao menos um snapshot; sem erro JS e sem overflow horizontal.
+- Auditoria visual identificou caracteres corrompidos na copy nova. Corrigidos por entidades HTML e escapes Unicode em JS.
+- QA de interface usa mocks para as respostas; endpoints reais da VPS foram validados separadamente.
+- CI do commit da funcionalidade passou nos jobs de contratos e PostgreSQL.

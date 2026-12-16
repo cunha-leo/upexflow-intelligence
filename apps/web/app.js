@@ -133,7 +133,7 @@ async function loadOperations() {
     const archive = el("historyList");
     archive.replaceChildren();
     const historical = history.items || [];
-    if (!historical.length) archive.textContent = "Sem hist?rico agregado dispon?vel.";
+    if (!historical.length) archive.textContent = "Sem hist\u00f3rico agregado dispon\u00edvel.";
     for (const item of historical) {
       const box = document.createElement("div");
       box.className = "history-row";
@@ -144,7 +144,7 @@ async function loadOperations() {
       const checkout = Number.isInteger(item.summary?.checkout_click) ? String(item.summary.checkout_click) : "n/d";
       counts.textContent = item.window_days + " dia(s) ? Visitas: " + visits + " ? Cliques checkout: " + checkout;
       const date = document.createElement("span");
-      date.textContent = "Snapshot hist?rico: " + (item.saved_at || "data n?o informada");
+      date.textContent = "Snapshot hist\u00f3rico: " + (item.saved_at || "data n\u00e3o informada");
       box.append(title, counts, date);
       archive.append(box);
     }
@@ -156,17 +156,17 @@ async function loadOperations() {
       show(id, Number.isInteger(numbers[key]) ? String(numbers[key]) : "?");
     }
     const legacy = ops.legacy || {};
-    show("qLegacy", legacy.reachable ? "Leitura dispon?vel" : "Indispon?vel");
-    show("qMeta", legacy.meta_available ? "Fonte dispon?vel" : "N?o dispon?vel");
-    show("qLanding", legacy.landing_ok ? "Landing responde" : "N?o confirmada");
-    show("qHotmart", legacy.hotmart_verified ? "Verificada" : "N?o verificada");
-    show("qDiagnostics", diagnostics.state === "unavailable" ? "Indispon?veis" : "Resumo consult?vel");
+    show("qLegacy", legacy.reachable ? "Leitura dispon\u00edvel" : "Indispon\u00edvel");
+    show("qMeta", legacy.meta_available ? "Fonte dispon\u00edvel" : "N\u00e3o dispon\u00edvel");
+    show("qLanding", legacy.landing_ok ? "Landing responde" : "N\u00e3o confirmada");
+    show("qHotmart", legacy.hotmart_verified ? "Verificada" : "N\u00e3o verificada");
+    show("qDiagnostics", diagnostics.state === "unavailable" ? "Indispon?veis" : "Resumo consult\u00e1vel");
     const partial = ops.quality?.legacy_data !== "reported";
     show("opsNotice", partial
-      ? "Leitura parcial: fontes externas ainda n?o est?o integralmente verificadas. O legado continua necess?rio."
-      : "Leitura de fontes legadas. A ingest?o pr?pria e a paridade do novo Intelligence ainda n?o foram homologadas.");
+      ? "Leitura parcial: fontes externas ainda n\u00e3o est?o integralmente verificadas. O legado continua necess?rio."
+      : "Leitura de fontes legadas. A ingest?o pr?pria e a paridade do novo Intelligence ainda n\u00e3o foram homologadas.");
   } catch(error) {
-    show("opsNotice", "Dados operacionais n?o dispon?veis: " + error.message);
+    show("opsNotice", "Dados operacionais n\u00e3o dispon?veis: " + error.message);
   }
 }
 
