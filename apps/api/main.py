@@ -12,6 +12,8 @@ from modules.core.api import get as core_get, post as core_post
 from modules.marketing.api import get as marketing_get, post as marketing_post, patch as marketing_patch
 from modules.marketing.insights import get as insights_get
 from modules.integrations.legacy_read import get as legacy_read_get
+from modules.integrations.meta_read import get as meta_read_get
+from modules.integrations.hotmart import receive as hotmart_receive, HEADER as HOTMART_HEADER, summary as hotmart_summary
 
 DSN = os.environ.get("DATABASE_URL", "")
 ADMIN_TOKEN = os.environ.get("INTELLIGENCE_ADMIN_TOKEN", "")
@@ -75,6 +77,18 @@ class Handler(BaseHTTPRequestHandler):
             if path.startswith("/api/operations/"):
                 result=legacy_read_get(path, urlparse(self.path).query, sql)
                 return self.send(*result) if result is not None else self.send(404, {"error":"not_found"})
+            if path == '/api/integrations/hotmart':
+                from urllib.parse import parse_qs
+                values=parse_qs(urlparse(self.path).query)
+                try:
+                    days=int(values.get('days',['7'])[0])
+                except (ValueError,TypeError):
+                    return self.send(400,{'error':'invalid_days'})
+                if days not in (1,3,7,14,30):return self.send(400,{'error':'invalid_days'})
+                return self.send(200,hotmart_summary(sql,days))
+            if path == '/api/integrations/meta':
+                result=meta_read_get(path,urlparse(self.path).query,sql)
+                return self.send(*result) if result is not None else self.send(404,{'error':'not_found'})
             if path.startswith('/api/insights/'):
                 result=insights_get(path,urlparse(self.path).query,sql)
                 return self.send(*result) if result is not None else self.send(404,{'error':'not_found'})
@@ -102,6 +116,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(503, {"error":"service_unavailable"})
 
     def do_POST(self):
+        if urlparse(self.path).path == "/webhooks/hotmart":
+            try:
+                length=int(self.headers.get("Content-Length","0"))
+                if length<2 or length>65536:
+                    return self.send(413,{"error":"invalid_body_size"})
+                code,result=hotmart_receive(
+                    self.headers.get(HOTMART_HEADER,""),
+                    self.rfile.read(length),sql)
+                return self.send(code,result)
+            except Exception:
+                return self.send(503,{"error":"receiver_unavailable"})
         if not self.authenticated():
             return self.send(401, {"error":"unauthorized"})
         try:

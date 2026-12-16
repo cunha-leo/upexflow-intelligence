@@ -120,6 +120,36 @@ class DatabaseIntegrationTests(unittest.TestCase):
             _, historical = call("GET", "/api/insights/snapshots?days=3")
             self.assertFalse(historical["live"])
             self.assertEqual(historical["source"], "sanitized_legacy_snapshots")
+
+            # Authenticated Hotmart test delivery, replay idempotent, no production n8n.
+            import hmac
+            import hashlib
+            from unittest.mock import patch
+            delivery="ci-delivery-" + uuid.uuid4().hex
+            payload={"id":delivery,"event":"PURCHASE_APPROVED",
+                     "data":{"product":{"id":9097865},"purchase":{"transaction":"ci-txn-"+slug}}}
+            digest=hmac.new(b"ci-temporary-hottok",delivery.encode(),hashlib.sha256).hexdigest()
+            try:
+                with patch.dict(os.environ,{"INTELLIGENCE_HOTMART_HOTTOK":"ci-temporary-hottok"}):
+                    request=Request(base+"/webhooks/hotmart",data=json.dumps(payload).encode(),method="POST",
+                        headers={"X-HOTMART-HOTTOK":"ci-temporary-hottok","Content-Type":"application/json"})
+                    with urlopen(request,timeout=5) as reply:
+                        self.assertEqual(reply.status,202)
+                        self.assertEqual(json.load(reply)["status"],"recorded")
+                    with urlopen(request,timeout=5) as reply:
+                        self.assertEqual(reply.status,202)
+                        self.assertEqual(json.load(reply)["status"],"duplicate")
+                _, hotmart = call("GET","/api/integrations/hotmart?days=7")
+                self.assertEqual(hotmart["source"],"verified_hotmart_notifications")
+                with psycopg.connect(dsn) as db:
+                    with db.cursor() as cur:
+                        cur.execute("SELECT COUNT(*) FROM marketing.commerce_notifications WHERE delivery_digest=%s",(digest,))
+                        self.assertEqual(cur.fetchone()[0],1)
+            finally:
+                with psycopg.connect(dsn) as db:
+                    with db.cursor() as cur:
+                        cur.execute("DELETE FROM marketing.commerce_notifications WHERE delivery_digest=%s",(digest,))
+                    db.commit()
         finally:
             with psycopg.connect(dsn) as db:
                 with db.cursor() as cursor:
